@@ -1,0 +1,19 @@
+{
+  "name": "@xbb-erp/mobile-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@xbb-erp/api-sdk": "workspace:*",
+    "@xbb-erp/shared": "workspace:*",
+    "@xbb-erp/ui": "workspace:*",
+    "vue": "^3.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.0",
+    "vite": "^5.0.0"
+  }
+}
