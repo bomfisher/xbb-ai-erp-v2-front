@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>独立详情页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="detail-standalone">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>独立详情页</h1>
+              <p>适用于单据类与复杂对象，支持上一条 / 下一条、关联对象和操作记录。</p>
+            </div>
+            <div class="action-row"><button class="ghost-btn" type="button">上一条</button><button class="ghost-btn" type="button">下一条</button><button class="brand-btn" type="button">编辑</button></div>
+          </section>
+
+          <section class="surface-card">
+            <div class="detail-tabs"><button class="tab-btn is-active" type="button" data-tab-group="detail" data-tab-name="basic">基础信息</button><button class="tab-btn" type="button" data-tab-group="detail" data-tab-name="related">关联单据</button><button class="tab-btn" type="button" data-tab-group="detail" data-tab-name="logs">操作记录</button></div>
+
+            <div class="surface-card" data-tab-panel="detail" data-tab-name="basic">
+              <div class="summary-grid"><article class="surface-card"><strong>单据号</strong><p class="muted-text">PO20260720-001</p></article><article class="surface-card"><strong>状态</strong><p class="muted-text">审批中</p></article><article class="surface-card"><strong>供应商</strong><p class="muted-text">上海联盛供应链</p></article><article class="surface-card"><strong>采购员</strong><p class="muted-text">张海锐</p></article></div>
+              <div class="section-divider"></div>
+              <div class="form-grid form-grid-3 form-grid-dense">
+                <div class="label-block"><label>业务组织</label><input class="field" value="华东采购中心" disabled /></div>
+                <div class="label-block"><label>收货仓库</label><input class="field" value="华东成品仓" disabled /></div>
+                <div class="label-block"><label>结算方式</label><input class="field" value="月结 30 天" disabled /></div>
+              </div>
+            </div>
+
+            <div class="surface-card" data-tab-panel="detail" data-tab-name="related" hidden><table class="data-table"><thead><tr><th>关联单据</th><th>类型</th><th>状态</th></tr></thead><tbody><tr><td>PR20260718-012</td><td>采购申请</td><td>已通过</td></tr><tr><td>RC20260721-004</td><td>预估收货</td><td>待入库</td></tr></tbody></table></div>
+            <div class="surface-card" data-tab-panel="detail" data-tab-name="logs" hidden><table class="data-table"><thead><tr><th>时间</th><th>动作</th><th>执行人</th></tr></thead><tbody><tr><td>2026-07-20 10:12</td><td>提交审批</td><td>张海锐</td></tr><tr><td>2026-07-20 10:20</td><td>采购经理审批</td><td>王琦</td></tr></tbody></table></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端列表含筛选 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-list-filter">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel">
+          <div class="mobile-section-head">
+            <h1>移动端列表</h1>
+            <p>顶部按钮、列表字段、筛选项与底部批量动作均以后端返回配置为准。</p>
+          </div>
+          <div class="mobile-inline-actions mobile-inline-actions-start">
+            <a class="ghost-btn mobile-button-link" data-mobile-link href="./mobile-create.html">头部按钮位由后端返回</a>
+            <a class="brand-btn mobile-button-link" data-mobile-link href="./mobile-detail.html">头部主按钮位由后端返回</a>
+          </div>
+          <section class="mobile-light-filter-bar" aria-label="顶部轻筛">
+            <input class="field" type="text" placeholder="顶部轻筛字段由后端返回" />
+            <button class="ghost-btn" type="button">轻筛项由后端返回</button>
+            <button class="ghost-btn" type="button" data-toggle-target="mobile-filter-drawer">打开后端返回的筛选抽屉</button>
+          </section>
+          <section class="mobile-chip-row" aria-label="已选条件">
+            <span class="mobile-chip">华东仓</span>
+            <span class="mobile-chip">低库存</span>
+            <span class="mobile-chip">现货</span>
+          </section>
+          <section class="mobile-list-head-meta" aria-label="列表表头说明">
+            <span>列表页表头由后端返回</span>
+            <span>列顺序、状态标签与字段显隐均以后端配置为准</span>
+          </section>
+          <section class="mobile-card-list">
+            <article class="mobile-list-card">
+              <a class="mobile-list-card-head mobile-card-link" data-mobile-link href="./mobile-detail.html">
+                <strong>工业级轴承</strong>
+                <span class="state-chip">审批中</span>
+              </a>
+              <p>SKU-A10023-01 · 库存 1820 · 华东成品仓</p>
+              <div class="mobile-kv-list">
+                <span>列表字段由后端返回</span>
+                <span>采购负责人：张海锐</span>
+                <span>最近更新时间：2026-07-20 10:12</span>
+              </div>
+            </article>
+            <article class="mobile-list-card">
+              <a class="mobile-list-card-head mobile-card-link" data-mobile-link href="./mobile-detail.html">
+                <strong>高强度螺栓</strong>
+                <span class="state-chip is-warm">低库存</span>
+              </a>
+              <p>SKU-B20008-09 · 库存 64 · 华南中转仓</p>
+              <div class="mobile-kv-list">
+                <span>列表字段由后端返回</span>
+                <span>业务组织：华南采购中心</span>
+                <span>最近更新时间：2026-07-20 09:36</span>
+              </div>
+            </article>
+          </section>
+        </section>
+      </main>
+      <aside class="mobile-bottom-drawer" id="mobile-filter-drawer">
+        <div class="mobile-section-head">
+          <h2>筛选抽屉</h2>
+          <p>筛选项由后端返回，字段名称、控件类型、展示顺序与默认值均以后端元数据为准。</p>
+        </div>
+        <div class="mobile-form-stack">
+          <div class="label-block">
+            <label for="filter-field-a">筛选字段 A（由后端返回）</label>
+            <input class="field" id="filter-field-a" type="text" placeholder="输入控件仅作占位，实际类型由后端返回" />
+          </div>
+          <div class="label-block">
+            <label for="filter-field-b">筛选字段 B（由后端返回）</label>
+            <select class="field" id="filter-field-b">
+              <option>选项集合由后端返回</option>
+              <option>默认值由后端返回</option>
+            </select>
+          </div>
+          <div class="label-block">
+            <label for="filter-field-c">筛选字段 C（由后端返回）</label>
+            <input class="field" id="filter-field-c" type="text" placeholder="日期/组织/人员等具体字段由后端决定" />
+          </div>
+        </div>
+        <div class="mobile-inline-actions">
+          <button class="ghost-btn" type="button" data-toggle-target="mobile-filter-drawer">收起</button>
+          <button class="brand-btn" type="button">筛选确认按钮由后端返回</button>
+        </div>
+      </aside>
+      <div class="mobile-bottom-actionbar">
+        <span class="mobile-bottom-actionbar-note">底部批量按钮由后端返回，按钮数量、文案与权限均不在前端固化。</span>
+        <div class="mobile-inline-actions">
+          <button class="ghost-btn" type="button">批量按钮位 A（由后端返回）</button>
+          <button class="brand-btn" type="button">批量主按钮位 B（由后端返回）</button>
+        </div>
+      </div>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

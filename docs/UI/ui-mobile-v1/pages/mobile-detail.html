@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端详情 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-detail">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel mobile-status-panel">
+          <div class="mobile-section-head">
+            <h1>移动端详情</h1>
+            <p>状态摘要</p>
+          </div>
+          <div class="mobile-summary-list">
+            <span>单据号：PO20260720-001</span>
+            <span>状态：审批中</span>
+            <span>责任人：张海锐</span>
+            <span>摘要字段由后端返回</span>
+          </div>
+        </section>
+        <section class="mobile-segmented-row" aria-label="详情 Tab">
+          <button class="mobile-segment-btn is-active" type="button">基础信息</button>
+          <button class="mobile-segment-btn" type="button">明细</button>
+          <button class="mobile-segment-btn" type="button">操作记录</button>
+        </section>
+        <section class="mobile-panel">
+          <div class="mobile-section-head compact">
+            <h2>基础信息</h2>
+            <p>Tab 与字段内容由后端返回，客户端按元数据编排展示。</p>
+          </div>
+          <div class="mobile-kv-list mobile-kv-list-detail">
+            <span>业务组织：华东采购中心</span>
+            <span>供应商：凯越工业</span>
+            <span>交付日期：2026-07-28</span>
+          </div>
+        </section>
+        <section class="mobile-panel">
+          <div class="mobile-section-head compact">
+            <h2>操作记录</h2>
+            <p>记录时间线按后端返回顺序展示。</p>
+          </div>
+          <section class="mobile-timeline">
+            <article class="mobile-timeline-item">2026-07-20 10:12 提交审批</article>
+            <article class="mobile-timeline-item">2026-07-20 10:26 审批人已接收</article>
+            <article class="mobile-timeline-item">2026-07-20 11:04 补充了到货说明</article>
+          </section>
+        </section>
+      </main>
+      <div class="mobile-bottom-actionbar">
+        <span class="mobile-bottom-actionbar-note">详情操作按钮由后端返回</span>
+        <div class="mobile-inline-actions">
+          <a class="ghost-btn mobile-button-link" data-mobile-link href="./mobile-edit.html">次级操作按钮位</a>
+          <a class="brand-btn mobile-button-link" data-mobile-link href="./mobile-edit.html">主操作按钮位</a>
+        </div>
+      </div>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>侧开详情页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="detail-drawer">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>侧开详情页</h1>
+              <p>适合在列表中连续查看轻量对象，不打断筛选和滚动位置。</p>
+            </div>
+            <button class="brand-btn" type="button" data-toggle-target="drawer-detail">打开详情抽屉</button>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，保持紧凑高度，便于连续浏览详情时仍保留足够列表上下文。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="供应商名称 / 编码" /></div>
+              <div class="label-block"><label>合作状态</label><input class="field" value="合作中 / 待复审 / 停用" /></div>
+              <div class="label-block"><label>采购负责人</label><input class="field" value="刘洋 / 王楠" /></div>
+              <div class="label-block"><label>信用等级</label><input class="field" value="A / B / C" /></div>
+            </div>
+          </section>
+
+          <section class="table-card">
+            <table class="data-table">
+              <thead><tr><th>对象</th><th>状态</th><th>负责人</th></tr></thead>
+              <tbody><tr><td>供应商 A</td><td>合作中</td><td>刘洋</td></tr><tr><td>供应商 B</td><td>待复审</td><td>王楠</td></tr></tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <aside class="fake-drawer" id="drawer-detail"><div class="section-head"><h2>供应商摘要</h2><p>摘要信息、关键状态、相关跳转，适合抽屉查看。</p></div><div class="summary-grid"><article class="surface-card"><strong>状态</strong><p class="muted-text">合作中</p></article><article class="surface-card"><strong>信用等级</strong><p class="muted-text">A 级</p></article><article class="surface-card"><strong>采购负责人</strong><p class="muted-text">刘洋</p></article><article class="surface-card"><strong>未结订单</strong><p class="muted-text">4 张</p></article></div><div class="action-row"><button class="ghost-btn" type="button" data-toggle-target="drawer-detail">关闭</button><button class="brand-btn" type="button">前往独立详情</button></div></aside>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

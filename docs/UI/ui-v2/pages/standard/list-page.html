@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>列表页模板 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="list-page">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>列表页模板</h1>
+              <p>页面头、筛选区、表格区、底部批量操作区、分页区的统一五段式骨架。</p>
+            </div>
+            <div class="action-row"><button class="ghost-btn" type="button">导出</button><button class="brand-btn" type="button">新建</button></div>
+          </section>
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，筛选区在不影响使用的前提下尽量压缩高度，减少对列表数据区的挤压。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="供应商 / 单据号 / SKU" /></div>
+              <div class="label-block"><label>业务状态</label><input class="field" value="审批中 / 已驳回 / 已完成" /></div>
+              <div class="label-block"><label>业务组织</label><input class="field" value="华东采购中心 / 华北采购中心" /></div>
+              <div class="label-block"><label>单据日期</label><input class="field" value="近 7 天 / 近 30 天 / 自定义" /></div>
+            </div>
+          </section>
+          <section class="table-card">
+            <table class="data-table">
+              <thead><tr><th>单据号</th><th>对象名称</th><th>状态</th><th>负责人</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>PO20260720-001</td><td>上海联盛供应链</td><td><span class="state-chip is-warning">审批中</span></td><td>采购一组</td><td><button class="text-btn" type="button">查看</button></td></tr>
+                <tr><td>PO20260720-002</td><td>宁波海川包装</td><td><span class="state-chip is-danger">已驳回</span></td><td>采购二组</td><td><button class="text-btn" type="button">编辑</button></td></tr>
+              </tbody>
+            </table>
+            <div class="sticky-batch"><span>已选择 12 条记录</span><div class="action-row"><button class="ghost-btn" type="button">批量导出</button><button class="brand-btn" type="button">批量提交</button></div></div>
+          </section>
+          <section class="pagination-card">
+            <span class="muted-text">分页区：后端返回当前页、每页条数与总数，当前展示第 1 页 / 共 24 页</span>
+            <div class="action-row"><button class="ghost-btn" type="button">上一页</button><button class="ghost-btn" type="button">下一页</button></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

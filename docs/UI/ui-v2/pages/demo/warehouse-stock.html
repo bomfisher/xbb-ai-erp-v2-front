@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>仓库库存页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="warehouse-stock">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>仓库库存页</h1>
+              <p>以仓维度组织库存总览，补充库区、货位与预警摘要。</p>
+            </div>
+            <div class="action-row">
+              <button class="ghost-btn" type="button">查看流水</button>
+              <button class="brand-btn" type="button">导出仓库库存</button>
+            </div>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，筛选区采用紧凑布局，优先保证仓位视图与仓内数据展示空间。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>仓库</label><input class="field" value="华东成品仓 / 华北中转仓" /></div>
+              <div class="label-block"><label>库区</label><input class="field" value="A 区 / B 区 / C 区" /></div>
+              <div class="label-block"><label>货位状态</label><input class="field" value="正常 / 异常 / 满位预警" /></div>
+              <div class="label-block"><label>预警类型</label><input class="field" value="低库存 / 超储 / 锁定" /></div>
+            </div>
+          </section>
+
+          <section class="summary-grid">
+            <article class="surface-card"><strong>仓库名称</strong><p class="muted-text">华东成品仓</p></article>
+            <article class="surface-card"><strong>库区数量</strong><p class="muted-text">6</p></article>
+            <article class="surface-card"><strong>SKU 数量</strong><p class="muted-text">1,284</p></article>
+            <article class="surface-card"><strong>预警条数</strong><p class="muted-text">11</p></article>
+          </section>
+
+          <section class="table-card">
+            <div class="section-head">
+              <h2>仓位视图</h2>
+              <p>仓库库存按库区与货位组织，体现仓内空间和异常分布。</p>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>库区</th><th>货位</th><th>商品数</th><th>占用率</th><th>异常</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>A 区</td><td>A-01 ~ A-20</td><td>386</td><td>82%</td><td>0</td></tr>
+                <tr><td>B 区</td><td>B-01 ~ B-16</td><td>298</td><td>75%</td><td>2</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

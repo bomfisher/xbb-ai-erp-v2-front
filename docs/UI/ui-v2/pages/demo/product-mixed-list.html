@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>产品 SPU+SKU 混合列表 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="product-mixed-list">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>产品 SPU+SKU 混合列表</h1>
+              <p>用于同时查看主商品和子规格，便于业务侧从一页理解结构差异。</p>
+            </div>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，以紧凑筛选区同时支持 SPU 与 SKU 的混合视角查询。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="SPU / SKU / 规格组合" /></div>
+              <div class="label-block"><label>层级</label><input class="field" value="全部 / SPU / SKU" /></div>
+              <div class="label-block"><label>状态</label><input class="field" value="启用 / 正常 / 低库存" /></div>
+              <div class="label-block"><label>商品分类</label><input class="field" value="传动件 / 包装耗材" /></div>
+            </div>
+          </section>
+
+          <section class="table-card">
+            <table class="data-table">
+              <thead><tr><th>层级</th><th>名称</th><th>规格</th><th>状态</th><th>动作</th></tr></thead>
+              <tbody>
+                <tr><td>SPU</td><td>工业级轴承</td><td>8 个 SKU</td><td><span class="state-chip is-success">启用</span></td><td><button class="text-btn" type="button">查看 SPU</button></td></tr>
+                <tr><td>SKU</td><td>SKU-A10023-01</td><td>曜石黑 / 6205 / 单只</td><td><span class="state-chip">正常</span></td><td><button class="text-btn" type="button">查看 SKU</button></td></tr>
+                <tr><td>SKU</td><td>SKU-A10023-02</td><td>银灰 / 6206 / 10只装</td><td><span class="state-chip is-warning">低库存</span></td><td><button class="text-btn" type="button">查看 SKU</button></td></tr>
+              </tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

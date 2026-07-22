@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端消息 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-messages">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel">
+          <div class="mobile-section-head">
+            <h1>移动端消息</h1>
+            <p>系统通知、业务提醒与库存预警统一收口。</p>
+          </div>
+          <div class="mobile-segmented-row">
+            <button class="mobile-segment-btn is-active" type="button">全部</button>
+            <button class="mobile-segment-btn" type="button">系统</button>
+            <button class="mobile-segment-btn" type="button">业务</button>
+            <button class="mobile-segment-btn" type="button">预警</button>
+          </div>
+          <article class="mobile-message-card">
+            <strong>库存预警：工业级轴承低库存</strong>
+            <p>来源：库存管理 · 10 分钟前</p>
+          </article>
+          <article class="mobile-message-card">
+            <strong>采购订单 PO20260720-001 已提交审批</strong>
+            <p>来源：采购管理 · 32 分钟前</p>
+          </article>
+          <article class="mobile-message-card">
+            <strong>系统提醒：移动端菜单已更新</strong>
+            <p>来源：系统通知 · 1 小时前</p>
+          </article>
+        </section>
+      </main>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

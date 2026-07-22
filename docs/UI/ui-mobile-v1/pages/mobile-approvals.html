@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端审批 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-approvals">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel">
+          <div class="mobile-section-head">
+            <h1>移动端审批</h1>
+            <p>待审批、已处理和抄送事项按卡片聚合。</p>
+          </div>
+          <div class="mobile-segmented-row">
+            <button class="mobile-segment-btn is-active" type="button">待审批</button>
+            <button class="mobile-segment-btn" type="button">已处理</button>
+            <button class="mobile-segment-btn" type="button">抄送我</button>
+          </div>
+          <article class="mobile-approval-card">
+            <strong>采购订单 PO20260720-001</strong>
+            <p>申请人：张海锐 · 金额：¥18,240</p>
+            <div class="mobile-inline-actions">
+              <button class="ghost-btn" type="button">驳回</button>
+              <button class="brand-btn" type="button">同意</button>
+            </div>
+          </article>
+          <article class="mobile-approval-card">
+            <strong>库存盘点任务 INV20260720-008</strong>
+            <p>申请人：李明 · 仓库：华东主仓</p>
+            <div class="mobile-inline-actions">
+              <button class="ghost-btn" type="button">驳回</button>
+              <button class="brand-btn" type="button">同意</button>
+            </div>
+          </article>
+        </section>
+      </main>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

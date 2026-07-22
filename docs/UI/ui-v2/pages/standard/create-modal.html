@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>中间弹窗新建页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="create-modal">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>中间弹窗新建页</h1>
+              <p>适用于极简对象、字典项、短流程确认与局部补录。</p>
+            </div>
+            <button class="brand-btn" type="button" data-toggle-target="modal-create">打开新建弹窗</button>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，筛选区尽量压缩高度，便于在弹窗打开前保留列表上下文。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="规格名称 / 规格值" /></div>
+              <div class="label-block"><label>分类</label><input class="field" value="颜色 / 尺寸 / 包装" /></div>
+              <div class="label-block"><label>启用状态</label><input class="field" value="启用 / 停用" /></div>
+              <div class="label-block"><label>维护来源</label><input class="field" value="系统内维护 / 临时新增" /></div>
+            </div>
+          </section>
+
+          <section class="surface-card"><p class="muted-text">此页演示少量字段对象，不承担复杂长表单录入。</p></section>
+        </main>
+      </div>
+    </div>
+
+    <div class="fake-modal" id="modal-create">
+      <div class="overlay-card"><div class="section-head"><h2>新建规格值</h2><p>字段少、操作短，适合中间弹窗。</p></div><div class="label-block"><label>规格名称</label><input class="field" value="颜色" /></div><div class="label-block"><label>规格值</label><input class="field" value="曜石黑" /></div><div class="action-row"><button class="ghost-btn" type="button" data-toggle-target="modal-create">取消</button><button class="brand-btn" type="button">确认</button></div></div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

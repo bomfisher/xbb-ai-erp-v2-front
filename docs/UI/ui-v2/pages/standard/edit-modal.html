@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>中间弹窗编辑页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="edit-modal">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>中间弹窗编辑页</h1>
+              <p>适合少字段字典项的快速调整，不承载复杂审批上下文。</p>
+            </div>
+            <button class="brand-btn" type="button" data-toggle-target="modal-edit">打开编辑弹窗</button>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，紧凑筛选区用于保证编辑弹窗前仍能看到更多列表结果。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="品牌 / 分类 / 单位" /></div>
+              <div class="label-block"><label>状态</label><input class="field" value="启用 / 停用" /></div>
+              <div class="label-block"><label>维护人</label><input class="field" value="运营 / 商品 / 采购" /></div>
+              <div class="label-block"><label>更新时间</label><input class="field" value="近 7 天 / 近 30 天" /></div>
+            </div>
+          </section>
+
+          <section class="surface-card"><p class="muted-text">例如品牌、分类、单位、消息模板局部项等轻量对象。</p></section>
+        </main>
+      </div>
+    </div>
+
+    <div class="fake-modal" id="modal-edit"><div class="overlay-card"><div class="section-head"><h2>编辑品牌信息</h2><p>只修改名称、状态、备注，不需要独立页。</p></div><div class="label-block"><label>品牌名称</label><input class="field" value="XBB 工业件" /></div><div class="label-block"><label>备注</label><textarea class="textarea">保留对华东仓和华北仓的采购分组标签。</textarea></div><div class="action-row"><button class="ghost-btn" type="button" data-toggle-target="modal-edit">取消</button><button class="brand-btn" type="button">保存</button></div></div></div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

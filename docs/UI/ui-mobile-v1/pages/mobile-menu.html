@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端菜单 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-menu">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel">
+          <div class="mobile-section-head">
+            <h1>移动端菜单</h1>
+            <p>按业务域分组承接完整导航入口。</p>
+          </div>
+          <div class="label-block">
+            <label for="menu-search">顶部搜索</label>
+            <input class="field" id="menu-search" type="text" placeholder="搜索菜单、单据与常用功能" />
+          </div>
+        </section>
+        <section class="mobile-panel">
+          <div class="mobile-section-head compact">
+            <h2>最近使用</h2>
+            <p>按最近访问记录展示高频入口。</p>
+          </div>
+          <div class="mobile-quick-grid">
+            <a class="mobile-link-card" data-mobile-link href="./mobile-list-filter.html">商品列表</a>
+            <a class="mobile-link-card" data-mobile-link href="./mobile-create.html">商品新建</a>
+          </div>
+        </section>
+        <section class="mobile-panel">
+          <article class="mobile-group-card">
+            <strong>商品中心</strong>
+            <p>商品建档、商品列表与库存资料入口。</p>
+            <div class="mobile-quick-grid">
+              <a class="mobile-link-card" data-mobile-link href="./mobile-create.html">商品新建</a>
+              <a class="mobile-link-card" data-mobile-link href="./mobile-list-filter.html">商品列表</a>
+            </div>
+          </article>
+          <article class="mobile-group-card">
+            <strong>采购管理</strong>
+            <p>采购申请、订单跟进与到货协同。</p>
+            <div class="mobile-quick-grid">
+              <a class="mobile-link-card" data-mobile-link href="./mobile-list-filter.html">采购列表</a>
+              <a class="mobile-link-card" href="./mobile-approvals.html">采购审批</a>
+            </div>
+          </article>
+          <article class="mobile-group-card">
+            <strong>销售管理</strong>
+            <p>销售订单、出库协同与客户跟进。</p>
+            <div class="mobile-quick-grid">
+              <div class="mobile-link-card" aria-disabled="true">销售列表（规划中）</div>
+              <div class="mobile-link-card" aria-disabled="true">销售新建（规划中）</div>
+            </div>
+          </article>
+          <article class="mobile-group-card">
+            <strong>库存管理</strong>
+            <p>库存查询、预警处理与盘点任务。</p>
+            <div class="mobile-quick-grid">
+              <a class="mobile-link-card" data-mobile-link href="./mobile-list-filter.html">库存查询</a>
+              <a class="mobile-link-card" href="./mobile-messages.html">预警消息</a>
+            </div>
+          </article>
+          <article class="mobile-group-card">
+            <strong>消息中心</strong>
+            <p>系统通知、业务提醒与预警统一收口。</p>
+            <div class="mobile-quick-grid">
+              <a class="mobile-link-card" href="./mobile-messages.html">消息列表</a>
+              <div class="mobile-link-card" aria-disabled="true">消息设置（规划中）</div>
+            </div>
+          </article>
+          <article class="mobile-group-card">
+            <strong>审批中心</strong>
+            <p>待审批、已处理与抄送事项集中处理。</p>
+            <div class="mobile-quick-grid">
+              <a class="mobile-link-card" href="./mobile-approvals.html">审批列表</a>
+              <a class="mobile-link-card" data-mobile-link href="./mobile-detail.html">审批详情</a>
+            </div>
+          </article>
+        </section>
+      </main>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

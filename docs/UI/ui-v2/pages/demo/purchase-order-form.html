@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>采购订单新建（选商品） - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="purchase-order-form">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>采购订单新建（选商品）</h1>
+              <p>单据型模块默认进入新建页；复杂录单采用独立页并保留草稿。</p>
+            </div>
+            <div class="action-row">
+              <button class="ghost-btn" type="button">查看列表</button>
+              <button class="ghost-btn" type="button" data-toggle-target="drawer-product-lookup">选择商品</button>
+              <button class="brand-btn" type="button">保存草稿</button>
+            </div>
+          </section>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>表单元数据结果</h2>
+              <p>字段、必填与可编辑态由后端返回，这里展示采购单新建页的最终渲染结果；常规字段采用一行三列。</p>
+            </div>
+            <div class="form-grid form-grid-3 form-grid-dense">
+              <div class="label-block"><label>供应商（必填）</label><input class="field" value="上海联盛供应链有限公司" /></div>
+              <div class="label-block"><label>收货仓库（必填）</label><input class="field" value="华东成品仓" /></div>
+              <div class="label-block"><label>采购组织</label><input class="field" value="华东采购中心" /></div>
+              <div class="label-block"><label>单据日期</label><input class="field" value="2026-07-21" /></div>
+              <div class="label-block"><label>税率方案</label><input class="field" value="13% 进项税" /></div>
+              <div class="label-block"><label>交货方式</label><input class="field" value="供应商送货" /></div>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>选择商品</h2>
+              <p>选择商品属于单据特殊字段，不遵循一行三列，单独起一行，且不覆盖当前录单页。</p>
+            </div>
+            <div class="helper-strip">
+              <span class="compact-text">当前已选择 2 个商品行，支持继续打开抽屉补充 SKU。</span>
+              <button class="ghost-btn" type="button" data-toggle-target="drawer-product-lookup">继续选商品</button>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="table-card">
+            <div class="section-head">
+              <h2>采购明细</h2>
+              <p>商品选择入口不应覆盖当前单据页，关闭后需要无损返回。</p>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>商品</th><th>规格</th><th>数量</th><th>含税价</th><th>金额</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>工业级轴承</td><td>曜石黑 / 6205 / 单只</td><td>120</td><td>48.50</td><td>5,820.00</td></tr>
+                <tr><td>防潮包装箱</td><td>大号</td><td>40</td><td>18.00</td><td>720.00</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <aside class="fake-drawer" id="drawer-product-lookup">
+      <div class="section-head">
+        <h2>选择商品</h2>
+        <p>从单据中临时查看商品资料，返回时保留当前草稿。</p>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>商品</th><th>规格</th><th>库存</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>工业级轴承</td><td>曜石黑 / 6205 / 单只</td><td>1820</td></tr>
+          <tr><td>防潮包装箱</td><td>大号</td><td>420</td></tr>
+        </tbody>
+      </table>
+      <div class="action-row">
+        <button class="ghost-btn" type="button" data-toggle-target="drawer-product-lookup">关闭</button>
+        <button class="brand-btn" type="button">带回当前行</button>
+      </div>
+    </aside>
+
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

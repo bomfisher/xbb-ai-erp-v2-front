@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>侧开新建页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="create-drawer">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>侧开新建页</h1>
+              <p>适用于中复杂对象的快速新增，保留当前列表筛选和滚动位置。</p>
+            </div>
+            <button class="brand-btn" type="button" data-toggle-target="drawer-create">打开新建抽屉</button>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，采用紧凑布局，让抽屉打开前仍保留更多列表数据可见区域。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="名称 / 编码 / 负责人" /></div>
+              <div class="label-block"><label>状态</label><input class="field" value="启用 / 停用" /></div>
+              <div class="label-block"><label>业务组织</label><input class="field" value="华东 / 华北" /></div>
+              <div class="label-block"><label>更新时间</label><input class="field" value="近 7 天 / 近 30 天" /></div>
+            </div>
+          </section>
+
+          <section class="table-card">
+            <table class="data-table">
+              <thead><tr><th>名称</th><th>状态</th><th>负责人</th></tr></thead>
+              <tbody><tr><td>结算对象 A</td><td>启用</td><td>王琦</td></tr><tr><td>结算对象 B</td><td>停用</td><td>周颖</td></tr></tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <aside class="fake-drawer" id="drawer-create">
+      <div class="section-head"><h2>新建结算对象</h2><p>抽屉承载短中表单，确认后回到原列表。</p></div>
+      <div class="form-grid"><div class="label-block"><label>对象名称</label><input class="field" value="华东直营结算体" /></div><div class="label-block"><label>对象编码</label><input class="field" value="BAL-001" /></div></div>
+      <div class="action-row"><button class="ghost-btn" type="button" data-toggle-target="drawer-create">取消</button><button class="brand-btn" type="button">保存</button></div>
+    </aside>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

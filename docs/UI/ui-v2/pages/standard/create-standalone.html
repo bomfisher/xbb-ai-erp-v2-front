@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>独立新建页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="create-standalone">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>独立新建页</h1>
+              <p>适合复杂长表单、多卡片分区、多明细录入任务，例如商品与采购订单。</p>
+            </div>
+            <div class="action-row">
+              <button class="ghost-btn" type="button">查看列表</button>
+              <button class="brand-btn" type="button">保存草稿</button>
+            </div>
+          </section>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>基础信息</h2>
+              <p>字段由后端元数据驱动，这里直接展示最终结果态；常规字段采用一行三列。</p>
+            </div>
+            <div class="form-grid form-grid-3 form-grid-dense">
+              <div class="label-block"><label>单据主题</label><input class="field" value="2026 华东区域采购补货" /></div>
+              <div class="label-block"><label>业务组织</label><input class="field" value="华东采购中心" /></div>
+              <div class="label-block"><label>申请人</label><input class="field" value="张海锐" /></div>
+              <div class="label-block"><label>单据日期</label><input class="field" value="2026-07-21" /></div>
+              <div class="label-block"><label>业务类型</label><input class="field" value="补货采购" /></div>
+              <div class="label-block"><label>单据状态</label><input class="field" value="草稿中" /></div>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>扩展信息</h2>
+              <p>分区之间用分割线增强阅读层级，字段上下间距适当收紧。</p>
+            </div>
+            <div class="form-grid form-grid-3 form-grid-dense">
+              <div class="label-block"><label>收货仓库</label><input class="field" value="华东成品仓" /></div>
+              <div class="label-block"><label>结算方式</label><input class="field" value="月结 30 天" /></div>
+              <div class="label-block"><label>币种</label><input class="field" value="人民币" /></div>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="table-card">
+            <div class="section-head">
+              <h2>明细信息</h2>
+              <p>复杂对象采用独立页承载，避免弹窗或抽屉过载。</p>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>商品</th><th>规格</th><th>数量</th><th>含税单价</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>工业级轴承</td><td>6205-2RS</td><td>120</td><td>48.50</td></tr>
+                <tr><td>防潮包装箱</td><td>大号</td><td>40</td><td>18.00</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

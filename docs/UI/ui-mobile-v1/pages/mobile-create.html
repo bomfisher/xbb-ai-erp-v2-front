@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端新建 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-create">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel">
+          <div class="mobile-section-head">
+            <h1>移动端新建</h1>
+            <p>字段、必填状态、默认值与校验规则均由后端元数据驱动。</p>
+          </div>
+          <div class="mobile-form-stack">
+            <section class="mobile-form-group">
+              <strong class="mobile-group-title">基础信息</strong>
+              <div class="label-block">
+                <label for="create-name">商品名称</label>
+                <input class="field" id="create-name" type="text" placeholder="工业级轴承" />
+              </div>
+              <div class="label-block">
+                <label for="create-code">对象编码</label>
+                <input class="field" id="create-code" type="text" placeholder="由后端返回编码规则" />
+              </div>
+            </section>
+            <section class="mobile-form-group">
+              <strong class="mobile-group-title">业务信息</strong>
+              <div class="label-block">
+                <label for="create-org">业务组织</label>
+                <input class="field" id="create-org" type="text" placeholder="业务组织由后端返回" />
+              </div>
+              <div class="label-block">
+                <label for="create-owner">负责人</label>
+                <input class="field" id="create-owner" type="text" placeholder="张海锐" />
+              </div>
+            </section>
+            <section class="mobile-form-group">
+              <strong class="mobile-group-title">补充信息</strong>
+              <div class="label-block">
+                <label for="create-remark">备注</label>
+                <textarea class="field" id="create-remark" rows="4" placeholder="补充说明由后端决定是否展示"></textarea>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+      <div class="mobile-bottom-actionbar">
+        <span class="mobile-bottom-actionbar-note">按钮与提交流程由后端返回</span>
+        <div class="mobile-inline-actions">
+          <a class="ghost-btn mobile-button-link" data-mobile-link href="./mobile-list-filter.html">保存草稿</a>
+          <a class="brand-btn mobile-button-link" data-mobile-link href="./mobile-detail.html">提交</a>
+        </div>
+      </div>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

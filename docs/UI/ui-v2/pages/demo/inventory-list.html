@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>库存列表页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="inventory-list">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>库存列表页</h1>
+              <p>展示现存量、可用量、锁定量、预警信息和仓库维度组合，头部按钮由后端返回后在此渲染。</p>
+            </div>
+            <div class="action-row">
+              <button class="ghost-btn" type="button">导出库存快照</button>
+              <button class="brand-btn" type="button">发起盘点</button>
+            </div>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，这里直接展示库存列表收到的配置结果，并尽量压缩筛选区高度保留更多数据展示空间。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="SKU / 商品名称 / 条码" /></div>
+              <div class="label-block"><label>仓库</label><input class="field" value="华东成品仓 / 华北中转仓" /></div>
+              <div class="label-block"><label>库存状态</label><input class="field" value="正常 / 低库存 / 锁定中 / 超储" /></div>
+              <div class="label-block"><label>是否预警</label><input class="field" value="全部 / 是 / 否" /></div>
+            </div>
+          </section>
+
+          <section class="warning-grid">
+            <article class="surface-card"><strong>低库存</strong><p class="muted-text">12 个 SKU</p></article>
+            <article class="surface-card"><strong>超储</strong><p class="muted-text">7 个 SKU</p></article>
+            <article class="surface-card"><strong>锁定中</strong><p class="muted-text">18 个 SKU</p></article>
+          </section>
+
+          <section class="table-card">
+            <div class="section-head">
+              <h2>列表配置结果</h2>
+              <p>表头、批量动作与列表行能力都由后端返回，这里展示当前页最终渲染态。</p>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>SKU</th><th>仓库</th><th>现存量</th><th>可用量</th><th>锁定量</th><th>状态</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>SKU-A10023-01</td><td>华东成品仓</td><td>1820</td><td>1680</td><td>140</td><td><span class="state-chip is-success">正常</span></td></tr>
+                <tr><td>SKU-A10023-02</td><td>华东成品仓</td><td>28</td><td>18</td><td>10</td><td><span class="state-chip is-warning">低库存</span></td></tr>
+              </tbody>
+            </table>
+            <div class="sticky-batch">
+              <span>已选择 2 条记录</span>
+              <div class="action-row">
+                <button class="ghost-btn" type="button">批量导出</button>
+                <button class="brand-btn" type="button">批量调整安全库存</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="pagination-card">
+            <span class="muted-text">分页区：后端返回当前页、每页条数与总数，当前展示第 1 页 / 共 36 页</span>
+            <div class="action-row"><button class="ghost-btn" type="button">上一页</button><button class="ghost-btn" type="button">下一页</button></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

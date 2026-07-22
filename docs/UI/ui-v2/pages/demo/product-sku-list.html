@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>产品 SKU 列表 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="product-sku-list">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>产品 SKU 列表</h1>
+              <p>按最小库存单元管理，适合采购、库存和售价维度的明细查询。</p>
+            </div>
+            <div class="action-row"><button class="ghost-btn" type="button">批量启用</button><button class="brand-btn" type="button">导出 SKU</button></div>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，采用更紧凑的筛选区高度，避免挤压 SKU 明细表格。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="SKU / 条码 / 规格组合" /></div>
+              <div class="label-block"><label>库存状态</label><input class="field" value="正常 / 低库存 / 锁定中" /></div>
+              <div class="label-block"><label>采购价区间</label><input class="field" value="0-100 / 100-500 / 500+" /></div>
+              <div class="label-block"><label>启用状态</label><input class="field" value="启用 / 停用" /></div>
+            </div>
+          </section>
+
+          <section class="table-card">
+            <table class="data-table">
+              <thead><tr><th>SKU</th><th>规格组合</th><th>库存</th><th>采购价</th><th>销售价</th></tr></thead>
+              <tbody>
+                <tr><td>SKU-A10023-01</td><td>曜石黑 / 6205 / 单只</td><td>1820</td><td>48.50</td><td>68.00</td></tr>
+                <tr><td>SKU-A10023-02</td><td>银灰 / 6206 / 10只装</td><td>420</td><td>445.00</td><td>598.00</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

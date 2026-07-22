@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端首页 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-home">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel mobile-hero-panel">
+          <div class="mobile-section-head">
+            <h1>移动端首页</h1>
+            <p>待处理、快捷操作与经营摘要优先露出。</p>
+          </div>
+          <div class="mobile-card-list">
+            <article class="mobile-task-card">
+              <span>待我处理</span>
+              <strong>待审批采购单 6</strong>
+            </article>
+            <article class="mobile-task-card">
+              <span>库存预警</span>
+              <strong>低库存商品 14</strong>
+            </article>
+            <article class="mobile-task-card">
+              <span>未读消息</span>
+              <strong>业务提醒 9</strong>
+            </article>
+            <article class="mobile-task-card">
+              <span>待跟进采购</span>
+              <strong>供应商报价 4</strong>
+            </article>
+          </div>
+        </section>
+        <section class="mobile-panel">
+          <div class="mobile-section-head compact">
+            <h2>快捷操作</h2>
+            <p>常用入口聚合，表单字段与权限以后端配置为准。</p>
+          </div>
+          <div class="mobile-quick-grid">
+            <a class="mobile-action-btn mobile-button-link" data-mobile-link href="./mobile-create.html">新建采购单</a>
+            <a class="mobile-action-btn mobile-button-link" data-mobile-link href="./mobile-create.html">新建商品</a>
+            <a class="mobile-action-btn mobile-button-link" data-mobile-link href="./mobile-list-filter.html">查看库存</a>
+            <a class="mobile-action-btn mobile-button-link" data-mobile-link href="./mobile-detail.html">发起盘点</a>
+          </div>
+        </section>
+        <section class="mobile-panel">
+          <div class="mobile-section-head compact">
+            <h2>经营摘要</h2>
+            <p>关键经营数据卡片化展示，后续对接真实接口。</p>
+          </div>
+          <div class="mobile-summary-grid">
+            <article class="mobile-summary-card">
+              <span>今日采购额</span>
+              <strong>¥86,420</strong>
+            </article>
+            <article class="mobile-summary-card">
+              <span>本周入库</span>
+              <strong>128 单</strong>
+            </article>
+            <article class="mobile-summary-card">
+              <span>库存周转</span>
+              <strong>18.6 天</strong>
+            </article>
+          </div>
+        </section>
+      </main>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

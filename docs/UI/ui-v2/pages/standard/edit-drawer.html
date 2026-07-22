@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>侧开编辑页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="edit-drawer">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>侧开编辑页</h1>
+              <p>适合中复杂对象的快速修改，保留列表上下文不变。</p>
+            </div>
+            <button class="brand-btn" type="button" data-toggle-target="drawer-edit">打开编辑抽屉</button>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，采用紧凑筛选区，保证编辑抽屉打开前仍保留更多列表上下文。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="仓库名称 / 编码 / 负责人" /></div>
+              <div class="label-block"><label>状态</label><input class="field" value="启用 / 停用" /></div>
+              <div class="label-block"><label>仓库类型</label><input class="field" value="成品仓 / 中转仓 / 退货仓" /></div>
+              <div class="label-block"><label>更新时间</label><input class="field" value="近 7 天 / 近 30 天" /></div>
+            </div>
+          </section>
+
+          <section class="table-card">
+            <table class="data-table">
+              <thead><tr><th>对象</th><th>状态</th><th>更新时间</th></tr></thead>
+              <tbody><tr><td>仓库 A</td><td>启用</td><td>2026-07-20 10:30</td></tr><tr><td>仓库 B</td><td>停用</td><td>2026-07-20 09:12</td></tr></tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <aside class="fake-drawer" id="drawer-edit">
+      <div class="section-head"><h2>编辑仓库信息</h2><p>常用于保持当前结果集不变的轻量编辑。</p></div>
+      <div class="form-grid form-grid-3 form-grid-dense">
+        <div class="label-block"><label>仓库名称</label><input class="field" value="华东成品仓" /></div>
+        <div class="label-block"><label>仓库负责人</label><input class="field" value="陈晨" /></div>
+        <div class="label-block"><label>仓库状态</label><input class="field" value="启用" /></div>
+      </div>
+      <div class="section-divider"></div>
+      <div class="form-grid form-grid-3 form-grid-dense">
+        <div class="label-block"><label>仓库编码</label><input class="field" value="WH-EAST-01" disabled /></div>
+        <div class="label-block"><label>所属组织</label><input class="field" value="华东供应链中心" disabled /></div>
+        <div class="label-block"><label>库区数量</label><input class="field" value="6" /></div>
+      </div>
+      <div class="action-row"><button class="ghost-btn" type="button" data-toggle-target="drawer-edit">取消</button><button class="brand-btn" type="button">保存</button></div>
+    </aside>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

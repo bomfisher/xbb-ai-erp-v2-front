@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>移动端编辑 - ERP Mobile UI</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body data-page-id="mobile-edit">
+    <div class="mobile-app-shell">
+      <header class="mobile-topbar-root" id="mobile-topbar-root"></header>
+      <main class="mobile-content-root">
+        <section class="mobile-panel">
+          <div class="mobile-section-head">
+            <h1>移动端编辑</h1>
+            <p>字段结构与新建一致，可编辑态、只读态与禁用规则由后端返回。</p>
+          </div>
+          <div class="mobile-form-stack">
+            <section class="mobile-form-group">
+              <strong class="mobile-group-title">基础信息</strong>
+              <div class="label-block">
+                <label for="edit-name">商品名称</label>
+                <input class="field" id="edit-name" type="text" value="工业级轴承" />
+              </div>
+              <div class="label-block">
+                <label for="edit-code">对象编码</label>
+                <input class="field" id="edit-code" type="text" value="SKU-A10023-01" />
+              </div>
+            </section>
+            <section class="mobile-form-group">
+              <strong class="mobile-group-title">业务信息</strong>
+              <div class="label-block">
+                <label for="edit-org">只读字段</label>
+                <input class="field" id="edit-org" type="text" value="华东采购中心" disabled />
+                <span class="label-help">只读字段灰态展示，是否允许编辑由后端返回。</span>
+              </div>
+              <div class="label-block">
+                <label for="edit-owner">负责人</label>
+                <input class="field" id="edit-owner" type="text" value="张海锐" />
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+      <div class="mobile-bottom-actionbar">
+        <span class="mobile-bottom-actionbar-note">按钮权限与提交动作由后端返回</span>
+        <div class="mobile-inline-actions">
+          <a class="ghost-btn mobile-button-link" data-mobile-link href="./mobile-detail.html">返回按钮占位</a>
+          <a class="brand-btn mobile-button-link" data-mobile-link href="./mobile-detail.html">保存变更</a>
+        </div>
+      </div>
+      <nav class="mobile-tabbar-root" id="mobile-tabbar-root"></nav>
+    </div>
+    <script type="module" src="../assets/app.js"></script>
+  </body>
+</html>

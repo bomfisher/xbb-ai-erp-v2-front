@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>流水台账页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="stock-ledger">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>流水台账页</h1>
+              <p>展示入库、出库、调拨、盘点等库存流水的结构表达。</p>
+            </div>
+          </section>
+
+          <section class="filter-card compact-filter">
+            <div class="section-head">
+              <h2>筛选配置结果</h2>
+              <p>筛选项由后端返回，使用紧凑筛选区减少对流水时间轴与台账明细的挤压。</p>
+            </div>
+            <div class="form-grid form-grid-4 form-grid-dense">
+              <div class="label-block"><label>关键词</label><input class="field" value="单据号 / SKU / 商品名称" /></div>
+              <div class="label-block"><label>流水类型</label><input class="field" value="入库 / 出库 / 调拨 / 盘点" /></div>
+              <div class="label-block"><label>仓库</label><input class="field" value="华东成品仓 / 华北中转仓" /></div>
+              <div class="label-block"><label>业务日期</label><input class="field" value="今日 / 近 7 天 / 自定义" /></div>
+            </div>
+          </section>
+
+          <section class="ledger-flow">
+            <article class="ledger-entry"><strong>2026-07-20 09:20 入库</strong><p class="muted-text">采购入库单 RC20260720-004，工业级轴承 +120。</p></article>
+            <article class="ledger-entry"><strong>2026-07-20 11:15 出库</strong><p class="muted-text">销售出库单 SO20260720-008，工业级轴承 -40。</p></article>
+            <article class="ledger-entry"><strong>2026-07-20 14:00 调拨</strong><p class="muted-text">调拨单 TR20260720-003，华东成品仓 → 华北中转仓，防潮包装箱 -12 / +12。</p></article>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

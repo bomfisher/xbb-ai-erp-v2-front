@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>独立编辑页 - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="edit-standalone">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>独立编辑页</h1>
+              <p>适合复杂对象全量修改，支持多分区、明细区和只读字段混排。</p>
+            </div>
+            <div class="action-row"><button class="ghost-btn" type="button">取消</button><button class="brand-btn" type="button">保存</button></div>
+          </section>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>对象概览</h2>
+              <p>当前状态：审批中；字段密度与分区层次和新建页保持一致。</p>
+            </div>
+            <div class="form-grid form-grid-3 form-grid-dense">
+              <div class="label-block"><label>对象名称</label><input class="field" value="工业级轴承主数据" /></div>
+              <div class="label-block"><label>对象编码</label><input class="field" value="SPU-A10023" /></div>
+              <div class="label-block"><label>业务组织</label><input class="field" value="华东采购中心" /></div>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>编辑限制</h2>
+              <p>部分字段由后端标记只读，这里直接表现最终编辑态。</p>
+            </div>
+            <div class="form-grid form-grid-3 form-grid-dense">
+              <div class="label-block"><label>创建组织</label><input class="field" value="华东采购中心" disabled /></div>
+              <div class="label-block"><label>启用状态</label><input class="field" value="启用" /></div>
+              <div class="label-block"><label>最近修改人</label><input class="field" value="张海锐" disabled /></div>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="table-card">
+            <div class="section-head">
+              <h2>关联明细</h2>
+              <p>复杂对象编辑页保留关联结果区，避免切页丢失上下文。</p>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>规格组</th><th>SKU 数</th><th>启用数</th><th>异常数</th></tr></thead>
+              <tbody><tr><td>颜色 × 尺寸 × 包装</td><td>8</td><td>7</td><td>1</td></tr></tbody>
+            </table>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>

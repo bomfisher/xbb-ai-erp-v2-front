@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>产品新建（多规格） - ERP UI V2</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body data-page-id="product-form-multi-spec">
+    <div class="shell-layout">
+      <aside class="sidebar-root" id="sidebar-root"></aside>
+      <div class="shell-main">
+        <header class="topbar-root" id="topbar-root"></header>
+        <main class="content-root">
+          <section class="page-hero">
+            <div class="section-head">
+              <h1>产品新建（多规格）</h1>
+              <p>用独立页表达 SPU、规格组、SKU 组合和业务属性分区，是核心复杂对象示范。</p>
+            </div>
+            <div class="action-row">
+              <button class="ghost-btn" type="button">查看列表</button>
+              <button class="brand-btn" type="button">保存草稿</button>
+            </div>
+          </section>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>商品基本信息</h2>
+              <p>常规字段采用一行三列，字段、必填与可编辑态由后端返回。</p>
+            </div>
+            <div class="form-grid form-grid-3 form-grid-dense">
+              <div class="label-block"><label>SPU 名称</label><input class="field" value="工业级轴承" /></div>
+              <div class="label-block"><label>SPU 编码</label><input class="field" value="SPU-A10023" /></div>
+              <div class="label-block"><label>商品分类</label><input class="field" value="传动件 / 轴承" /></div>
+              <div class="label-block"><label>品牌</label><input class="field" value="XBB 工业件" /></div>
+              <div class="label-block"><label>单位</label><input class="field" value="个" /></div>
+              <div class="label-block"><label>采购组织</label><input class="field" value="华东采购中心" /></div>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>规格策略</h2>
+              <p>多规格属于特殊字段，不强制遵循一行三列，单独起一行表达。</p>
+            </div>
+            <div class="helper-strip">
+              <span class="switch-pill is-on">已开启多规格</span>
+              <span class="compact-text">仅在开启规格后显示规格定义、SKU 排列组合与禁用控制。</span>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>规格定义</h2>
+              <p>可选择系统内已维护规格，也可临时新增；主页面负责组合结果展示。</p>
+            </div>
+            <div class="spec-grid">
+              <article class="surface-card">
+                <strong>颜色</strong>
+                <div class="choice-row">
+                  <span class="choice-chip is-strong">系统已维护：曜石黑</span>
+                  <span class="choice-chip is-strong">系统已维护：银灰</span>
+                  <span class="choice-chip">临时新增：冰川蓝</span>
+                </div>
+              </article>
+              <article class="surface-card">
+                <strong>尺寸</strong>
+                <div class="choice-row">
+                  <span class="choice-chip is-strong">系统已维护：6205</span>
+                  <span class="choice-chip is-strong">系统已维护：6206</span>
+                </div>
+              </article>
+              <article class="surface-card">
+                <strong>包装</strong>
+                <div class="choice-row">
+                  <span class="choice-chip is-strong">系统已维护：单只</span>
+                  <span class="choice-chip">临时新增：10只装</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <div class="section-divider"></div>
+
+          <section class="surface-card">
+            <div class="section-head">
+              <h2>SKU 排列组合</h2>
+              <p>根据规格定义自动生成全部组合，并允许按业务需要禁用部分 SKU。</p>
+            </div>
+            <div class="sku-combo-grid">
+              <article class="combo-card">
+                <div class="combo-card-head">
+                  <strong>SKU-A10023-01</strong>
+                  <span class="combo-chip is-strong">启用</span>
+                </div>
+                <div class="combo-tags">
+                  <span class="combo-chip">曜石黑</span>
+                  <span class="combo-chip">6205</span>
+                  <span class="combo-chip">单只</span>
+                </div>
+                <span class="compact-text">采购价 48.50 / 安全库存 60</span>
+              </article>
+              <article class="combo-card">
+                <div class="combo-card-head">
+                  <strong>SKU-A10023-02</strong>
+                  <span class="combo-chip is-strong">启用</span>
+                </div>
+                <div class="combo-tags">
+                  <span class="combo-chip">银灰</span>
+                  <span class="combo-chip">6206</span>
+                  <span class="combo-chip">10只装</span>
+                </div>
+                <span class="compact-text">采购价 445.00 / 安全库存 20</span>
+              </article>
+              <article class="combo-card is-disabled">
+                <div class="combo-card-head">
+                  <strong>SKU-A10023-03</strong>
+                  <span class="combo-chip is-muted">已禁用</span>
+                </div>
+                <div class="combo-tags">
+                  <span class="combo-chip is-muted">冰川蓝</span>
+                  <span class="combo-chip is-muted">6205</span>
+                  <span class="combo-chip is-muted">单只</span>
+                </div>
+                <span class="compact-text">禁用原因：当前不对外采购该颜色组合。</span>
+              </article>
+              <article class="combo-card">
+                <div class="combo-card-head">
+                  <strong>SKU-A10023-04</strong>
+                  <span class="combo-chip is-strong">启用</span>
+                </div>
+                <div class="combo-tags">
+                  <span class="combo-chip">曜石黑</span>
+                  <span class="combo-chip">6206</span>
+                  <span class="combo-chip">10只装</span>
+                </div>
+                <span class="compact-text">采购价 458.00 / 安全库存 18</span>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="../../assets/app.js"></script>
+  </body>
+</html>
