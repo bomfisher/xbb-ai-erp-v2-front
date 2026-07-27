@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchMenuTree, findFirstLeaf, MENU_REQUEST_BODY } from './menu'
+import { fetchMenuTree, findFirstLeaf, findLeafByRoutePath, MENU_REQUEST_BODY } from './menu'
 
 const successPayload = {
   corpid: 'demo-corp',
@@ -67,8 +67,8 @@ describe('menu service', () => {
     await expect(fetchMenuTree()).rejects.toThrow('菜单加载失败：500')
   })
 
-  it('finds first leaf node in depth-first order', () => {
-    const leaf = findFirstLeaf(successPayload.data.list)
+  it('finds menu leaf by route path', () => {
+    const leaf = findLeafByRoutePath(successPayload.data.list, '/purchase/requisitions')
 
     expect(leaf).toEqual({
       menuCode: 'PURCHASE_REQUISITION',
@@ -76,5 +76,9 @@ describe('menu service', () => {
       routePath: '/purchase/requisitions',
       componentPath: 'purchase/requisition/create',
     })
+  })
+
+  it('returns null when route path is not found', () => {
+    expect(findLeafByRoutePath(successPayload.data.list, '/missing')).toBeNull()
   })
 })

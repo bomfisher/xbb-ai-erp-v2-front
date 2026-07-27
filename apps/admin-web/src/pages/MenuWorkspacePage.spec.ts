@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { describe, expect, it } from 'vitest'
 import MenuWorkspacePage from './MenuWorkspacePage.vue'
 
@@ -11,7 +12,7 @@ describe('MenuWorkspacePage', () => {
     expect(wrapper.text()).toContain('暂无页面内容')
   })
 
-  it('shows selected menu details', () => {
+  it('shows selected menu details when route page is not registered', () => {
     const wrapper = mount(MenuWorkspacePage, {
       props: {
         selectedMenu: {
@@ -27,5 +28,36 @@ describe('MenuWorkspacePage', () => {
     expect(wrapper.text()).toContain('/purchase/requisitions')
     expect(wrapper.text()).toContain('purchase/requisition/create')
     expect(wrapper.text()).toContain('页面内容待后续接入')
+  })
+
+  it('renders route content when selected menu route is registered', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/management/master/customers',
+          name: 'customer-list',
+          component: { template: '<div>客户列表页</div>' },
+        },
+      ],
+    })
+    await router.push('/management/master/customers')
+    await router.isReady()
+
+    const wrapper = mount(MenuWorkspacePage, {
+      props: {
+        selectedMenu: {
+          menuCode: 'CUSTOMER',
+          menuName: '客户列表',
+          routePath: '/management/master/customers',
+          componentPath: 'management/master/customer/list',
+        },
+      },
+      global: {
+        plugins: [router],
+      },
+    })
+
+    expect(wrapper.text()).toContain('客户列表页')
   })
 })

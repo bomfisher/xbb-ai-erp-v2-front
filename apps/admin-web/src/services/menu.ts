@@ -23,12 +23,7 @@ export async function fetchMenuTree(): Promise<MenuTreeNode[]> {
 export function findFirstLeaf(nodes: MenuTreeNode[]): SelectedMenuLeaf | null {
   for (const node of nodes) {
     if (!node.children.length) {
-      return {
-        menuCode: node.menuCode,
-        menuName: node.menuName,
-        routePath: node.routePath,
-        componentPath: node.componentPath,
-      }
+      return toSelectedLeaf(node)
     }
 
     const leaf = findFirstLeaf(node.children)
@@ -38,6 +33,30 @@ export function findFirstLeaf(nodes: MenuTreeNode[]): SelectedMenuLeaf | null {
   }
 
   return null
+}
+
+export function findLeafByRoutePath(nodes: MenuTreeNode[], routePath: string): SelectedMenuLeaf | null {
+  for (const node of nodes) {
+    if (!node.children.length && node.routePath === routePath) {
+      return toSelectedLeaf(node)
+    }
+
+    const leaf = findLeafByRoutePath(node.children, routePath)
+    if (leaf) {
+      return leaf
+    }
+  }
+
+  return null
+}
+
+function toSelectedLeaf(node: MenuTreeNode): SelectedMenuLeaf {
+  return {
+    menuCode: node.menuCode,
+    menuName: node.menuName,
+    routePath: node.routePath,
+    componentPath: node.componentPath,
+  }
 }
 
 export { MENU_REQUEST_BODY }
