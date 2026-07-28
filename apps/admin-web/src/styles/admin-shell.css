@@ -14,7 +14,9 @@
   --line-strong: #d7dfeb;
   --brand: #ff8b26;
   --brand-strong: #f97316;
+  --danger: #d92d20;
   --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --shadow-pop: 0 18px 48px rgba(15, 23, 42, 0.16);
 }
 
 * {
@@ -366,7 +368,12 @@ body {
   gap: 6px;
 }
 
-.label-block label,
+.label-block label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .label-block span {
   font-size: 13px;
   font-weight: 600;
@@ -440,6 +447,73 @@ body {
   justify-content: flex-end;
 }
 
+.form-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.form-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(15, 23, 42, 0.28);
+}
+
+.form-drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(720px, 100vw);
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0;
+  padding: 24px;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  overflow: auto;
+}
+
+.form-drawer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.form-drawer__body,
+.form-drawer__state,
+.dynamic-form {
+  display: grid;
+  gap: 16px;
+}
+
+.form-drawer__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.dynamic-form__section h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.label-block .dynamic-form__required {
+  color: var(--danger);
+}
+
+.dynamic-form__readonly {
+  display: flex;
+  align-items: center;
+  color: var(--text-sub);
+}
+
 @media (max-width: 1280px) {
   .form-grid-4 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -456,6 +530,10 @@ body {
   .pagination-card {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .form-drawer__panel {
+    width: 100vw;
   }
 }
 

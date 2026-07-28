@@ -6,7 +6,8 @@ import ListPageFooterActions from '../../../components/list/ListPageFooterAction
 import ListPageLayout from '../../../components/list/ListPageLayout.vue'
 import ListPagination from '../../../components/list/ListPagination.vue'
 import ListTableHeaderActions from '../../../components/list/ListTableHeaderActions.vue'
-import type { FilterField, HeaderField, ListButtonItem } from '../../../components/list/types'
+import CustomerCreateDrawer from './CustomerCreateDrawer.vue'
+import type { ApiEnvelope, FilterField, HeaderField, ListButtonItem } from '../../../components/list/types'
 
 type CustomerListItem = {
   id: number
@@ -32,6 +33,10 @@ type CustomerListResponse = {
   }
 }
 
+type ListPayload<T> = {
+  list: T[]
+}
+
 const loading = ref(true)
 const errorMessage = ref('')
 const filters = ref<FilterField[]>([])
@@ -41,6 +46,7 @@ const bottomButtons = ref<ListButtonItem[]>([])
 const rows = ref<CustomerListItem[]>([])
 const queryForm = ref<Record<string, string>>({})
 const pageHelper = ref<CustomerListResponse['pageHelper']>({ page: 1, count: 1, hasLeft: false, hasRight: false })
+const createDrawerOpen = ref(false)
 
 const businessContext = {
   corpid: 'demo-corp',
@@ -51,10 +57,10 @@ const businessContext = {
 onMounted(async () => {
   try {
     const [filterPayload, headerPayload, topButtonPayload, bottomButtonPayload] = await Promise.all([
-      postJson('/erp/v1/common/list/filter', businessContext),
-      postJson('/erp/v1/common/list/header', businessContext),
-      postJson('/erp/v1/common/list/topButton', businessContext),
-      postJson('/erp/v1/common/list/bottomButton', businessContext),
+      postJson<ListPayload<FilterField>>('/erp/v1/common/list/filter', businessContext),
+      postJson<ListPayload<HeaderField>>('/erp/v1/common/list/header', businessContext),
+      postJson<ListPayload<ListButtonItem>>('/erp/v1/common/list/topButton', businessContext),
+      postJson<ListPayload<ListButtonItem>>('/erp/v1/common/list/bottomButton', businessContext),
     ])
 
     filters.value = filterPayload.list ?? []
@@ -71,7 +77,7 @@ onMounted(async () => {
 })
 
 async function loadList(page = 1) {
-  const payload = await postJson('/erp/v1/customer/list', {
+  const payload = await postJson<CustomerListResponse>('/erp/v1/customer/list', {
     corpid: businessContext.corpid,
     userId: businessContext.userId,
     pageNum: page,
@@ -121,7 +127,17 @@ function sortButtons(buttons: ListButtonItem[]) {
   return [...buttons].sort((left, right) => left.sort - right.sort)
 }
 
-async function postJson(url: string, payload: unknown) {
+function handleHeaderAction(button: ListButtonItem) {
+  if (button.buttonCode === 'ADD' || button.actionCode === 'ADD') {
+    createDrawerOpen.value = true
+  }
+}
+
+function closeCreateDrawer() {
+  createDrawerOpen.value = false
+}
+
+async function postJson<T>(url: string, payload: unknown) {
   const response = await fetch(url, {
     method: 'POST',
     headers: {
@@ -134,7 +150,8 @@ async function postJson(url: string, payload: unknown) {
     throw new Error(`请求失败：${response.status}`)
   }
 
-  return response.json()
+  const result = await response.json() as ApiEnvelope<T>
+  return result.data
 }
 </script>
 
@@ -163,7 +180,7 @@ async function postJson(url: string, payload: unknown) {
         description="当前按客户主档维度展示列表信息。"
       >
         <template #header-actions>
-          <ListTableHeaderActions :buttons="topButtons" />
+          <ListTableHeaderActions :buttons="topButtons" @action="handleHeaderAction" />
         </template>
       </ListDataTable>
 
@@ -176,5 +193,7 @@ async function postJson(url: string, payload: unknown) {
         @next="loadList(pageHelper.page + 1)"
       />
     </ListPageLayout>
+
+    <CustomerCreateDrawer :open="createDrawerOpen" @close="closeCreateDrawer" />
   </section>
 </template>
