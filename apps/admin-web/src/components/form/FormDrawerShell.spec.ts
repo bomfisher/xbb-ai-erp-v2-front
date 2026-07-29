@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import FormDrawerShell from './FormDrawerShell.vue'
 
 describe('FormDrawerShell', () => {
-  it('renders title and emits close when header and footer cancel buttons are clicked', async () => {
+  it('renders title and emits close when header cancel button is clicked', async () => {
     const wrapper = mount(FormDrawerShell, {
       props: {
         open: true,
@@ -19,12 +19,10 @@ describe('FormDrawerShell', () => {
 
     expect(wrapper.text()).toContain('客户新建')
     const cancelButtons = wrapper.findAll('.form-drawer__cancel')
-    expect(cancelButtons).toHaveLength(2)
-    expect(wrapper.find('.form-drawer__footer').exists()).toBe(true)
+    expect(cancelButtons).toHaveLength(1)
 
     await cancelButtons[0].trigger('click')
-    await cancelButtons[1].trigger('click')
-    expect(wrapper.emitted('close')).toHaveLength(2)
+    expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
   it('renders loading and error states inside drawer body', () => {
@@ -49,5 +47,28 @@ describe('FormDrawerShell', () => {
       },
     })
     expect(errorWrapper.text()).toContain('请求失败：500')
+  })
+
+  it('locks page scroll while drawer is open and restores it after unmount', () => {
+    const originalOverflow = document.body.style.overflow
+
+    const wrapper = mount(FormDrawerShell, {
+      props: {
+        open: true,
+        title: '客户新建',
+        description: '',
+        loading: false,
+        errorMessage: '',
+      },
+      slots: {
+        default: '<div class="inner-body">body</div>',
+      },
+    })
+
+    expect(document.body.style.overflow).toBe('hidden')
+
+    wrapper.unmount()
+
+    expect(document.body.style.overflow).toBe(originalOverflow)
   })
 })

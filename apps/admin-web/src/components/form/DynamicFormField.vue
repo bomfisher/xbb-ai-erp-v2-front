@@ -46,10 +46,10 @@ function updateValue(nextValue: string) {
       <option value="">请选择</option>
       <option
         v-for="item in field.itemList"
-        :key="item.itemCode ?? item.value ?? item.itemName ?? item.label"
+        :key="item.itemCode ?? item.value ?? item.itemName ?? item.label ?? item.text"
         :value="item.itemCode ?? item.value ?? ''"
       >
-        {{ item.itemName ?? item.label ?? '' }}
+        {{ item.itemName ?? item.label ?? item.text ?? '' }}
       </option>
     </select>
 

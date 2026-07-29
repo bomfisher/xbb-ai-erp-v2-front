@@ -6,7 +6,7 @@ import ListPageFooterActions from '../../../components/list/ListPageFooterAction
 import ListPageLayout from '../../../components/list/ListPageLayout.vue'
 import ListPagination from '../../../components/list/ListPagination.vue'
 import ListTableHeaderActions from '../../../components/list/ListTableHeaderActions.vue'
-import type { FilterField, HeaderField, ListButtonItem } from '../../../components/list/types'
+import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition } from '../../../components/list/types'
 
 type TemplateListItem = {
   id: number | string
@@ -32,7 +32,8 @@ const headers = ref<HeaderField[]>([])
 const topButtons = ref<ListButtonItem[]>([])
 const bottomButtons = ref<ListButtonItem[]>([])
 const rows = ref<TemplateListItem[]>([])
-const queryForm = ref<Record<string, string>>({})
+const keyword = ref('')
+const conditions = ref<ListFilterCondition[]>([])
 const pageHelper = ref<TemplateListResponse['pageHelper']>({ page: 1, count: 1, hasLeft: false, hasRight: false })
 
 const businessContext = {
@@ -69,7 +70,8 @@ async function loadList(page = 1) {
     userId: businessContext.userId,
     pageNum: page,
     pageSize: 20,
-    ...buildQueryPayload(queryForm.value),
+    keyword: keyword.value,
+    conditions: conditions.value,
   }) as TemplateListResponse
 
   rows.value = payload.list ?? []
@@ -81,20 +83,17 @@ async function handleSubmit() {
 }
 
 async function handleReset() {
-  queryForm.value = {}
+  keyword.value = ''
+  conditions.value = []
   await loadList(1)
 }
 
-function handleQueryFormUpdate(value: Record<string, string>) {
-  queryForm.value = value
+function handleKeywordUpdate(value: string) {
+  keyword.value = value
 }
 
-function buildQueryPayload(form: Record<string, string>) {
-  return {
-    code: form['main.code'] || '',
-    name: form['main.name'] || '',
-    status: form['main.status'] || '',
-  }
+function handleConditionsUpdate(value: ListFilterCondition[]) {
+  conditions.value = value
 }
 
 function renderCell(row: { id: number | string; [key: string]: unknown }, attr: string) {
@@ -139,10 +138,12 @@ async function postJson(url: string, payload: unknown) {
 
       <ListFilterPanel
         :filters="filters"
-        :query-form="queryForm"
+        :keyword="keyword"
+        :conditions="conditions"
         @submit="handleSubmit"
         @reset="handleReset"
-        @update:query-form="handleQueryFormUpdate"
+        @update:keyword="handleKeywordUpdate"
+        @update:conditions="handleConditionsUpdate"
       />
 
       <ListDataTable

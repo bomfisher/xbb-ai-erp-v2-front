@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, onBeforeUnmount, useSlots, watch } from 'vue'
+
 const props = defineProps<{
   open: boolean
   title: string
@@ -10,6 +12,22 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
 }>()
+
+const slots = useSlots()
+const hasHeaderActions = computed(() => Boolean(slots['header-actions']))
+const previousBodyOverflow = document.body.style.overflow
+
+watch(
+  () => props.open,
+  open => {
+    document.body.style.overflow = open ? 'hidden' : previousBodyOverflow
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = previousBodyOverflow
+})
 </script>
 
 <template>
@@ -21,7 +39,10 @@ const emit = defineEmits<{
           <h2>{{ title }}</h2>
           <p>{{ description }}</p>
         </div>
-        <button class="ghost-btn form-drawer__cancel" type="button" @click="emit('close')">关闭</button>
+        <div class="form-drawer__header-actions">
+          <slot v-if="hasHeaderActions" name="header-actions" />
+          <button class="ghost-btn form-drawer__cancel" type="button" @click="emit('close')">关闭</button>
+        </div>
       </header>
 
       <div v-if="loading" class="form-drawer__state">新建页加载中</div>
@@ -29,10 +50,6 @@ const emit = defineEmits<{
       <div v-else class="form-drawer__body">
         <slot />
       </div>
-
-      <footer v-if="!props.loading && !props.errorMessage" class="form-drawer__footer">
-        <button class="ghost-btn form-drawer__cancel" type="button" @click="emit('close')">取消</button>
-      </footer>
     </aside>
   </div>
 </template>

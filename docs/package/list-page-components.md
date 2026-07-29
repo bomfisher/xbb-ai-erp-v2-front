@@ -26,15 +26,17 @@
   - 默认插槽：列表页主体内容。
 
 ### 2. `ListFilterPanel.vue`
-- 作用：渲染筛选区。
-- 负责内容：筛选字段展示、输入框渲染、查询按钮、重置按钮。
+- 作用：渲染统一动态筛选区。
+- 负责内容：关键字输入、高级条件列表、运算符联动、查询按钮、重置按钮。
 - 输入：
   - `filters: FilterField[]`
-  - `queryForm: Record<string, string>`
+  - `keyword: string`
+  - `conditions: ListFilterCondition[]`
 - 输出事件：
   - `submit`
   - `reset`
-  - `update:queryForm`
+  - `update:keyword`
+  - `update:conditions`
 
 ### 3. `ListTableHeaderActions.vue`
 - 作用：渲染表格区域顶部按钮。
@@ -77,6 +79,7 @@
 - 作用：定义通用列表页元数据类型。
 - 当前包含：
   - `FilterField`
+  - `ListFilterCondition`
   - `HeaderField`
   - `ListButtonItem`
 
@@ -105,14 +108,15 @@ import ListTableHeaderActions from '@/components/list/ListTableHeaderActions.vue
 import ListDataTable from '@/components/list/ListDataTable.vue'
 import ListPagination from '@/components/list/ListPagination.vue'
 import ListPageFooterActions from '@/components/list/ListPageFooterActions.vue'
-import type { FilterField, HeaderField, ListButtonItem } from '@/components/list/types'
+import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition } from '@/components/list/types'
 
 const filters = ref<FilterField[]>([])
 const headers = ref<HeaderField[]>([])
 const topButtons = ref<ListButtonItem[]>([])
 const bottomButtons = ref<ListButtonItem[]>([])
 const rows = ref<{ id: number | string; [key: string]: unknown }[]>([])
-const queryForm = ref<Record<string, string>>({})
+const keyword = ref('')
+const conditions = ref<ListFilterCondition[]>([])
 const pageHelper = ref({ page: 1, count: 1, hasLeft: false, hasRight: false })
 
 function renderCell(row: { id: number | string; [key: string]: unknown }, attr: string) {
@@ -133,8 +137,10 @@ function renderCell(row: { id: number | string; [key: string]: unknown }, attr: 
 
     <ListFilterPanel
       :filters="filters"
-      :query-form="queryForm"
-      @update:query-form="queryForm = $event"
+      :keyword="keyword"
+      :conditions="conditions"
+      @update:keyword="keyword = $event"
+      @update:conditions="conditions = $event"
       @submit="loadList(1)"
       @reset="handleReset"
     />
@@ -170,7 +176,7 @@ function renderCell(row: { id: number | string; [key: string]: unknown }, attr: 
 - `businessCode`
 - 业务列表接口 URL
 - 列表行数据类型
-- `buildQueryPayload` 中的查询参数映射
+- 列表请求体中的 `keyword`、`conditions` 与分页基础字段
 - `renderCell` 中的字段映射关系
 - 页面标题与说明文案
 
@@ -194,7 +200,7 @@ function renderCell(row: { id: number | string; [key: string]: unknown }, attr: 
 3. 替换 `businessCode`
 4. 替换业务列表接口地址
 5. 替换 `TemplateListItem` 类型定义
-6. 替换 `buildQueryPayload`
+6. 接入当前业务的 `keyword + conditions` 请求协议
 7. 替换 `renderCell`
 8. 替换标题与说明文案
 9. 再把新页面接入 `router.ts` 或 `pageRegistry.ts`

@@ -1,4 +1,4 @@
-import type { ApiEnvelope, HeaderField, SaveItemFormData } from '../list/types'
+import type { ApiEnvelope, HeaderField, SaveItemFormData, SaveItemSectionState } from '../list/types'
 
 export type FormSectionKey = 'main' | 'contacts' | 'addresses' | 'bankAccounts' | 'invoiceProfiles'
 export type FormSectionRow = Record<string, unknown>
@@ -71,6 +71,55 @@ export function readFieldValue(source: SaveItemFormData, attr: string, rowIndex 
   return collection[rowIndex]?.[fieldKey]
 }
 
+export function createEmptySectionRow(fields: HeaderField[]): FormSectionRow {
+  return fields.reduce<FormSectionRow>((current, field) => {
+    const [, fieldKey] = field.attr.split('.')
+    if (fieldKey) {
+      current[fieldKey] = null
+    }
+    return current
+  }, {})
+}
+
+export function createDefaultSectionState(): SaveItemSectionState {
+  return {
+    contacts: 0,
+    addresses: 0,
+    bankAccounts: 0,
+    invoiceProfiles: 0,
+  }
+}
+
+export function ensureSectionState(source: Partial<SaveItemFormData>): SaveItemSectionState {
+  const defaults = createDefaultSectionState()
+  return {
+    contacts: source.sectionState?.contacts ?? ((source.contacts?.length ?? 0) > 0 ? 1 : defaults.contacts),
+    addresses: source.sectionState?.addresses ?? ((source.addresses?.length ?? 0) > 0 ? 1 : defaults.addresses),
+    bankAccounts: source.sectionState?.bankAccounts ?? ((source.bankAccounts?.length ?? 0) > 0 ? 1 : defaults.bankAccounts),
+    invoiceProfiles: source.sectionState?.invoiceProfiles ?? ((source.invoiceProfiles?.length ?? 0) > 0 ? 1 : defaults.invoiceProfiles),
+  }
+}
+
+export function getSectionRows(source: SaveItemFormData, sectionKey: Exclude<FormSectionKey, 'main'>): FormSectionRow[] {
+  return source[sectionKey]
+}
+
+export function isSectionOpen(source: SaveItemFormData, sectionKey: Exclude<FormSectionKey, 'main'>): boolean {
+  return source.sectionState[sectionKey] === 1
+}
+
+export function openSection(source: SaveItemFormData, sectionKey: Exclude<FormSectionKey, 'main'>) {
+  source.sectionState[sectionKey] = 1
+}
+
+export function closeSection(source: SaveItemFormData, sectionKey: Exclude<FormSectionKey, 'main'>) {
+  source.sectionState[sectionKey] = 0
+}
+
+export function appendSectionRow(source: SaveItemFormData, sectionKey: Exclude<FormSectionKey, 'main'>, fields: HeaderField[]) {
+  source[sectionKey].push(createEmptySectionRow(fields))
+}
+
 export function writeFieldValue(source: SaveItemFormData, attr: string, value: unknown, rowIndex = 0) {
   const [sectionKey, fieldKey] = attr.split('.')
   if (!fieldKey) {
@@ -95,22 +144,15 @@ export function writeFieldValue(source: SaveItemFormData, attr: string, value: u
   row[fieldKey] = value
 }
 
-export function ensureSectionRows(source: SaveItemFormData, sectionKey: Exclude<FormSectionKey, 'main'>, fields: HeaderField[]): FormSectionRow[] {
-  const collection = source[sectionKey]
-  if (collection.length > 0) {
-    return collection
+export function normalizeFormData(source?: Partial<SaveItemFormData> | null): SaveItemFormData {
+  return {
+    main: { ...(source?.main ?? {}) },
+    contacts: [...(source?.contacts ?? [])],
+    addresses: [...(source?.addresses ?? [])],
+    bankAccounts: [...(source?.bankAccounts ?? [])],
+    invoiceProfiles: [...(source?.invoiceProfiles ?? [])],
+    sectionState: ensureSectionState(source ?? {}),
   }
-
-  const emptyRow = fields.reduce<FormSectionRow>((current, field) => {
-    const [, fieldKey] = field.attr.split('.')
-    if (fieldKey) {
-      current[fieldKey] = null
-    }
-    return current
-  }, {})
-
-  collection.push(emptyRow)
-  return collection
 }
 
 export function resolveFieldKind(fieldType: string): FormFieldKind {

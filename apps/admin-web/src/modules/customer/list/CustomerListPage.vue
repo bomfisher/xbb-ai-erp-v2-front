@@ -7,7 +7,7 @@ import ListPageLayout from '../../../components/list/ListPageLayout.vue'
 import ListPagination from '../../../components/list/ListPagination.vue'
 import ListTableHeaderActions from '../../../components/list/ListTableHeaderActions.vue'
 import CustomerCreateDrawer from './CustomerCreateDrawer.vue'
-import type { ApiEnvelope, FilterField, HeaderField, ListButtonItem } from '../../../components/list/types'
+import type { ApiEnvelope, FilterField, HeaderField, ListButtonItem, ListFilterCondition } from '../../../components/list/types'
 
 type CustomerListItem = {
   id: number
@@ -44,7 +44,8 @@ const headers = ref<HeaderField[]>([])
 const topButtons = ref<ListButtonItem[]>([])
 const bottomButtons = ref<ListButtonItem[]>([])
 const rows = ref<CustomerListItem[]>([])
-const queryForm = ref<Record<string, string>>({})
+const keyword = ref('')
+const conditions = ref<ListFilterCondition[]>([])
 const pageHelper = ref<CustomerListResponse['pageHelper']>({ page: 1, count: 1, hasLeft: false, hasRight: false })
 const createDrawerOpen = ref(false)
 
@@ -82,12 +83,8 @@ async function loadList(page = 1) {
     userId: businessContext.userId,
     pageNum: page,
     pageSize: 20,
-    customerCode: queryForm.value['main.customerCode'] || '',
-    customerName: queryForm.value['main.customerName'] || '',
-    customerCategory: queryForm.value['main.customerCategory'] || '',
-    regionCode: queryForm.value['main.regionCode'] || '',
-    ownerSalesId: queryForm.value['main.ownerSalesId'] || '',
-    bizStatus: queryForm.value['main.bizStatus'] || '',
+    keyword: keyword.value,
+    conditions: conditions.value,
   }) as CustomerListResponse
 
   rows.value = payload.list ?? []
@@ -99,12 +96,17 @@ async function handleSubmit() {
 }
 
 async function handleReset() {
-  queryForm.value = {}
+  keyword.value = ''
+  conditions.value = []
   await loadList(1)
 }
 
-function handleQueryFormUpdate(value: Record<string, string>) {
-  queryForm.value = value
+function handleKeywordUpdate(value: string) {
+  keyword.value = value
+}
+
+function handleConditionsUpdate(value: ListFilterCondition[]) {
+  conditions.value = value
 }
 
 function renderCell(row: { id: number | string; [key: string]: unknown }, attr: string) {
@@ -137,6 +139,10 @@ function closeCreateDrawer() {
   createDrawerOpen.value = false
 }
 
+async function handleDrawerSaved() {
+  await loadList(1)
+}
+
 async function postJson<T>(url: string, payload: unknown) {
   const response = await fetch(url, {
     method: 'POST',
@@ -151,6 +157,9 @@ async function postJson<T>(url: string, payload: unknown) {
   }
 
   const result = await response.json() as ApiEnvelope<T>
+  if (result.success === false) {
+    throw new Error(result.message)
+  }
   return result.data
 }
 </script>
@@ -166,10 +175,12 @@ async function postJson<T>(url: string, payload: unknown) {
 
       <ListFilterPanel
         :filters="filters"
-        :query-form="queryForm"
+        :keyword="keyword"
+        :conditions="conditions"
         @submit="handleSubmit"
         @reset="handleReset"
-        @update:query-form="handleQueryFormUpdate"
+        @update:keyword="handleKeywordUpdate"
+        @update:conditions="handleConditionsUpdate"
       />
 
       <ListDataTable
@@ -194,6 +205,6 @@ async function postJson<T>(url: string, payload: unknown) {
       />
     </ListPageLayout>
 
-    <CustomerCreateDrawer :open="createDrawerOpen" @close="closeCreateDrawer" />
+    <CustomerCreateDrawer :open="createDrawerOpen" @close="closeCreateDrawer" @saved="handleDrawerSaved" />
   </section>
 </template>
