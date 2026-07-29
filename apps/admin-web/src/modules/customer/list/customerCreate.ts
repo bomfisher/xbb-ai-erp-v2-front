@@ -31,8 +31,17 @@ type CustomerDraftSaveResult = {
   draftCode: string
 }
 
+export type CustomerDrawerMode = 'create' | 'edit'
+
 export async function fetchCustomerCreatePayload(): Promise<SaveItemPayload> {
   return postCustomerJson<SaveItemPayload>('/erp/v1/customer/addItem', customerBusinessContext)
+}
+
+export async function fetchCustomerUpdatePayload(id: number | string): Promise<SaveItemPayload> {
+  return postCustomerJson<SaveItemPayload>('/erp/v1/customer/updateItem', {
+    ...customerBusinessContext,
+    id,
+  })
 }
 
 export async function saveCustomerDraft(formData: SaveItemFormData, draftMeta: CustomerDraftMeta) {

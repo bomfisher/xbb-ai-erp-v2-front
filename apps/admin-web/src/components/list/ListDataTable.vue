@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { HeaderField } from './types'
+import ListRowActions from './ListRowActions.vue'
+import type { HeaderField, ListRowActionItem } from './types'
 
 type ListRow = {
   id: number | string
@@ -13,9 +14,19 @@ const props = defineProps<{
   headers: HeaderField[]
   rows: ListRow[]
   renderCell: (row: ListRow, attr: string) => string
+  rowActions?: ListRowActionItem[]
+}>()
+
+const emit = defineEmits<{
+  'row-action': [{ actionCode: string; row: ListRow }]
 }>()
 
 const visibleHeaders = computed(() => props.headers)
+const hasRowActions = computed(() => (props.rowActions ?? []).length > 0)
+
+function handleRowAction(payload: { actionCode: string; row: ListRow }) {
+  emit('row-action', payload)
+}
 </script>
 
 <template>
@@ -33,17 +44,30 @@ const visibleHeaders = computed(() => props.headers)
         <thead>
           <tr>
             <th v-for="header in visibleHeaders" :key="header.attr">{{ header.attrName }}</th>
+            <th v-if="hasRowActions" data-column="row-actions" class="data-table__cell--sticky-right">操作</th>
           </tr>
         </thead>
         <tbody>
           <tr v-if="rows.length === 0">
-            <td :colspan="Math.max(visibleHeaders.length, 1)" class="customer-list-page__empty-cell">暂无数据</td>
+            <td :colspan="Math.max(visibleHeaders.length + (hasRowActions ? 1 : 0), 1)" class="customer-list-page__empty-cell">暂无数据</td>
           </tr>
           <tr v-for="row in rows" :key="row.id">
             <td v-for="header in visibleHeaders" :key="`${row.id}-${header.attr}`">{{ renderCell(row, header.attr) }}</td>
+            <td v-if="hasRowActions" class="data-table__cell--sticky-right">
+              <ListRowActions :row="row" :actions="rowActions ?? []" @action="handleRowAction" />
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
   </section>
 </template>
+
+<style scoped>
+.data-table__cell--sticky-right {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: #fff;
+}
+</style>

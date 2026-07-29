@@ -37,6 +37,16 @@ export type ListButtonItem = {
   actionCode: string
 }
 
+export type ListRowActionShowMode = 'PRIMARY' | 'MORE'
+
+export type ListRowActionItem = {
+  actionCode: string
+  actionName: string
+  sort: number
+  showMode: ListRowActionShowMode
+  confirmType?: string
+}
+
 export type ApiEnvelope<T> = {
   code: string | number
   message: string

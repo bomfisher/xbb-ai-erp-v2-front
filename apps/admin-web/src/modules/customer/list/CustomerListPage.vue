@@ -7,7 +7,8 @@ import ListPageLayout from '../../../components/list/ListPageLayout.vue'
 import ListPagination from '../../../components/list/ListPagination.vue'
 import ListTableHeaderActions from '../../../components/list/ListTableHeaderActions.vue'
 import CustomerCreateDrawer from './CustomerCreateDrawer.vue'
-import type { ApiEnvelope, FilterField, HeaderField, ListButtonItem, ListFilterCondition } from '../../../components/list/types'
+import type { CustomerDrawerMode } from './customerCreate'
+import type { ApiEnvelope, FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem } from '../../../components/list/types'
 
 type CustomerListItem = {
   id: number
@@ -43,11 +44,14 @@ const filters = ref<FilterField[]>([])
 const headers = ref<HeaderField[]>([])
 const topButtons = ref<ListButtonItem[]>([])
 const bottomButtons = ref<ListButtonItem[]>([])
+const rowActions = ref<ListRowActionItem[]>([])
 const rows = ref<CustomerListItem[]>([])
 const keyword = ref('')
 const conditions = ref<ListFilterCondition[]>([])
 const pageHelper = ref<CustomerListResponse['pageHelper']>({ page: 1, count: 1, hasLeft: false, hasRight: false })
 const createDrawerOpen = ref(false)
+const drawerMode = ref<CustomerDrawerMode>('create')
+const editingCustomerId = ref<number | string | undefined>(undefined)
 
 const businessContext = {
   corpid: 'demo-corp',
@@ -57,17 +61,19 @@ const businessContext = {
 
 onMounted(async () => {
   try {
-    const [filterPayload, headerPayload, topButtonPayload, bottomButtonPayload] = await Promise.all([
+    const [filterPayload, headerPayload, topButtonPayload, bottomButtonPayload, rowActionPayload] = await Promise.all([
       postJson<ListPayload<FilterField>>('/erp/v1/common/list/filter', businessContext),
       postJson<ListPayload<HeaderField>>('/erp/v1/common/list/header', businessContext),
       postJson<ListPayload<ListButtonItem>>('/erp/v1/common/list/topButton', businessContext),
       postJson<ListPayload<ListButtonItem>>('/erp/v1/common/list/bottomButton', businessContext),
+      postJson<ListPayload<ListRowActionItem>>('/erp/v1/common/list/rowAction', businessContext),
     ])
 
     filters.value = filterPayload.list ?? []
     headers.value = headerPayload.list ?? []
     topButtons.value = sortButtons(topButtonPayload.list ?? [])
     bottomButtons.value = sortButtons(bottomButtonPayload.list ?? [])
+    rowActions.value = sortRowActions(rowActionPayload.list ?? [])
 
     await loadList()
   } catch (error) {
@@ -129,8 +135,22 @@ function sortButtons(buttons: ListButtonItem[]) {
   return [...buttons].sort((left, right) => left.sort - right.sort)
 }
 
+function sortRowActions(actions: ListRowActionItem[]) {
+  return [...actions].sort((left, right) => left.sort - right.sort)
+}
+
 function handleHeaderAction(button: ListButtonItem) {
   if (button.buttonCode === 'ADD' || button.actionCode === 'ADD') {
+    drawerMode.value = 'create'
+    editingCustomerId.value = undefined
+    createDrawerOpen.value = true
+  }
+}
+
+function handleRowAction(payload: { actionCode: string; row: CustomerListItem }) {
+  if (payload.actionCode === 'EDIT') {
+    drawerMode.value = 'edit'
+    editingCustomerId.value = payload.row.id
     createDrawerOpen.value = true
   }
 }
@@ -187,8 +207,10 @@ async function postJson<T>(url: string, payload: unknown) {
         :headers="headers"
         :rows="rows"
         :render-cell="renderCell"
+        :row-actions="rowActions"
         title="客户数据"
         description="当前按客户主档维度展示列表信息。"
+        @row-action="handleRowAction"
       >
         <template #header-actions>
           <ListTableHeaderActions :buttons="topButtons" @action="handleHeaderAction" />
@@ -205,6 +227,12 @@ async function postJson<T>(url: string, payload: unknown) {
       />
     </ListPageLayout>
 
-    <CustomerCreateDrawer :open="createDrawerOpen" @close="closeCreateDrawer" @saved="handleDrawerSaved" />
+    <CustomerCreateDrawer
+      :open="createDrawerOpen"
+      :mode="drawerMode"
+      :customer-id="editingCustomerId"
+      @close="closeCreateDrawer"
+      @saved="handleDrawerSaved"
+    />
   </section>
 </template>

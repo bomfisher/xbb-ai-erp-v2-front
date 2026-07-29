@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import CustomerCreateDrawer from './CustomerCreateDrawer.vue'
 import CustomerListPage from './CustomerListPage.vue'
 
 const fetchMock = vi.fn()
@@ -31,6 +32,9 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/bottomButton')) {
         return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'EXPORT', buttonName: '导出', sort: 20, actionCode: 'EXPORT' }] } })
       }
+      if (url.endsWith('/erp/v1/common/list/rowAction')) {
+        return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
+      }
       if (url.endsWith('/erp/v1/customer/list')) {
         return ok({
           code: '1',
@@ -59,7 +63,12 @@ describe('CustomerListPage', () => {
     expect(wrapper.find('.customer-list-page__pagination').exists()).toBe(true)
     expect(wrapper.find('.customer-list-page__toolbar .brand-btn').text()).toBe('新增')
     expect(wrapper.find('.customer-list-page__hero .ghost-btn').text()).toBe('导出')
-    expect(fetchMock).toHaveBeenCalledTimes(5)
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/erp/v1/common/list/rowAction',
+      expect.objectContaining({ method: 'POST' }),
+    )
+    expect(wrapper.find('th[data-column="row-actions"]').text()).toContain('操作')
+    expect(fetchMock).toHaveBeenCalledTimes(6)
   })
 
   it('opens create drawer and requests addItem after clicking ADD', async () => {
@@ -69,6 +78,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [{ attr: 'main.customerCode', attrName: '客户编码', fieldType: '1', required: 0, editable: 1, itemList: [] }] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'EXPORT', buttonName: '导出', sort: 20, actionCode: 'EXPORT' }] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) {
         return ok({ code: '1', message: '', success: true, data: {
           headList: null,
@@ -109,6 +119,128 @@ describe('CustomerListPage', () => {
     )
   })
 
+  it('opens edit drawer with row action and requests updateItem with correct customerId', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/erp/v1/common/list/filter')) return ok({ code: '1', message: '', success: true, data: { list: [{ attr: 'customerCode', attrName: '客户编码', fieldType: 'TEXT', supportedSymbols: ['EQ', 'CONTAINS'], itemList: [] }] } })
+      if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [{ attr: 'main.customerCode', attrName: '客户编码', fieldType: '1', required: 0, editable: 1, itemList: [] }] } })
+      if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
+      if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
+      if (url.endsWith('/erp/v1/customer/list')) {
+        return ok({ code: '1', message: '', success: true, data: {
+          headList: null,
+          list: [{ id: 1, customerCode: 'CUST-001', customerName: '杭州客户' }],
+          pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false },
+        } })
+      }
+      if (url.endsWith('/erp/v1/customer/updateItem')) {
+        expect(JSON.parse(String(init?.body))).toEqual(expect.objectContaining({
+          corpid: 'demo-corp',
+          userId: '115014265324309213',
+          id: '1',
+        }))
+        return ok({ code: '1', message: '', success: true, data: {
+          headList: [{ attr: 'main.customerName', attrName: '客户名称', fieldType: '1', required: 1, editable: 1, itemList: [] }],
+          data: {
+            main: { id: 1, customerName: '杭州客户' },
+            contacts: [],
+            addresses: [],
+            bankAccounts: [],
+            invoiceProfiles: [],
+            sectionState: { contacts: 0, addresses: 0, bankAccounts: 0, invoiceProfiles: 0 },
+          },
+        } })
+      }
+      throw new Error(`unexpected url: ${url}`)
+    })
+
+    const wrapper = mount(CustomerListPage)
+    await flushPromises()
+
+    await wrapper.get('[data-row-action="EDIT"]').trigger('click')
+    await flushPromises()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('客户编辑')
+    expect(wrapper.get('input[data-field="main.customerName"]').element).toHaveProperty('value', '杭州客户')
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/erp/v1/customer/updateItem',
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
+
+  it('loads edit payload when drawer opens in edit mode', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/erp/v1/customer/updateItem')) {
+        return ok({ code: '1', message: '', success: true, data: {
+          headList: [{ attr: 'main.customerName', attrName: '客户名称', fieldType: '1', required: 1, editable: 1, itemList: [] }],
+          data: {
+            main: { id: 1, customerName: '杭州客户' },
+            contacts: [],
+            addresses: [],
+            bankAccounts: [],
+            invoiceProfiles: [],
+            sectionState: { contacts: 0, addresses: 0, bankAccounts: 0, invoiceProfiles: 0 },
+          },
+        } })
+      }
+      throw new Error(`unexpected url: ${url}`)
+    })
+
+    const wrapper = mount(CustomerCreateDrawer, {
+      props: {
+        open: true,
+        mode: 'edit',
+        customerId: 1,
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('客户编辑')
+    expect(wrapper.get('input[data-field="main.customerName"]').element).toHaveProperty('value', '杭州客户')
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/erp/v1/customer/updateItem',
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
+
+  it('loads create payload when drawer opens in create mode', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/erp/v1/customer/addItem')) {
+        return ok({ code: '1', message: '', success: true, data: {
+          headList: [{ attr: 'main.customerName', attrName: '客户名称', fieldType: '1', required: 1, editable: 1, itemList: [] }],
+          data: {
+            main: { customerName: '默认客户' },
+            contacts: [],
+            addresses: [],
+            bankAccounts: [],
+            invoiceProfiles: [],
+            sectionState: { contacts: 0, addresses: 0, bankAccounts: 0, invoiceProfiles: 0 },
+          },
+        } })
+      }
+      throw new Error(`unexpected url: ${url}`)
+    })
+
+    const wrapper = mount(CustomerCreateDrawer, {
+      props: {
+        open: true,
+        mode: 'create',
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('客户新建')
+    expect(wrapper.get('input[data-field="main.customerName"]').element).toHaveProperty('value', '默认客户')
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/erp/v1/customer/addItem',
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
+
   it('shows drawer error state and retries after reopening', async () => {
     let addItemCalls = 0
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
@@ -127,6 +259,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) return ok({ code: '1', message: '', success: true, data: { headList: null, list: [], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
       throw new Error(`unexpected url: ${url}`)
     })
@@ -153,6 +286,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) return ok({ code: '1', message: '', success: true, data: { headList: null, list: [], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
       if (url.endsWith('/erp/v1/customer/addItem')) {
         return ok({ code: '1', message: '', success: true, data: {
@@ -207,6 +341,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) return ok({ code: '1', message: '', success: true, data: { headList: null, list: [], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
       if (url.endsWith('/erp/v1/customer/addItem')) {
         return ok({ code: '1', message: '', success: true, data: {
@@ -293,6 +428,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) return ok({ code: '1', message: '', success: true, data: { headList: null, list: [], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
       if (url.endsWith('/erp/v1/customer/addItem')) {
         return ok({ code: '1', message: '', success: true, data: {
@@ -337,6 +473,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) return ok({ code: '1', message: '', success: true, data: { headList: null, list: [], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
       if (url.endsWith('/erp/v1/customer/addItem')) {
         return ok({ code: '1', message: '', success: true, data: {
@@ -392,6 +529,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [{ buttonCode: 'ADD', buttonName: '新增', sort: 10, actionCode: 'ADD' }] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) return ok({ code: '1', message: '', success: true, data: { headList: null, list: [], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
       if (url.endsWith('/erp/v1/customer/addItem')) {
         return ok({ code: '1', message: '', success: true, data: {
@@ -472,6 +610,7 @@ describe('CustomerListPage', () => {
       if (url.endsWith('/erp/v1/common/list/header')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/topButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
       if (url.endsWith('/erp/v1/common/list/bottomButton')) return ok({ code: '1', message: '', success: true, data: { list: [] } })
+      if (url.endsWith('/erp/v1/common/list/rowAction')) return ok({ code: '1', message: '', success: true, data: { list: [{ actionCode: 'EDIT', actionName: '编辑', sort: 10, showMode: 'PRIMARY' }] } })
       if (url.endsWith('/erp/v1/customer/list')) {
         listCallCount += 1
         if (listCallCount === 2) {

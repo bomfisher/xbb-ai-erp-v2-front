@@ -5,17 +5,24 @@ import DynamicFormSection from '../../../components/form/DynamicFormSection.vue'
 import { createDefaultSectionState, normalizeFormData } from '../../../components/form/formSchema'
 import type { SaveItemFormData, SaveItemPayload } from '../../../components/list/types'
 import {
-  fetchCustomerDraftList,
   fetchCustomerCreatePayload,
+  fetchCustomerDraftList,
+  fetchCustomerUpdatePayload,
   fromDraftDetail,
   loadCustomerDraft,
   saveCustomerAndSubmit,
   saveCustomerDraft,
 } from './customerCreate'
+import type { CustomerDrawerMode } from './customerCreate'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean
-}>()
+  mode?: CustomerDrawerMode
+  customerId?: number | string
+}>(), {
+  mode: 'create',
+  customerId: undefined,
+})
 
 const emit = defineEmits<{
   close: []
@@ -41,6 +48,8 @@ const formData = ref<SaveItemFormData>({
 })
 
 const footerDisabled = computed(() => loading.value || actionLoading.value)
+const drawerTitle = computed(() => props.mode === 'edit' ? '客户编辑' : '客户新建')
+const drawerDescription = computed(() => props.mode === 'edit' ? '侧开抽屉承载客户编辑表单。' : '侧开抽屉承载客户新建表单。')
 const toastTimer = ref<number | null>(null)
 
 function clearToastTimer() {
@@ -64,7 +73,7 @@ function showActionToast(message: string) {
   }, 3000)
 }
 
-async function loadCreatePayload() {
+async function loadPayload() {
   loading.value = true
   loadErrorMessage.value = ''
   hideActionToast()
@@ -72,10 +81,12 @@ async function loadCreatePayload() {
   draftMeta.value = {}
 
   try {
-    payload.value = await fetchCustomerCreatePayload()
+    payload.value = props.mode === 'edit'
+      ? await fetchCustomerUpdatePayload(String(props.customerId ?? ''))
+      : await fetchCustomerCreatePayload()
     formData.value = normalizeFormData(payload.value.data)
   } catch (error) {
-    loadErrorMessage.value = error instanceof Error ? error.message : '客户新建页加载失败'
+    loadErrorMessage.value = error instanceof Error ? error.message : (props.mode === 'edit' ? '客户编辑页加载失败' : '客户新建页加载失败')
   } finally {
     loading.value = false
   }
@@ -141,7 +152,7 @@ watch(
   () => props.open,
   open => {
     if (open) {
-      void loadCreatePayload()
+      void loadPayload()
     } else {
       hideActionToast()
       draftListVisible.value = false
@@ -151,7 +162,7 @@ watch(
 
 onMounted(() => {
   if (props.open) {
-    void loadCreatePayload()
+    void loadPayload()
   }
 })
 
@@ -163,8 +174,8 @@ onBeforeUnmount(() => {
 <template>
   <FormDrawerShell
     :open="open"
-    title="客户新建"
-    description="侧开抽屉承载客户新建表单。"
+    :title="drawerTitle"
+    :description="drawerDescription"
     :loading="loading"
     :error-message="loadErrorMessage"
     @close="emit('close')"
