@@ -101,7 +101,7 @@ describe('DynamicFormSection', () => {
     })
 
     expect(wrapper.find('input[data-field="contacts.contactName"]').exists()).toBe(false)
-    expect(wrapper.get('[data-action="add-section-row"][data-section-key="contacts"]').exists()).toBe(true)
+    expect(wrapper.find('[data-action="add-section-row"][data-section-key="contacts"]').exists()).toBe(true)
 
     await wrapper.get('[data-action="add-section-row"][data-section-key="contacts"]').trigger('click')
 

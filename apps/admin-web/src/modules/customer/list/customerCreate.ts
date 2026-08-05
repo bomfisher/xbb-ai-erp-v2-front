@@ -95,8 +95,13 @@ export function fromDraftDetail(detail: CustomerDraftDetail): { formData: SaveIt
       addresses: detail.ext?.addresses ?? [],
       bankAccounts: detail.ext?.bankAccounts ?? [],
       invoiceProfiles: detail.ext?.invoiceProfiles ?? [],
-      sectionState: detail.sectionState,
-    }),
+      sectionState: {
+        contacts: detail.sectionState?.contacts,
+        addresses: detail.sectionState?.addresses,
+        bankAccounts: detail.sectionState?.bankAccounts,
+        invoiceProfiles: detail.sectionState?.invoiceProfiles,
+      },
+    } as Partial<SaveItemFormData>),
     draftMeta: {
       draftCode: detail.draftMeta?.draftCode,
       draftTitle: detail.draftMeta?.draftTitle,

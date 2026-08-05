@@ -35,7 +35,7 @@ onMounted(loadMenus)
 </script>
 
 <template>
-  <aside class="app-sidebar">
+  <aside class="app-sidebar app-sidebar--sticky">
     <div v-if="loading" class="sidebar-state">菜单加载中</div>
     <div v-else-if="errorMessage" class="sidebar-state">
       <p>{{ errorMessage }}</p>

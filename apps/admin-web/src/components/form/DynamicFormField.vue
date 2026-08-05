@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { HeaderField, SaveItemFormData } from '../list/types'
+import BusinessDataSelectField from './BusinessDataSelectField.vue'
+import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
 import { readFieldValue, resolveFieldKind, writeFieldValue } from './formSchema'
 
 const props = defineProps<{
@@ -9,12 +10,40 @@ const props = defineProps<{
   rowIndex?: number
 }>()
 
+const emit = defineEmits<{
+  'selected-multiple': [options: BusinessSelectOption[]]
+}>()
+
 const fieldKind = computed(() => resolveFieldKind(props.field.fieldType))
 const value = computed(() => readFieldValue(props.formData, props.field.attr, props.rowIndex ?? 0))
 const radioValue = computed(() => String(value.value ?? '0'))
+const switchValue = computed(() => String(value.value ?? '0') === '1')
 
-function updateValue(nextValue: string) {
+function updateValue(nextValue: string | number | null) {
   writeFieldValue(props.formData, props.field.attr, nextValue, props.rowIndex ?? 0)
+}
+
+function updateSwitchValue(nextChecked: boolean) {
+  updateValue(nextChecked ? '1' : '0')
+}
+
+function handleBusinessSelect(option: BusinessSelectOption) {
+  if (option.linePatch) {
+    Object.entries(option.linePatch).forEach(([fieldKey, fieldValue]) => {
+      const attr = fieldKey.includes('.') ? fieldKey : `${props.field.attr.startsWith('items.') ? 'items' : 'main'}.${fieldKey}`
+      writeFieldValue(props.formData, attr, fieldValue, props.rowIndex ?? 0)
+    })
+    return
+  }
+  if (!props.field.attr.endsWith('Id')) {
+    return
+  }
+  const labelAttr = props.field.attr.slice(0, -2) + 'Label'
+  writeFieldValue(props.formData, labelAttr, option.label ?? option.name ?? option.code ?? '', props.rowIndex ?? 0)
+}
+
+function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
+  emit('selected-multiple', options)
 }
 </script>
 
@@ -78,6 +107,75 @@ function updateValue(nextValue: string) {
       </label>
     </div>
 
+    <div v-else-if="fieldKind === 'switch'" class="dynamic-form__switch-row">
+      <button
+        :aria-checked="switchValue ? 'true' : 'false'"
+        :class="['dynamic-form__switch', { 'dynamic-form__switch--on': switchValue }]"
+        :data-field="field.attr"
+        :disabled="field.editable !== 1"
+        role="switch"
+        type="button"
+        @click="updateSwitchValue(!switchValue)"
+      >
+        <span class="dynamic-form__switch-handle" />
+      </button>
+      <span class="dynamic-form__switch-label">{{ switchValue ? '启用' : '关闭' }}</span>
+    </div>
+
+    <BusinessDataSelectField
+      v-else-if="fieldKind === 'business-select' && field.businessSelectConfig"
+      :model-value="value as string | number | null"
+      :data-field="field.attr"
+      :config="field.businessSelectConfig"
+      :disabled="field.editable !== 1"
+      @update:model-value="updateValue"
+      @selected="handleBusinessSelect"
+      @selected-multiple="handleBusinessSelectMultiple"
+    />
+
     <div v-else class="field dynamic-form__readonly">{{ String(value ?? '—') }}</div>
   </div>
 </template>
+
+<style scoped>
+.dynamic-form__switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dynamic-form__switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.2s ease;
+}
+
+.dynamic-form__switch--on {
+  background: #2563eb;
+}
+
+.dynamic-form__switch-handle {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.dynamic-form__switch--on .dynamic-form__switch-handle {
+  transform: translateX(20px);
+}
+
+.dynamic-form__switch-label {
+  color: #475569;
+  font-size: 13px;
+}
+</style>

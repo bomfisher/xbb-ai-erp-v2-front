@@ -11,7 +11,7 @@ import type { CustomerDrawerMode } from './customerCreate'
 import type { ApiEnvelope, FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem } from '../../../components/list/types'
 
 type CustomerListItem = {
-  id: number
+  id: number | string
   customerCode?: string
   customerName?: string
   customerCategory?: string

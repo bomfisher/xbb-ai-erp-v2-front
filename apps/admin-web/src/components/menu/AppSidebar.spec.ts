@@ -16,6 +16,7 @@ describe('AppSidebar', () => {
     vi.spyOn(menuService, 'fetchMenuTree').mockResolvedValue(nodes)
 
     const wrapper = mount(AppSidebar)
+    expect(wrapper.get('aside').classes()).toContain('app-sidebar--sticky')
     expect(wrapper.text()).toContain('菜单加载中')
 
     await flushPromises()

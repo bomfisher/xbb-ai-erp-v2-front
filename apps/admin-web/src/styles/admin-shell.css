@@ -79,6 +79,12 @@ body {
   color: rgba(255, 255, 255, 0.84);
 }
 
+.app-sidebar--sticky {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
 .sidebar-state {
   padding: 16px;
   border: 1px dashed rgba(255, 255, 255, 0.16);
@@ -464,7 +470,7 @@ body {
   position: absolute;
   top: 0;
   right: 0;
-  width: min(720px, 100vw);
+  width: min(1100px, 100vw);
   height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr;

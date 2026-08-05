@@ -13,6 +13,37 @@ export type ListFilterCondition = {
   value: string[]
 }
 
+export type BusinessSelectOption = {
+  id: string | number
+  code?: string
+  name?: string
+  label?: string
+  linePatch?: Record<string, unknown>
+}
+
+export type BusinessSelectDialogResult = {
+  headList?: HeaderField[]
+  list: BusinessSelectOption[]
+  pageHelper?: {
+    page: number
+    count: number
+    hasLeft: boolean
+    hasRight: boolean
+  }
+}
+
+export type BusinessSelectConfig = {
+  businessType: string
+  providerCode?: string
+  quickSearchUrl?: string
+  dialogSearchUrl?: string
+  getByIdUrl?: string
+  requestPayload?: Record<string, unknown>
+  placeholder?: string
+  dialogTitle?: string
+  multiple?: boolean
+}
+
 export type HeaderField = {
   attr: string
   attrName: string
@@ -20,6 +51,7 @@ export type HeaderField = {
   required: number
   editable: number
   itemList: FieldOptionItem[]
+  businessSelectConfig?: BusinessSelectConfig
 }
 
 export type FieldOptionItem = {

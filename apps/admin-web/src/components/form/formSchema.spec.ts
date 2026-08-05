@@ -20,6 +20,12 @@ const payload = {
     addresses: [{ detailAddress: '滨江区' }],
     bankAccounts: [],
     invoiceProfiles: [],
+    sectionState: {
+      contacts: 1,
+      addresses: 1,
+      bankAccounts: 0,
+      invoiceProfiles: 0,
+    },
   },
 }
 
@@ -50,9 +56,15 @@ describe('formSchema', () => {
     expect(readFieldValue(payload.data, 'addresses.detailAddress', 0)).toBe('滨江区')
   })
 
-  it('falls back to readonly text for unsupported field kinds', () => {
+  it('resolves business select field kind and falls back to readonly for unsupported types', () => {
     expect(resolveFieldKind('1')).toBe('text')
     expect(resolveFieldKind('8')).toBe('select')
+    expect(resolveFieldKind('16')).toBe('business-select')
+    expect(resolveFieldKind('input')).toBe('text')
+    expect(resolveFieldKind('select')).toBe('select')
+    expect(resolveFieldKind('business-select')).toBe('business-select')
+    expect(resolveFieldKind('textarea')).toBe('text')
+    expect(resolveFieldKind('19')).toBe('switch')
     expect(resolveFieldKind('101')).toBe('readonly')
   })
 })
