@@ -4,7 +4,7 @@
 
 **Goal:** 建立 Element Plus、Vant、VisActor、Pinia、Axios 和 Oxlint 的可持续基础边界，并将规约写入项目文档。
 
-**Architecture:** 平台组件依赖留在各自应用；Axios 集中在 `packages/api-sdk`；`packages/ui` 只保留纯渲染共享能力；业务组件留在应用业务模块；VisActor 先按后台应用按需使用，稳定复用后再上升共享适配包。
+**Architecture:** 平台组件依赖留在各自应用；Axios 集中在 `packages/api-sdk`；`packages/ui` 只保留纯渲染共享能力；业务组件留在应用业务模块；VChart 在两端按需使用，VTable 默认只用于后台，稳定复用后再上升共享适配包。
 
 **Validation:** `pnpm install`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、两个应用 build。
 
@@ -27,7 +27,7 @@
 
 - Status: Done
 - Files: `apps/admin-web/package.json`, `apps/admin-web/vite.config.ts`, `apps/admin-web/src/app/plugins.ts`, `apps/admin-web/src/main.ts`, `apps/mobile-web/package.json`, `apps/mobile-web/vite.config.ts`, `apps/mobile-web/src/app/plugins.ts`
-- Result: 后台使用 Element Plus（resolver 按需导入）+ Pinia + `@visactor/vtable` + `@visactor/vchart`，移动端使用 Vant + Pinia；自动导入 resolver 与平台隔离一致。
+- Result: 后台使用 Element Plus（resolver 按需导入）+ Pinia + `@visactor/vtable` + `@visactor/vchart`，移动端使用 Vant + Pinia + `@visactor/vchart`；自动导入 resolver 与平台隔离一致。
 - Acceptance: 移动端不再引用 `ElementPlusResolver`；后台入口安装 Element Plus 和 Pinia。
 
 ## Task 3: Axios API SDK

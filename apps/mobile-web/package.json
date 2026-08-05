@@ -8,6 +8,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@visactor/vchart": "^2.1.5",
     "@xbb-erp/api-sdk": "workspace:*",
     "@xbb-erp/shared": "workspace:*",
     "@xbb-erp/ui": "workspace:*",

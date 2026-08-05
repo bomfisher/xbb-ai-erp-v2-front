@@ -26,7 +26,7 @@
 
 - 后台端基础渲染能力统一到 Element Plus。
 - 移动端基础渲染能力统一到 Vant，避免和后台组件库混用。
-- 后台复杂数据表格和可视化具备 VisActor Vue 包的基础依赖和使用边界。
+- 后台复杂数据表格具备 VTable 基础依赖，后台和移动端都具备 VChart 基础依赖和使用边界。
 - 两个应用都可使用 Pinia，但 store 归属遵循应用和业务模块边界。
 - `packages/api-sdk` 提供 Axios 实例、响应信封解包和统一错误类型。
 - 根目录提供 Oxlint 命令和可审阅配置。
@@ -53,7 +53,7 @@
 采用“应用平台组件隔离、共享请求协议集中、业务组件按需上升”的方案：
 
 1. `apps/admin-web` 安装 Element Plus、Pinia、`@visactor/vtable`、`@visactor/vchart` 以及自动导入工具；Element Plus 组件由 resolver 按需导入。
-2. `apps/mobile-web` 安装 Vant、Pinia 以及 Vant 自动导入工具，并删除 Element Plus resolver。
+2. `apps/mobile-web` 安装 Vant、Pinia、`@visactor/vchart` 以及 Vant 自动导入工具，并删除 Element Plus resolver。
 3. `packages/api-sdk` 安装 Axios，导出 `createApiClient`、`apiClient`、`get`、`post`、`request` 和 `ApiRequestError`。
 4. 根目录安装 Oxlint，锁定 Node.js `>=20.19.0`，提供 `lint` 和 `lint:fix`。
 5. 业务组件继续留在应用或模块目录，只有纯渲染且出现稳定跨场景复用后才进入 `packages/ui`。
@@ -77,7 +77,7 @@ SDK 以 `{ code, message, success, data }` 为统一响应信封。HTTP 错误�
 
 ### 6.3 VisActor 使用边界
 
-VTable/VChart 核心依赖先安装在后台应用，以便后续按页面按需接入。VChart 没有官方 Vue wrapper，项目需由 Vue 适配组件负责实例生命周期；出现第二个跨页面稳定复用场景后，再创建专门的 `packages/visualization` 适配包，避免把尚未稳定的原始 API 过早固化为共享契约。
+VChart 核心依赖安装在后台和移动端，供两端按页面动态导入；VTable 默认只安装在后台。VChart 没有官方 Vue wrapper，项目需由 Vue 适配组件负责实例生命周期；出现第二个跨页面稳定复用场景后，再创建专门的 `packages/visualization` 适配包，避免把尚未稳定的原始 API 过早固化为共享契约。
 
 ### 6.4 不影响其他业务的约束
 
@@ -92,7 +92,7 @@ VTable/VChart 核心依赖先安装在后台应用，以便后续按页面按需
 | --- | --- | --- | --- |
 | AC-1 | 安装 workspace 依赖 | `pnpm install` 成功，锁文件包含新增依赖 | 命令验证 |
 | AC-2 | 后台构建配置 | Element Plus resolver、Pinia 插件和 VisActor 依赖可解析 | `pnpm --filter @xbb-erp/admin-web build` |
-| AC-3 | 移动端构建配置 | 只使用 Vant resolver，不再引用 Element Plus resolver | `pnpm --filter @xbb-erp/mobile-web build` |
+| AC-3 | 移动端构建配置 | 使用 Vant resolver，不再引用 Element Plus resolver，VChart 依赖可解析 | `pnpm --filter @xbb-erp/mobile-web build` |
 | AC-4 | Axios 信封解包 | 成功响应返回 `data`，业务失败抛出 `ApiRequestError` | `packages/api-sdk` 单测 |
 | AC-5 | 静态检查 | Oxlint 配置可加载，根 `pnpm lint` 可执行 | 命令验证 |
 | AC-6 | 既有业务回归 | 基础设施接入不新增后台构建错误；现有后台类型检查和部分测试存在本次变更前已存在的基线失败，需单独治理 | 后台 build、受影响包测试、基线对照 |

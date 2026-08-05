@@ -25,7 +25,7 @@
 - `packages/ui` 只承载跨业务、偏渲染的共享组件和设计令牌，不承载具体业务模块组件；业务组件放在对应应用的 `src/modules/**/components`。
 - 接口请求统一经 `@xbb-erp/api-sdk` 的 Axios 封装调用；新代码禁止直接创建 Axios 实例或新增 `fetch` 请求。
 - Pinia store 按应用或业务模块就近放置，禁止把页面临时状态无理由提升为全局状态。
-- VTable/VChart 只在 VisActor 适合的高性能表格、透视分析和数据可视化场景使用，普通 CRUD 表格优先使用平台组件库。
+- 后台和移动端均可按需使用 VChart；VTable 默认仅用于后台高性能表格和透视分析，普通 CRUD 表格优先使用平台组件库。
 - 提交前至少执行 `pnpm lint`、`pnpm typecheck` 和受影响包的测试。
 - 需求开发遵循 `docs/superpowers/specs` 与 `docs/superpowers/plans` 的先设计、再拆解、再验证流程。
 
