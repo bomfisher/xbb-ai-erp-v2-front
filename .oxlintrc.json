@@ -1,0 +1,9 @@
+{
+  "$schema": "https://oxc.rs/schema/oxlintrc.json",
+  "plugins": ["typescript", "vue"],
+  "ignorePatterns": ["**/dist/**", "**/coverage/**", "docs/UI/**"],
+  "rules": {
+    "no-debugger": "error",
+    "no-console": "off"
+  }
+}
