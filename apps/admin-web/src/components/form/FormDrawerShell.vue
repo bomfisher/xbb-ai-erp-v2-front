@@ -33,7 +33,7 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="open" class="form-drawer">
     <button class="form-drawer__backdrop" type="button" @click="emit('close')" />
-    <aside class="form-drawer__panel" aria-label="公共抽屉壳">
+    <aside class="form-drawer__panel" aria-label="公共全屏表单弹窗">
       <header class="form-drawer__header">
         <div class="section-head">
           <h2>{{ title }}</h2>

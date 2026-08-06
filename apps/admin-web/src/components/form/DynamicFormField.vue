@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BusinessDataSelectField from './BusinessDataSelectField.vue'
+import ProductDataSelectField from './ProductDataSelectField.vue'
 import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
 import { readFieldValue, resolveFieldKind, writeFieldValue } from './formSchema'
 
@@ -8,6 +9,7 @@ const props = defineProps<{
   field: HeaderField
   formData: SaveItemFormData
   rowIndex?: number
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -48,8 +50,8 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
 </script>
 
 <template>
-  <div class="label-block dynamic-form__field">
-    <label>
+  <div :class="['label-block', 'dynamic-form__field', { 'dynamic-form__field--compact': compact }]">
+    <label v-if="!compact">
       {{ field.attrName }}
       <span v-if="field.required === 1" class="dynamic-form__required">*</span>
     </label>
@@ -127,6 +129,17 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
       :model-value="value as string | number | null"
       :data-field="field.attr"
       :config="field.businessSelectConfig"
+      :disabled="field.editable !== 1"
+      @update:model-value="updateValue"
+      @selected="handleBusinessSelect"
+      @selected-multiple="handleBusinessSelectMultiple"
+    />
+
+    <ProductDataSelectField
+      v-else-if="fieldKind === 'product-select' && field.productSelectConfig"
+      :model-value="value as string | number | null"
+      :data-field="field.attr"
+      :config="field.productSelectConfig"
       :disabled="field.editable !== 1"
       @update:model-value="updateValue"
       @selected="handleBusinessSelect"

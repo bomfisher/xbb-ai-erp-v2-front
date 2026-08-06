@@ -353,8 +353,8 @@ body {
 
 .form-grid {
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .form-grid-4 {
@@ -371,7 +371,7 @@ body {
 
 .label-block {
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
 .label-block label {
@@ -468,16 +468,15 @@ body {
 
 .form-drawer__panel {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: min(1100px, 100vw);
+  inset: 0;
+  width: auto;
   height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr;
   gap: 0;
   background: var(--bg-panel);
-  border-left: 1px solid var(--line);
-  box-shadow: var(--shadow-pop);
+  border: 0;
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -488,8 +487,8 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--line);
   background: var(--bg-panel);
 }
@@ -498,7 +497,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -506,12 +505,13 @@ body {
 .form-drawer__state,
 .dynamic-form {
   display: grid;
-  gap: 16px;
+  gap: 8px;
 }
 
 .form-drawer__body,
 .form-drawer__state {
-  padding: 24px;
+  min-width: 0;
+  padding: 12px 20px;
   overflow: auto;
 }
 
@@ -528,6 +528,48 @@ body {
   display: flex;
   align-items: center;
   color: var(--text-sub);
+}
+
+.purchase-line-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+}
+
+.purchase-line-table {
+  width: max-content;
+  min-width: max-content;
+}
+
+.purchase-create-drawer,
+.purchase-order-create-drawer,
+.purchase-create-drawer__section,
+.purchase-order-create-drawer__section {
+  min-width: 0;
+}
+
+.purchase-line-table th,
+.purchase-line-table td {
+  min-width: 138px;
+  padding: 4px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.purchase-line-table th:first-child,
+.purchase-line-table td:first-child,
+.purchase-line-table th:last-child,
+.purchase-line-table td:last-child {
+  min-width: 64px;
+  text-align: center;
+}
+
+.purchase-line-table .field {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 4px;
 }
 
 .customer-create-drawer__actions {
@@ -646,7 +688,7 @@ body {
   }
 
   .form-drawer__panel {
-    width: 100vw;
+    width: auto;
   }
 }
 

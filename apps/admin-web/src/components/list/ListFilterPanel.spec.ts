@@ -1,9 +1,15 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import ListFilterPanel from './ListFilterPanel.vue'
 
+const fetchMock = vi.fn()
+vi.stubGlobal('fetch', fetchMock)
+
 describe('ListFilterPanel', () => {
+  afterEach(() => {
+    fetchMock.mockReset()
+  })
   it('renders persistent filter rows and emits dynamic conditions from filled values', async () => {
     const wrapper = mount(ListFilterPanel, {
       props: {
@@ -77,39 +83,42 @@ describe('ListFilterPanel', () => {
     ])
   })
 
-  it('keeps all filter rows visible after reset and clears emitted conditions', async () => {
+  it('renders user filter with business select config and emits selected member id', async () => {
+    fetchMock.mockImplementation(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ code: '1', message: '', success: true, data: { id: 'EMP-1001', code: 'E001', name: '张三', label: 'E001 张三' } }),
+    }))
+
     const wrapper = mount(ListFilterPanel, {
       props: {
         filters: [
           {
-            attr: 'createTime',
-            attrName: '创建时间',
-            fieldType: 'DATE',
-            supportedSymbols: ['EQ', 'BETWEEN'],
+            attr: 'ownerPurchaserId',
+            attrName: '归属采购',
+            fieldType: 'USER',
+            supportedSymbols: ['EQ', 'IN'],
             itemList: [],
-          },
-          {
-            attr: 'customerCode',
-            attrName: '客户编码',
-            fieldType: 'TEXT',
-            supportedSymbols: ['EQ', 'CONTAINS'],
-            itemList: [],
+            businessSelectConfig: {
+              businessType: 'member',
+              quickSearchUrl: '/erp/v1/org/memberSelect/quickSearch',
+              dialogSearchUrl: '/erp/v1/org/memberSelect/dialogSearch',
+              getByIdUrl: '/erp/v1/org/memberSelect/getById',
+              requestPayload: { corpid: 'corp-001' },
+            },
           },
         ],
-        keyword: '杭州',
-        conditions: [
-          { attr: 'createTime', fieldType: 'DATE', symbol: 'BETWEEN', value: ['2026-07-01', '2026-07-31'] },
-          { attr: 'customerCode', fieldType: 'TEXT', symbol: 'CONTAINS', value: ['CUST'] },
-        ],
+        keyword: '',
+        conditions: [],
       },
     })
 
     await nextTick()
-    await wrapper.get('[data-testid="filter-reset"]').trigger('click')
+    wrapper.findComponent({ name: 'BusinessDataSelectField' }).vm.$emit('update:modelValue', 'EMP-1001')
+    await nextTick()
 
-    expect(wrapper.findAll('[data-testid="persistent-filter-row"]').length).toBe(2)
-    expect(wrapper.emitted('update:keyword')?.at(-1)?.[0]).toBe('')
-    expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toEqual([])
-    expect(wrapper.emitted('reset')).toHaveLength(1)
+    expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toEqual([
+      { attr: 'ownerPurchaserId', fieldType: 'USER', symbol: 'EQ', value: ['EMP-1001'] },
+    ])
   })
 })

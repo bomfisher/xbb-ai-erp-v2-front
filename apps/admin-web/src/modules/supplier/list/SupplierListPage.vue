@@ -132,7 +132,19 @@ function renderCell(row: { id: number | string; [key: string]: unknown }, attr: 
     'main.updateTime': 'updateTime',
   }
   const key = attrMap[attr]
-  return key ? String((row as SupplierListItem)[key] ?? '—') : '—'
+  const rawValue = key ? (row as SupplierListItem)[key] : undefined
+  if (attr === 'main.ownerPurchaserId') {
+    return String(rawValue ?? '—')
+  }
+  const header = headers.value.find(item => item.attr === attr)
+  const matchedOption = header?.itemList?.find(item => {
+    const value = item.value ?? item.itemCode ?? item.text ?? item.label
+    return String(value ?? '') === String(rawValue ?? '')
+  })
+  if (matchedOption) {
+    return String(matchedOption.text ?? matchedOption.itemName ?? matchedOption.label ?? rawValue ?? '—')
+  }
+  return rawValue == null || rawValue === '' ? '—' : String(rawValue)
 }
 
 function sortButtons(buttons: ListButtonItem[]) {

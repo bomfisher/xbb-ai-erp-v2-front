@@ -2,7 +2,7 @@ import type { ApiEnvelope, HeaderField, SaveItemFormData, SaveItemSectionState }
 
 export type FormSectionKey = 'main' | 'contacts' | 'addresses' | 'bankAccounts' | 'invoiceProfiles'
 export type FormSectionRow = Record<string, unknown>
-export type FormFieldKind = 'text' | 'select' | 'radio' | 'switch' | 'business-select' | 'readonly'
+export type FormFieldKind = 'text' | 'select' | 'radio' | 'switch' | 'business-select' | 'product-select' | 'readonly'
 
 export type FormSectionDescriptor = {
   key: FormSectionKey
@@ -156,8 +156,12 @@ export function normalizeFormData(source?: Partial<SaveItemFormData> | null): Sa
 }
 
 export function resolveFieldKind(fieldType: string): FormFieldKind {
-  if (fieldType === '1' || fieldType === '12' || fieldType === 'input' || fieldType === 'input-number' || fieldType === 'textarea') {
+  if (fieldType === '1' || fieldType === 'input' || fieldType === 'input-number' || fieldType === 'textarea') {
     return 'text'
+  }
+
+  if (fieldType === '12' || fieldType === 'business-select-user') {
+    return 'business-select'
   }
 
   if (fieldType === '8' || fieldType === 'select') {
@@ -174,6 +178,10 @@ export function resolveFieldKind(fieldType: string): FormFieldKind {
 
   if (fieldType === '16' || fieldType === 'business-select') {
     return 'business-select'
+  }
+
+  if (fieldType === '50' || fieldType === 'product-select') {
+    return 'product-select'
   }
 
   return 'readonly'

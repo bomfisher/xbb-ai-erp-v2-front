@@ -4,6 +4,7 @@ export type FilterField = {
   fieldType: string
   supportedSymbols: string[]
   itemList: FieldOptionItem[]
+  businessSelectConfig?: BusinessSelectConfig
 }
 
 export type ListFilterCondition = {
@@ -44,6 +45,15 @@ export type BusinessSelectConfig = {
   multiple?: boolean
 }
 
+export type ProductSelectConfig = {
+  productType: string
+  businessCode?: string
+  requestPayload?: Record<string, unknown>
+  placeholder?: string
+  dialogTitle?: string
+  multiple?: boolean
+}
+
 export type HeaderField = {
   attr: string
   attrName: string
@@ -52,6 +62,7 @@ export type HeaderField = {
   editable: number
   itemList: FieldOptionItem[]
   businessSelectConfig?: BusinessSelectConfig
+  productSelectConfig?: ProductSelectConfig
 }
 
 export type FieldOptionItem = {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import BusinessDataSelectField from '../form/BusinessDataSelectField.vue'
 import type { FieldOptionItem, FilterField, ListFilterCondition } from './types'
 
 const props = defineProps<{
@@ -24,6 +25,7 @@ const isMulti = computed(() => props.condition.symbol === 'IN')
 const usesSelect = computed(() => {
   return (props.filter.fieldType === 'ENUM' || props.filter.fieldType === 'ID') && normalizedOptions.value.length > 0
 })
+const usesBusinessSelect = computed(() => props.filter.fieldType === 'USER' && !!props.filter.businessSelectConfig)
 const inputType = computed(() => props.filter.fieldType === 'DATE' ? 'date' : 'text')
 
 function handleSymbolChange(event: Event) {
@@ -51,6 +53,13 @@ function handleMultiValueChange(event: Event) {
   emit('update', {
     ...props.condition,
     value: values,
+  })
+}
+
+function handleBusinessValueChange(value: string | number | null) {
+  emit('update', {
+    ...props.condition,
+    value: value == null || value === '' ? [''] : [String(value)],
   })
 }
 
@@ -142,6 +151,14 @@ function symbolLabel(symbol: string) {
             <option value="">请选择或输入搜索</option>
             <option v-for="option in normalizedOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
+
+          <BusinessDataSelectField
+            v-else-if="usesBusinessSelect"
+            :model-value="condition.value[0] ?? null"
+            :data-field="`condition-${filter.attr}`"
+            :config="filter.businessSelectConfig!"
+            @update:model-value="handleBusinessValueChange"
+          />
 
           <template v-else-if="isBetween">
             <input

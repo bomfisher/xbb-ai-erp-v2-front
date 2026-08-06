@@ -45,7 +45,7 @@ const toastTimer = ref<number | null>(null)
 
 const footerDisabled = computed(() => loading.value || actionLoading.value)
 const drawerTitle = computed(() => props.mode === 'edit' ? '采购申请编辑' : '采购申请新建')
-const drawerDescription = computed(() => props.mode === 'edit' ? '侧开抽屉承载采购申请编辑表单。' : '侧开抽屉承载采购申请新建表单。')
+const drawerDescription = computed(() => props.mode === 'edit' ? '全屏弹窗承载采购申请编辑表单。' : '全屏弹窗承载采购申请新建表单。')
 const mainFields = computed(() => (payload.value?.headList ?? []).filter(field => field.attr.startsWith('main.')))
 const itemFields = computed(() => (payload.value?.headList ?? []).filter(field => field.attr.startsWith('items.')))
 const dynamicFormData = computed(() => formData.value as unknown as SaveItemFormData)
@@ -258,21 +258,31 @@ onBeforeUnmount(() => {
             <button class="ghost-btn" type="button" data-action="close-items" :disabled="footerDisabled" @click="closeItemSection">关闭明细</button>
           </div>
 
-          <div v-for="(_, rowIndex) in formData.items" :key="`item-${rowIndex}`" class="purchase-create-drawer__item-row surface-card">
-            <div class="purchase-create-drawer__item-row-head action-row">
-              <strong>明细行 {{ rowIndex + 1 }}</strong>
-              <button class="ghost-btn" type="button" :disabled="footerDisabled" @click="removeItemRow(rowIndex)">删除行</button>
-            </div>
-            <div class="form-grid">
-              <DynamicFormField
-                v-for="field in itemFields"
-                :key="`${field.attr}-${rowIndex}`"
-                :field="field"
-                :form-data="dynamicFormData"
-                :row-index="rowIndex"
-                @selected-multiple="handleProductSelection($event, rowIndex)"
-              />
-            </div>
+          <div class="purchase-line-table-wrap">
+            <table class="data-table purchase-line-table">
+              <thead>
+                <tr>
+                  <th>行号</th>
+                  <th v-for="field in itemFields" :key="field.attr">{{ field.attrName }}</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(_, rowIndex) in formData.items" :key="`item-${rowIndex}`">
+                  <td>{{ rowIndex + 1 }}</td>
+                  <td v-for="field in itemFields" :key="`${field.attr}-${rowIndex}`">
+                    <DynamicFormField
+                      :field="field"
+                      :form-data="dynamicFormData"
+                      :row-index="rowIndex"
+                      compact
+                      @selected-multiple="handleProductSelection($event, rowIndex)"
+                    />
+                  </td>
+                  <td><button class="ghost-btn" type="button" :disabled="footerDisabled" @click="removeItemRow(rowIndex)">删除</button></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </template>
       </section>
