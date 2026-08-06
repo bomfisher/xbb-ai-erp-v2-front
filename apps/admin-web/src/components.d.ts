@@ -13,6 +13,8 @@ declare module 'vue' {
     BusinessDataSelectField: typeof import('./components/form/BusinessDataSelectField.vue')['default']
     DynamicFormField: typeof import('./components/form/DynamicFormField.vue')['default']
     DynamicFormSection: typeof import('./components/form/DynamicFormSection.vue')['default']
+    DynamicSubTableField: typeof import('./components/form/DynamicSubTableField.vue')['default']
+    ElDatePicker: typeof import('element-plus/es')['ElDatePicker']
     FormDrawerShell: typeof import('./components/form/FormDrawerShell.vue')['default']
     ListDataTable: typeof import('./components/list/ListDataTable.vue')['default']
     ListFilterConditionRow: typeof import('./components/list/ListFilterConditionRow.vue')['default']

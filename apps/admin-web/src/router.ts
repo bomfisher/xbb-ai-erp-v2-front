@@ -12,6 +12,7 @@ import PurchaseRequestItemListPage from './modules/purchase/requestItem/Purchase
 import PurchaseListPage from './modules/purchase/list/PurchaseListPage.vue'
 import PurchaseSourceRelationListPage from './modules/purchase/sourceRelation/PurchaseSourceRelationListPage.vue'
 import SupplierListPage from './modules/supplier/list/SupplierListPage.vue'
+import PurchaseInboundListPage from './modules/purchase/inbound/PurchaseInboundListPage.vue'
 
 export function createAdminRouter(history: RouterHistory = createWebHistory()) {
   return createRouter({
@@ -47,6 +48,11 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
             component: PurchaseListPage,
           },
           {
+            path: 'purchase/receipts',
+            name: 'purchase-receipt-create',
+            component: PurchaseListPage,
+          },
+          {
             path: 'purchase/orders',
             name: 'purchase-order-list',
             component: PurchaseOrderListPage,
@@ -70,6 +76,11 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
             path: 'purchase/order-items',
             name: 'purchase-order-item-list',
             component: PurchaseOrderItemListPage,
+          },
+          {
+            path: 'purchase/inbounds',
+            name: 'purchase-inbound-list',
+            component: PurchaseInboundListPage,
           },
           {
             path: 'management/org/structures',

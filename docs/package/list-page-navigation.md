@@ -1,6 +1,6 @@
-# 列表页导航地图
+# 后台页面导航地图
 
-这是后台列表页相关代码和文档的索引页。生成代码、评审实现或排查问题时，从这里选择入口，避免在整个仓库盲目搜索。
+这是后台列表页和新建编辑页相关代码、组件与文档的索引页。生成代码、评审实现或排查问题时，从这里选择入口，避免在整个仓库盲目搜索。
 
 ## 目标导航
 
@@ -15,6 +15,8 @@
 | 查分页和按钮布局 | `apps/admin-web/src/components/list/ListPagination.vue` | `ListTableHeaderActions.vue`、`ListPageFooterActions.vue` |
 | 查接口、请求层和提交要求 | `docs/前端技术规约.md` | 第 5、6 节 |
 | 查 UI 视觉参考 | `docs/UI/ui-v2/pages/standard/list-page.html` | `docs/UI/ui-v2/partials/list-toolbar.html` |
+| 新建/编辑页字段组件 | [`form-page-components.md`](./form-page-components.md) | `DynamicFormField`、`DynamicFormSection` 和 `fieldType` 映射 |
+| 查 12/16 选择和 50 子档容器 | `field-business-select.md` | 业务选择、产品明细和回显协议 |
 
 ## 页面数据流
 
@@ -68,8 +70,12 @@ apps/admin-web/src/
 └─ modules/template/list/            # 可复制的页面骨架
 
 docs/package/
-├─ list-page-navigation.md           # 本索引：从任务或问题定位入口
-└─ list-page-components.md           # 主规范：协议、装配、生成和排查
+├─ README.md                          # 统一文档入口和目录约定
+├─ list-page-navigation.md             # 列表页/表单页导航索引
+├─ list-page-components.md              # 列表页协议、装配、生成和排查
+├─ form-page-components.md              # 新建编辑页字段组件规范
+├─ field-business-select.md             # fieldType 12/16/50 选择字段协议
+└─ product-module-components.md         # 商品模块对接说明
 ```
 
 ## 最小执行路径
@@ -79,3 +85,6 @@ docs/package/
 3. 连接四个页面状态：`filters`、`headers`、`buttons`、`rows/pageHelper`。
 4. 实现 `renderCell` 显式字段映射和头部/行操作处理。
 5. 对照导航中的问题清单补测试，再执行 `pnpm lint`、`pnpm typecheck` 和受影响包测试。
+
+新建/编辑页字段问题：先看 [`form-page-components.md`](./form-page-components.md)，遇到
+`fieldType 12` 或 `50` 再转到 [`field-business-select.md`](./field-business-select.md)。

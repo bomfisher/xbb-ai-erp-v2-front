@@ -18,6 +18,8 @@ const emit = defineEmits<{
 
 const fieldKind = computed(() => resolveFieldKind(props.field.fieldType))
 const value = computed(() => readFieldValue(props.formData, props.field.attr, props.rowIndex ?? 0))
+const datePickerType = computed(() => fieldKind.value === 'date' ? 'date' : 'datetime')
+const datePickerFormat = computed(() => fieldKind.value === 'date' ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss')
 const radioValue = computed(() => String(value.value ?? '0'))
 const switchValue = computed(() => String(value.value ?? '0') === '1')
 
@@ -64,6 +66,18 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
       :disabled="field.editable !== 1"
       type="text"
       @input="updateValue(($event.target as HTMLInputElement).value)"
+    />
+
+    <ElDatePicker
+      v-else-if="fieldKind === 'date' || fieldKind === 'datetime'"
+      :model-value="value as string | number | null"
+      :data-field="field.attr"
+      :disabled="field.editable !== 1"
+      :format="datePickerFormat"
+      :placeholder="fieldKind === 'date' ? '请选择日期' : '请选择日期时间'"
+      :type="datePickerType"
+      value-format="x"
+      @update:model-value="updateValue"
     />
 
     <select

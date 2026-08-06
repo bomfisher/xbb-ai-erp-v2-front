@@ -58,6 +58,9 @@ describe('formSchema', () => {
 
   it('resolves business select field kind and falls back to readonly for unsupported types', () => {
     expect(resolveFieldKind('1')).toBe('text')
+    expect(resolveFieldKind('6')).toBe('date')
+    expect(resolveFieldKind('7')).toBe('datetime')
+    expect(resolveFieldKind('time')).toBe('datetime')
     expect(resolveFieldKind('8')).toBe('select')
     expect(resolveFieldKind('12')).toBe('business-select')
     expect(resolveFieldKind('16')).toBe('business-select')

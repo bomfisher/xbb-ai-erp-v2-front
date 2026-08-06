@@ -26,7 +26,7 @@ watch(() => props.keyword, (value) => {
 })
 
 watch(() => [props.filters, props.conditions] as const, ([filters, conditions]) => {
-  localConditions.value = buildDisplayConditions(filters, conditions)
+  localConditions.value = buildDisplayConditions(filters, conditions, localConditions.value)
 }, { deep: true })
 
 function handleKeywordInput(event: Event) {
@@ -49,7 +49,11 @@ function handleReset() {
   emit('reset')
 }
 
-function buildDisplayConditions(filters: FilterField[], conditions: ListFilterCondition[]) {
+function buildDisplayConditions(
+  filters: FilterField[],
+  conditions: ListFilterCondition[],
+  currentConditions: ListFilterCondition[] = [],
+) {
   return filters.map((filter) => {
     const existing = conditions.find((item) => item.attr === filter.attr)
     if (existing) {
@@ -58,6 +62,15 @@ function buildDisplayConditions(filters: FilterField[], conditions: ListFilterCo
         value: [...existing.value],
       }
     }
+
+    const current = currentConditions.find((item) => item.attr === filter.attr)
+    if (current && current.fieldType === filter.fieldType && filter.supportedSymbols.includes(current.symbol)) {
+      return {
+        ...current,
+        value: [...current.value],
+      }
+    }
+
     const symbol = filter.supportedSymbols[0] ?? 'EQ'
     return {
       attr: filter.attr,

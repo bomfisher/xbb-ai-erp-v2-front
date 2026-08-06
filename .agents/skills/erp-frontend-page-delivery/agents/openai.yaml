@@ -1,0 +1,4 @@
+interface:
+  display_name: "ERP前端页面交付"
+  short_description: "基于规格生成组件化ERP管理端页面和路由"
+  default_prompt: "使用 $erp-frontend-page-delivery 根据页面规格生成组件化 ERP 管理端页面。"

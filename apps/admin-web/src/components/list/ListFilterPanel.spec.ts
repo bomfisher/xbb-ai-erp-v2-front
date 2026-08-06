@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ListFilterPanel from './ListFilterPanel.vue'
 
@@ -81,6 +81,48 @@ describe('ListFilterPanel', () => {
     expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toEqual([
       { attr: 'bizStatus', fieldType: 'ENUM', symbol: 'IS_EMPTY', value: [] },
     ])
+  })
+
+  it('keeps selected operators after the parent synchronizes only valid conditions', async () => {
+    const Host = defineComponent({
+      components: { ListFilterPanel },
+      setup() {
+        const conditions = ref([
+          { attr: 'customerName', fieldType: 'TEXT', symbol: 'IS_EMPTY', value: [] },
+        ])
+
+        return {
+          conditions,
+          filters: [
+            {
+              attr: 'customerName',
+              attrName: '客户名称',
+              fieldType: 'TEXT',
+              supportedSymbols: ['IS_EMPTY', 'IS_NOT_EMPTY', 'NE', 'CONTAINS', 'NOT_CONTAINS', 'IN'],
+              itemList: [],
+            },
+          ],
+        }
+      },
+      template: `
+        <ListFilterPanel
+          :filters="filters"
+          keyword=""
+          :conditions="conditions"
+          @update:conditions="conditions = $event"
+        />
+      `,
+    })
+
+    const wrapper = mount(Host)
+    const symbolSelect = wrapper.get('[data-testid="condition-symbol-customerName"]')
+
+    for (const symbol of ['IS_NOT_EMPTY', 'NE', 'CONTAINS', 'NOT_CONTAINS', 'IN']) {
+      await symbolSelect.setValue(symbol)
+      await nextTick()
+
+      expect((symbolSelect.element as HTMLSelectElement).value).toBe(symbol)
+    }
   })
 
   it('renders user filter with business select config and emits selected member id', async () => {

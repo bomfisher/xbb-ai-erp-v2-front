@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DynamicFormField from '../../../components/form/DynamicFormField.vue'
+import DynamicSubTableField from '../../../components/form/DynamicSubTableField.vue'
 import FormDrawerShell from '../../../components/form/FormDrawerShell.vue'
-import type { HeaderField, SaveItemFormData } from '../../../components/list/types'
+import type { SaveItemFormData } from '../../../components/list/types'
 import {
   createDefaultPurchaseOrderFormData,
-  createEmptyOrderItemRow,
   fetchPurchaseOrderCreatePayload,
   fetchPurchaseOrderDraftList,
   fetchPurchaseOrderUpdatePayload,
@@ -47,7 +47,7 @@ const footerDisabled = computed(() => loading.value || actionLoading.value)
 const drawerTitle = computed(() => props.mode === 'edit' ? '采购订单编辑' : '采购订单新建')
 const drawerDescription = computed(() => props.mode === 'edit' ? '全屏弹窗承载采购订单编辑表单。' : '全屏弹窗承载采购订单新建表单。')
 const mainFields = computed(() => (payload.value?.headList ?? []).filter(field => field.attr.startsWith('main.')))
-const itemFields = computed(() => (payload.value?.headList ?? []).filter(field => field.attr.startsWith('items.')))
+const itemContainers = computed(() => (payload.value?.headList ?? []).filter(field => field.fieldType === '50' && (field.subField?.length ?? 0) > 0))
 const dynamicFormData = computed(() => formData.value as unknown as SaveItemFormData)
 
 function clearToastTimer() {
@@ -73,50 +73,10 @@ function showActionToast(message: string) {
 
 function ensureItemSectionVisible() {
   formData.value.sectionState.items = 1
-  if (formData.value.items.length === 0 && itemFields.value.length > 0) {
-    formData.value.items.push(createEmptyOrderItemRow(itemFields.value))
-  }
-}
-
-function addItemRow() {
-  ensureItemSectionVisible()
-  formData.value.items.push(createEmptyOrderItemRow(itemFields.value))
 }
 
 function closeItemSection() {
   formData.value.sectionState.items = 0
-}
-
-function removeItemRow(index: number) {
-  formData.value.items.splice(index, 1)
-}
-
-function isEmptyItemRow(row: Record<string, unknown>) {
-  return Object.values(row).every(value => value === null || value === undefined || value === '')
-}
-
-function applyProductPatch(row: Record<string, unknown>, option: { linePatch?: Record<string, unknown> }) {
-  Object.assign(row, option.linePatch ?? {})
-}
-
-function handleProductSelection(options: Array<{ linePatch?: Record<string, unknown> }>, rowIndex: number) {
-  ensureItemSectionVisible()
-  const currentRow = formData.value.items[rowIndex]
-  const targetRows = currentRow && isEmptyItemRow(currentRow) ? options : [...options]
-  if (currentRow && isEmptyItemRow(currentRow)) {
-    applyProductPatch(currentRow, targetRows[0])
-    targetRows.slice(1).forEach(option => {
-      const row = createEmptyOrderItemRow(itemFields.value)
-      applyProductPatch(row, option)
-      formData.value.items.push(row)
-    })
-    return
-  }
-  targetRows.forEach(option => {
-    const row = createEmptyOrderItemRow(itemFields.value)
-    applyProductPatch(row, option)
-    formData.value.items.push(row)
-  })
 }
 
 async function loadPayload() {
@@ -252,36 +212,16 @@ onBeforeUnmount(() => {
 
         <template v-else>
           <div class="purchase-order-create-drawer__items-toolbar action-row">
-            <button class="ghost-btn" type="button" data-action="add-item-row" :disabled="footerDisabled" @click="addItemRow">新增明细行</button>
             <button class="ghost-btn" type="button" data-action="close-items" :disabled="footerDisabled" @click="closeItemSection">关闭明细</button>
           </div>
 
-          <div class="purchase-line-table-wrap">
-            <table class="data-table purchase-line-table">
-              <thead>
-                <tr>
-                  <th>行号</th>
-                  <th v-for="field in itemFields" :key="field.attr">{{ field.attrName }}</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(_, rowIndex) in formData.items" :key="`order-item-${rowIndex}`">
-                  <td>{{ rowIndex + 1 }}</td>
-                  <td v-for="field in itemFields" :key="`${field.attr}-${rowIndex}`">
-                    <DynamicFormField
-                      :field="field"
-                      :form-data="dynamicFormData"
-                      :row-index="rowIndex"
-                      compact
-                      @selected-multiple="handleProductSelection($event, rowIndex)"
-                    />
-                  </td>
-                  <td><button class="ghost-btn" type="button" :disabled="footerDisabled" @click="removeItemRow(rowIndex)">删除</button></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <DynamicSubTableField
+            v-for="field in itemContainers"
+            :key="field.attr"
+            :disabled="footerDisabled"
+            :field="field"
+            :form-data="dynamicFormData"
+          />
         </template>
       </section>
     </div>

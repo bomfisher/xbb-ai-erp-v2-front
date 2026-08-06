@@ -35,6 +35,8 @@ export type BusinessSelectDialogResult = {
 
 export type BusinessSelectConfig = {
   businessType: string
+  productType?: string
+  businessCode?: string
   providerCode?: string
   quickSearchUrl?: string
   dialogSearchUrl?: string
@@ -61,6 +63,7 @@ export type HeaderField = {
   required: number
   editable: number
   itemList: FieldOptionItem[]
+  subField?: HeaderField[]
   businessSelectConfig?: BusinessSelectConfig
   productSelectConfig?: ProductSelectConfig
 }
@@ -114,6 +117,7 @@ export type SaveItemExtData = {
 export type SaveItemFormData = SaveItemExtData & {
   main: Record<string, unknown>
   sectionState: SaveItemSectionState
+  [key: string]: unknown
 }
 
 export type SaveItemPayload<T = SaveItemFormData> = {

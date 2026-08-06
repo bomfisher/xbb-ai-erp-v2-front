@@ -13,6 +13,11 @@ describe('purchase route registry', () => {
     expect(routes.some(route => route.path === '/purchase/requisitions')).toBe(true)
   })
 
+  it('registers database menu aliases for purchase requisition', () => {
+    expect(pageRegistry['purchase/receipt/create']).toBeDefined()
+    expect(routes.some(route => route.path === '/purchase/receipts')).toBe(true)
+  })
+
   it('registers purchase order page in page registry', () => {
     expect(pageRegistry['purchase/order/create']).toBeDefined()
   })
@@ -39,5 +44,10 @@ describe('purchase route registry', () => {
   it('registers purchase order-item page and route', () => {
     expect(pageRegistry['purchase/order-item/list']).toBeDefined()
     expect(routes.some(route => route.path === '/purchase/order-items')).toBe(true)
+  })
+
+  it('registers database menu component path for purchase inbound', () => {
+    expect(pageRegistry['purchase/inbound/create']).toBeDefined()
+    expect(routes.some(route => route.path === '/purchase/inbounds')).toBe(true)
   })
 })

@@ -17,7 +17,9 @@ describe('PurchaseOrderCreateDrawer', () => {
         return ok({ code: '1', message: '', success: true, data: {
           headList: [
             { attr: 'main.orderNo', attrName: '订单号', fieldType: '1', required: 1, editable: 1, itemList: [] },
-            { attr: 'items.skuCodeSnapshot', attrName: '物料编码', fieldType: '1', required: 0, editable: 1, itemList: [] },
+            { attr: 'items', attrName: '产品明细', fieldType: '50', required: 1, editable: 1, itemList: [], subField: [
+              { attr: 'skuCodeSnapshot', attrName: '物料编码', fieldType: '1', required: 0, editable: 1, itemList: [] },
+            ] },
           ],
           data: {
             main: { orderNo: 'PO-001' },
@@ -56,8 +58,10 @@ describe('PurchaseOrderCreateDrawer', () => {
         return ok({ code: '1', message: '', success: true, data: {
           headList: [
             { attr: 'main.orderNo', attrName: '订单号', fieldType: '1', required: 1, editable: 1, itemList: [] },
-            { attr: 'items.skuId', attrName: '产品', fieldType: '50', required: 1, editable: 1, itemList: [], productSelectConfig: { productType: 'product-sku', requestPayload: { corpid: 'demo-corp', businessCode: 'PURCHASE_ORDER' }, multiple: true } },
-            { attr: 'items.skuCodeSnapshot', attrName: '物料编码', fieldType: '1', required: 0, editable: 1, itemList: [] },
+            { attr: 'items', attrName: '产品明细', fieldType: '50', required: 1, editable: 1, itemList: [], subField: [
+              { attr: 'skuId', attrName: '产品', fieldType: '12', required: 1, editable: 1, itemList: [], businessSelectConfig: { businessType: 'product-sku', productType: 'product-sku', businessCode: 'PURCHASE_ORDER', requestPayload: { corpid: 'demo-corp', businessCode: 'PURCHASE_ORDER' }, multiple: true } },
+              { attr: 'skuCodeSnapshot', attrName: '物料编码', fieldType: '1', required: 0, editable: 1, itemList: [] },
+            ] },
           ],
           data: {
             main: { orderNo: 'PO-001' },
@@ -89,11 +93,11 @@ describe('PurchaseOrderCreateDrawer', () => {
     })
     await flushPromises()
 
-    await wrapper.get('[data-action="open-product-select"]').trigger('click')
+    await wrapper.get('[data-action="open-business-select"]').trigger('click')
     await flushPromises()
     await wrapper.get('[data-dialog-option-id="1001"]').trigger('click')
     await wrapper.get('[data-dialog-option-id="1002"]').trigger('click')
-    await wrapper.get('[data-action="confirm-product-select"]').trigger('click')
+    await wrapper.get('[data-action="confirm-business-select"]').trigger('click')
     await flushPromises()
 
     const skuCodeInputs = wrapper.findAll('input[data-field="items.skuCodeSnapshot"]')

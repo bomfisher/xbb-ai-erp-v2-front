@@ -1,0 +1,23 @@
+module: purchase
+feature: inbound
+pageRole: ROOT_PAGE
+routePath: /purchase/inbounds
+routeName: purchase-inbound-list
+componentPath: purchase/inbound/create
+registryKey: purchase/inbound/create
+businessCode: PURCHASE_INBOUND
+apiPrefix: /erp/v1/purchase/inbound
+componentName: PurchaseInbound
+componentFile: modules/purchase/inbound/PurchaseInboundListPage.vue
+embeddedSection: items
+draftMode: NONE
+pageTitle: 采购入库单
+pageDescription: 按采购订单或收料通知形成正式入库事实。
+listTitle: 采购入库列表
+listDescription: 按采购入库主档维度展示列表信息。
+menu:
+  provisioning: MANUAL
+  menuName: 采购入库单
+  parentMenuCode: PURCHASE_CENTER
+  owner: 后端开发
+  permissionCodes: purchase:inbound:list,purchase:inbound:save

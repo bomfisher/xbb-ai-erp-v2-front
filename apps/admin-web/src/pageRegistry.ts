@@ -10,6 +10,7 @@ import PurchaseRequestItemListPage from './modules/purchase/requestItem/Purchase
 import PurchaseListPage from './modules/purchase/list/PurchaseListPage.vue'
 import PurchaseSourceRelationListPage from './modules/purchase/sourceRelation/PurchaseSourceRelationListPage.vue'
 import SupplierListPage from './modules/supplier/list/SupplierListPage.vue'
+import PurchaseInboundListPage from './modules/purchase/inbound/PurchaseInboundListPage.vue'
 
 export const pageRegistry = {
   'management/master/customer/list': CustomerListPage,
@@ -17,12 +18,15 @@ export const pageRegistry = {
   'management/master/product-supplier-relation/list': SkuSupplierRelationListPage,
   'management/master/supplier/list': SupplierListPage,
   'purchase/requisition/create': PurchaseListPage,
+  'purchase/receipt/create': PurchaseListPage,
   'purchase/order/create': PurchaseOrderListPage,
   'purchase/pending-task/list': PurchasePendingTaskListPage,
   'purchase/source-relation/list': PurchaseSourceRelationListPage,
   'purchase/request-item/list': PurchaseRequestItemListPage,
   'purchase/order-item/list': PurchaseOrderItemListPage,
   'management/org/structure/list': OrgStructurePage,
+  'purchase/inbound/list': PurchaseInboundListPage,
+  'purchase/inbound/create': PurchaseInboundListPage,
   'management/org/role-permission/list': RolePermissionPage,
 } as const
 
