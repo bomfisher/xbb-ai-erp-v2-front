@@ -32,7 +32,7 @@ const editingId = ref<string | number | undefined>()
 onMounted(async () => {
   try {
     const [filterPayload, headerPayload, topButtonPayload, bottomButtonPayload, rowActionPayload] = await fetchPurchaseInboundListMeta()
-    filters.value = filterPayload.list ?? []
+    filters.value = filterPayload?.list ?? []
     headers.value = headerPayload.list ?? []
     topButtons.value = sortButtons(topButtonPayload.list ?? [])
     bottomButtons.value = sortButtons(bottomButtonPayload.list ?? [])

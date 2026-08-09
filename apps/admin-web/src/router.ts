@@ -14,6 +14,10 @@ import PurchaseSourceRelationListPage from './modules/purchase/sourceRelation/Pu
 import SupplierListPage from './modules/supplier/list/SupplierListPage.vue'
 import PurchaseInboundListPage from './modules/purchase/inbound/PurchaseInboundListPage.vue'
 
+import DemoSubListPage from './modules/demo/demoSub/DemoSubListPage.vue'
+
+import DemoListPage from './modules/demo/DemoListPage.vue'
+
 export function createAdminRouter(history: RouterHistory = createWebHistory()) {
   return createRouter({
     history,
@@ -101,6 +105,16 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
             path: 'management/org/role-permission/list',
             name: 'role-permission-list-page',
             component: RolePermissionPage,
+          },
+          {
+            path: 'demo/demoSub',
+            name: 'demo-sub-list',
+            component: DemoSubListPage,
+          },
+          {
+            path: 'demo/demo',
+            name: 'demo-list',
+            component: DemoListPage,
           },
           {
             path: '',

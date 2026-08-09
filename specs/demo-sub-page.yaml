@@ -1,0 +1,22 @@
+module: demo-sub
+feature: demoSub
+pageRole: ROOT_PAGE
+routePath: /demo/demoSub
+routeName: demo-sub-list
+componentPath: demo/demoSub/list
+registryKey: demo/demoSub/list
+businessCode: DEMO_SUB
+apiPrefix: /erp/v1/demo-sub
+componentName: DemoSub
+componentFile: modules/demo/demoSub/DemoSubListPage.vue
+draftMode: CREATE_ONLY
+pageTitle: DEMO 下游业务
+pageDescription: 按后端字段元数据展示 DEMO 下游业务。
+listTitle: DEMO 下游业务列表
+listDescription: 按下游业务主档展示列表信息。
+menu:
+  provisioning: MANUAL
+  menuName: DEMO 下游业务
+  parentMenuCode: DEMO
+  owner: 后端开发
+  permissionCodes: demo:sub:list,demo:sub:save

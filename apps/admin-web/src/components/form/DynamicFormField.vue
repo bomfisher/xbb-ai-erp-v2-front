@@ -149,6 +149,22 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
       @selected-multiple="handleBusinessSelectMultiple"
     />
 
+    <div
+      v-else-if="fieldKind === 'business-select'"
+      class="dynamic-form__business-config-missing"
+    >
+      <input
+        :aria-label="field.attrName"
+        :data-field="field.attr"
+        class="field"
+        :disabled="true"
+        :value="String(value ?? '')"
+        placeholder="业务选择器待配置"
+        type="text"
+      />
+      <p class="dynamic-form__field-hint" role="status">后端未返回业务选择配置，暂不能选择数据。</p>
+    </div>
+
     <ProductDataSelectField
       v-else-if="fieldKind === 'product-select' && field.productSelectConfig"
       :model-value="value as string | number | null"
@@ -204,5 +220,17 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
 .dynamic-form__switch-label {
   color: #475569;
   font-size: 13px;
+}
+
+.dynamic-form__business-config-missing {
+  display: grid;
+  gap: 6px;
+}
+
+.dynamic-form__field-hint {
+  margin: 0;
+  color: #9a6700;
+  font-size: 13px;
+  line-height: 1.5;
 }
 </style>

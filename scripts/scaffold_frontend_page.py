@@ -60,7 +60,7 @@ async function handleLoadDraft(draftCode: string) {{ const draft = await load{na
 ''' if draft_enabled else ""
     return f'''<script setup lang="ts">
 import {{ computed, ref, watch }} from 'vue'
-import DynamicFormField from '../../../components/form/DynamicFormField.vue'
+import DynamicFormSection from '../../../components/form/DynamicFormSection.vue'
 import FormDrawerShell from '../../../components/form/FormDrawerShell.vue'
 import {{ fetch{name}Form, save{name}{draft_imports}, type {name}FormData }} from './{feature}Api'
 
@@ -87,10 +87,24 @@ watch(() => props.open, open => {{ if (open) void loadForm(); }})
 
 <template>
   <FormDrawerShell :open="open" :title="isCreate ? '新建{title}' : '编辑{title}'" description="表单字段由后端 headList + data 驱动。" :loading="loading" :error-message="errorMessage" @close="emit('close')">
-    <div v-if="headList.length" class="form-grid"><DynamicFormField v-for="field in headList" :key="field.attr" :field="field" :form-data="formData as any" /></div>
+    <div v-if="headList.length" class="generated-form-drawer__content">
+      <DynamicFormSection :head-list="headList" :form-data="formData as any" />
+    </div>
     <template #header-actions>{draft_actions}<button class="brand-btn" data-action="save-submit" type="button" @click="handleSave">正式保存</button>{draft_list}</template>
   </FormDrawerShell>
 </template>
+
+<style scoped>
+.generated-form-drawer__content {{
+  width: min(100%, 960px);
+  margin: 0 auto;
+}}
+
+.generated-form-drawer__content :deep(.form-grid) {{
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}}
+</style>
 '''
 
 
@@ -135,7 +149,7 @@ const editingId = ref<string | number | undefined>()
 onMounted(async () => {{
   try {{
     const [filterPayload, headerPayload, topButtonPayload, bottomButtonPayload, rowActionPayload] = await fetch{name}ListMeta()
-    filters.value = filterPayload.list ?? []
+    filters.value = filterPayload?.list ?? []
     headers.value = headerPayload.list ?? []
     topButtons.value = sortButtons(topButtonPayload.list ?? [])
     bottomButtons.value = sortButtons(bottomButtonPayload.list ?? [])
@@ -268,15 +282,15 @@ import type {{ FilterField, HeaderField, ListButtonItem, ListFilterCondition, Li
 export const {feature}BusinessContext = {{ corpid: 'demo-corp', userId: '115014265324309213', businessCode: '{business_code}' }} as const
 
 export type {name}FormData = {{ main?: Record<string, unknown>; [key: string]: unknown }}
-export type {name}ListResponse = {{
-  list: Array<Record<string, unknown>>
+export type ListBaseVO<T> = {{
+  list: T[]
   pageHelper?: {{ page: number; count: number; hasLeft: boolean; hasRight: boolean }}
 }}
 type ListPayload<T> = {{ list: T[] }}
 type {name}ListRequest = {{ pageNum: number; pageSize: number; keyword: string; conditions: ListFilterCondition[] }}
 
 export function fetch{name}ListPage(request: {name}ListRequest) {{
-  return post<{name}ListResponse>('{api_prefix}/list', {{ ...{feature}BusinessContext, ...request }})
+  return post<ListBaseVO<Record<string, unknown>>>('{api_prefix}/list', {{ ...{feature}BusinessContext, ...request }})
 }}
 
 export function fetch{name}ListMeta() {{
@@ -295,7 +309,7 @@ export function fetch{name}Form(id?: string | number) {{
 }}
 
 export function save{name}(formData: {name}FormData, idempotentNo: string) {{
-  return post<number>('{api_prefix}/save', {{ ...{feature}BusinessContext, ...formData, idempotentNo }})
+  return post<number>('{api_prefix}/saveAndSubmit', {{ ...{feature}BusinessContext, ...formData, idempotentNo }})
 }}
 ''' + draft_api_template(spec)
 
@@ -327,11 +341,12 @@ def api_metadata_extension(spec: dict[str, object]) -> str:
     api_prefix = required_string(spec, "apiPrefix")
     return f'''\nimport type {{ FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem }} from '../../../components/list/types'
 
+type ListBaseVO<T> = {{ list: T[]; pageHelper?: {{ page: number; count: number; hasLeft: boolean; hasRight: boolean }} }}
 type ListPayload<T> = {{ list: T[] }}
 type {name}ListPageRequest = {{ pageNum: number; pageSize: number; keyword: string; conditions: ListFilterCondition[] }}
 
 export function fetch{name}ListPage(request: {name}ListPageRequest) {{
-  return post<{{ list: Array<Record<string, unknown>>; pageHelper?: {{ page: number; count: number; hasLeft: boolean; hasRight: boolean }} }}>('{api_prefix}/list', {{ ...{feature}BusinessContext, ...request }})
+  return post<ListBaseVO<Record<string, unknown>>>('{api_prefix}/list', {{ ...{feature}BusinessContext, ...request }})
 }}
 
 export function fetch{name}ListMeta() {{
@@ -459,17 +474,21 @@ def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -
     if missing_endpoints:
         raise ValueError(f"API Adapter 缺少公共列表元数据请求：{', '.join(missing_endpoints)}")
     drawer_source = (page_file.parent / f"{component_name(spec)}Drawer.vue").read_text(encoding="utf-8")
-    required_form_tokens = ("fetch", "headList", "DynamicFormField", "isCreate")
+    required_form_tokens = ("fetch", "headList", "isCreate")
     missing_form = [token for token in required_form_tokens if token not in drawer_source]
     if missing_form:
         raise ValueError(f"动态表单抽屉缺少 headList 驱动能力：{', '.join(missing_form)}")
+    if "DynamicFormField" not in drawer_source and "DynamicFormSection" not in drawer_source:
+        raise ValueError("动态表单抽屉必须使用 DynamicFormField 或 DynamicFormSection 渲染 headList")
     forbidden_form_tokens = ("itemFields", "addItemRow", "添加明细")
     leaked_structure = [token for token in forbidden_form_tokens if token in drawer_source]
     if leaked_structure:
         raise ValueError(f"动态表单抽屉不应预设子档结构：{', '.join(leaked_structure)}")
     if "addItem" not in api_source or "updateItem" not in api_source:
         raise ValueError("API Adapter 缺少 addItem/updateItem 表单初始化链路")
-    if draft_mode(spec) == "CREATE_ONLY" and "saveDraft" not in drawer_source:
+    if "ListBaseVO<" not in api_source:
+        raise ValueError("API Adapter 必须将列表接口响应声明为 ListBaseVO")
+    if draft_mode(spec) == "CREATE_ONLY" and f"save{component_name(spec)}Draft" not in drawer_source:
         raise ValueError("CREATE_ONLY 页面缺少创建态草稿能力")
     if draft_mode(spec) == "NONE" and "saveDraft" in drawer_source:
         raise ValueError("NONE 页面不应生成草稿能力")

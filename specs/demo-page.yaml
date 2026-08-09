@@ -1,0 +1,22 @@
+module: demo
+feature: demo
+pageRole: ROOT_PAGE
+routePath: /demo/demo
+routeName: demo-list
+componentPath: demo/demo/list
+registryKey: demo/demo/list
+businessCode: DEMO
+apiPrefix: /erp/v1/demo
+componentName: Demo
+componentFile: modules/demo/DemoListPage.vue
+draftMode: CREATE_ONLY
+pageTitle: DEMO
+pageDescription: 按后端字段元数据管理 DEMO 主档。
+listTitle: DEMO 列表
+listDescription: 按 DEMO 主档展示列表数据。
+menu:
+  provisioning: MANUAL
+  menuName: DEMO
+  parentMenuCode: ROOT
+  owner: 后端开发
+  permissionCodes: demo:list,demo:save

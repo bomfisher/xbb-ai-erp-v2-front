@@ -125,7 +125,30 @@ describe('ListFilterPanel', () => {
     }
   })
 
-  it('renders user filter with business select config and emits selected member id', async () => {
+  it('renders no rows when the backend returns no filter fields or null itemList', async () => {
+    const emptyWrapper = mount(ListFilterPanel, {
+      props: { filters: [], keyword: '', conditions: [] },
+    })
+    expect(emptyWrapper.findAll('[data-testid="persistent-filter-row"]').length).toBe(0)
+
+    const nullOptionsWrapper = mount(ListFilterPanel, {
+      props: {
+        filters: [{
+          attr: 'customerName',
+          attrName: '客户名称',
+          fieldType: 'TEXT',
+          supportedSymbols: ['EQ'],
+          itemList: null,
+        }],
+        keyword: '',
+        conditions: [],
+      },
+    })
+    await nextTick()
+    expect(nullOptionsWrapper.find('[data-testid="persistent-filter-row"]').exists()).toBe(true)
+  })
+
+  it('renders business filter with business select config and emits selected id', async () => {
     fetchMock.mockImplementation(async () => ({
       ok: true,
       status: 200,
@@ -138,7 +161,7 @@ describe('ListFilterPanel', () => {
           {
             attr: 'ownerPurchaserId',
             attrName: '归属采购',
-            fieldType: 'USER',
+            fieldType: 'BUSINESS',
             supportedSymbols: ['EQ', 'IN'],
             itemList: [],
             businessSelectConfig: {
@@ -160,7 +183,32 @@ describe('ListFilterPanel', () => {
     await nextTick()
 
     expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toEqual([
-      { attr: 'ownerPurchaserId', fieldType: 'USER', symbol: 'EQ', value: ['EMP-1001'] },
+      { attr: 'ownerPurchaserId', fieldType: 'BUSINESS', symbol: 'EQ', value: ['EMP-1001'] },
     ])
+  })
+
+  it.each([
+    ['userId', '成员', 'member'],
+    ['departmentId', '部门', 'department'],
+  ])('renders %s filter with an ID selection configuration', async (attr, attrName, businessType) => {
+    const wrapper = mount(ListFilterPanel, {
+      props: {
+        filters: [{
+          attr,
+          attrName,
+          fieldType: 'ID',
+          supportedSymbols: ['EQ'],
+          itemList: [],
+          businessSelectConfig: {
+            businessType,
+            requestPayload: { corpid: 'corp-001' },
+          },
+        }],
+        keyword: '',
+        conditions: [],
+      },
+    })
+
+    expect(wrapper.findComponent({ name: 'BusinessDataSelectField' }).exists()).toBe(true)
   })
 })

@@ -51,7 +51,7 @@ onMounted(async () => {
       postJson('/erp/v1/common/list/bottomButton', businessContext),
     ])
 
-    filters.value = filterPayload.list ?? []
+    filters.value = filterPayload?.list ?? []
     headers.value = headerPayload.list ?? []
     topButtons.value = sortButtons(topButtonPayload.list ?? [])
     bottomButtons.value = sortButtons(bottomButtonPayload.list ?? [])

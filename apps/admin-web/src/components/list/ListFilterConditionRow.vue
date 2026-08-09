@@ -13,7 +13,7 @@ const emit = defineEmits<{
 }>()
 
 const normalizedOptions = computed(() => {
-  return props.filter.itemList.map((item) => normalizeOption(item))
+  return (props.filter.itemList ?? []).map((item) => normalizeOption(item))
 })
 
 const shouldHideValue = computed(() => {
@@ -25,7 +25,10 @@ const isMulti = computed(() => props.condition.symbol === 'IN')
 const usesSelect = computed(() => {
   return (props.filter.fieldType === 'ENUM' || props.filter.fieldType === 'ID') && normalizedOptions.value.length > 0
 })
-const usesBusinessSelect = computed(() => props.filter.fieldType === 'USER' && !!props.filter.businessSelectConfig)
+const usesBusinessSelect = computed(() => {
+  return (props.filter.fieldType === 'USER' || props.filter.fieldType === 'DEPT' || props.filter.fieldType === 'BUSINESS' || props.filter.fieldType === 'ID')
+    && !!props.filter.businessSelectConfig
+})
 const inputType = computed(() => props.filter.fieldType === 'DATE' ? 'date' : 'text')
 
 function handleSymbolChange(event: Event) {

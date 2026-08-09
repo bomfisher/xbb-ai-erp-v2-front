@@ -3,7 +3,7 @@ export type FilterField = {
   attrName: string
   fieldType: string
   supportedSymbols: string[]
-  itemList: FieldOptionItem[]
+  itemList: FieldOptionItem[] | null
   businessSelectConfig?: BusinessSelectConfig
 }
 

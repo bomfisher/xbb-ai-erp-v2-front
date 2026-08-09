@@ -12,6 +12,8 @@ import PurchaseSourceRelationListPage from './modules/purchase/sourceRelation/Pu
 import SupplierListPage from './modules/supplier/list/SupplierListPage.vue'
 import PurchaseInboundListPage from './modules/purchase/inbound/PurchaseInboundListPage.vue'
 
+import DemoSubListPage from './modules/demo/demoSub/DemoSubListPage.vue'
+import DemoListPage from './modules/demo/DemoListPage.vue'
 export const pageRegistry = {
   'management/master/customer/list': CustomerListPage,
   'management/master/product/list': ProductListPage,
@@ -28,6 +30,8 @@ export const pageRegistry = {
   'purchase/inbound/list': PurchaseInboundListPage,
   'purchase/inbound/create': PurchaseInboundListPage,
   'management/org/role-permission/list': RolePermissionPage,
+  'demo/demoSub/list': DemoSubListPage,
+  'demo/demo/list': DemoListPage,
 } as const
 
 export type RegisteredPagePath = keyof typeof pageRegistry

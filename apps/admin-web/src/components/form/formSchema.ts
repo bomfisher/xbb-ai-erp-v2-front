@@ -168,7 +168,7 @@ export function resolveFieldKind(fieldType: string): FormFieldKind {
     return 'datetime'
   }
 
-  if (fieldType === '12' || fieldType === 'business-select-user') {
+  if (fieldType === '12' || fieldType === '14' || fieldType === 'business-select-user' || fieldType === 'business-select-department') {
     return 'business-select'
   }
 

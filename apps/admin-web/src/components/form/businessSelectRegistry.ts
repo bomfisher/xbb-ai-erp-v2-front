@@ -18,11 +18,27 @@ const productProvider: BusinessSelectProvider = {
   getByIdUrl: '/erp/v1/product/businessSelect/getById',
 }
 
+const memberProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/org/memberSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/org/memberSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/org/memberSelect/getById',
+}
+
+const departmentProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/org/departmentSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/org/departmentSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/org/departmentSelect/getById',
+}
+
 const providers: Record<string, BusinessSelectProvider> = {
   supplier: supplierProvider,
   'supplier:default': supplierProvider,
   'product-sku': productProvider,
   'product-sku:default': productProvider,
+  member: memberProvider,
+  'member:default': memberProvider,
+  department: departmentProvider,
+  'department:default': departmentProvider,
 }
 
 function buildProviderKey(config: BusinessSelectConfig) {
