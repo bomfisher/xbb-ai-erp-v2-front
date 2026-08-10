@@ -47,7 +47,7 @@ describe('formSchema', () => {
 
     expect(sections.map(section => section.key)).toEqual(['main', 'contacts', 'addresses'])
     expect(sections[0].fields[0].attr).toBe('main.customerName')
-    expect(sections[2].title).toBe('地址')
+    expect(sections[2].title).toBe('addresses')
   })
 
   it('reads nested object and array values by attr path', () => {
@@ -56,7 +56,7 @@ describe('formSchema', () => {
     expect(readFieldValue(payload.data, 'addresses.detailAddress', 0)).toBe('滨江区')
   })
 
-  it('resolves business select field kind and falls back to readonly for unsupported types', () => {
+  it('resolves field types, including metadata-driven sub tables', () => {
     expect(resolveFieldKind('1')).toBe('text')
     expect(resolveFieldKind('6')).toBe('date')
     expect(resolveFieldKind('7')).toBe('datetime')
@@ -69,6 +69,8 @@ describe('formSchema', () => {
     expect(resolveFieldKind('business-select')).toBe('business-select')
     expect(resolveFieldKind('textarea')).toBe('text')
     expect(resolveFieldKind('19')).toBe('switch')
+    expect(resolveFieldKind('49')).toBe('sub-table')
+    expect(resolveFieldKind('SUB_ITEM')).toBe('sub-table')
     expect(resolveFieldKind('101')).toBe('readonly')
   })
 })

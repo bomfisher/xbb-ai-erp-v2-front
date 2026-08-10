@@ -59,7 +59,7 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
         self.assertIn("export type ListBaseVO<T>", source)
         self.assertIn("post<ListBaseVO<Record<string, unknown>>>", source)
 
-    def test_create_only_drawer_uses_head_list_and_draft_but_edit_does_not_show_draft_actions(self):
+    def test_create_only_drawer_uses_public_meta_drawer_and_draft_adapter(self):
         source = scaffold.drawer_template({
             "module": "purchase", "feature": "inbound", "pageRole": "ROOT_PAGE",
             "routePath": "/purchase/inbounds", "routeName": "purchase-inbound-list",
@@ -69,7 +69,7 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
             "draftMode": "CREATE_ONLY",
         })
 
-        for token in ("headList", "DynamicFormSection", "generated-form-drawer__content", "savePurchaseInboundDraft", "fetchPurchaseInboundDraftList", "loadPurchaseInboundDraft", "v-if=\"isCreate\""):
+        for token in ("DynamicMetaFormDrawer", "DynamicFormAdapter", "adapter", "savePurchaseInboundDraft", "fetchPurchaseInboundDraftList", "loadPurchaseInboundDraft"):
             self.assertIn(token, source)
         for token in ("itemFields", "addItemRow", "添加明细"):
             self.assertNotIn(token, source)

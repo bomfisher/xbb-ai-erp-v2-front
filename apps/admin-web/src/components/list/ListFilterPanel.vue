@@ -3,11 +3,14 @@ import { computed, ref, watch } from 'vue'
 import ListFilterConditionRow from './ListFilterConditionRow.vue'
 import type { FilterField, ListFilterCondition } from './types'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   filters: FilterField[]
   keyword: string
   conditions: ListFilterCondition[]
-}>()
+  useSourceFieldType?: boolean
+}>(), {
+  useSourceFieldType: false,
+})
 
 const emit = defineEmits<{
   submit: []
@@ -17,7 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const localKeyword = ref(props.keyword)
-const localConditions = ref<ListFilterCondition[]>(buildDisplayConditions(props.filters, props.conditions))
+const localConditions = ref<ListFilterCondition[]>(buildDisplayConditions(props.filters, props.conditions, [], props.useSourceFieldType))
 
 const displayConditions = computed(() => localConditions.value)
 
@@ -26,7 +29,7 @@ watch(() => props.keyword, (value) => {
 })
 
 watch(() => [props.filters, props.conditions] as const, ([filters, conditions]) => {
-  localConditions.value = buildDisplayConditions(filters, conditions, localConditions.value)
+  localConditions.value = buildDisplayConditions(filters, conditions, localConditions.value, props.useSourceFieldType)
 }, { deep: true })
 
 function handleKeywordInput(event: Event) {
@@ -43,7 +46,7 @@ function handleConditionUpdate(attr: string, value: ListFilterCondition) {
 
 function handleReset() {
   localKeyword.value = ''
-  localConditions.value = buildDisplayConditions(props.filters, [])
+  localConditions.value = buildDisplayConditions(props.filters, [], [], props.useSourceFieldType)
   emit('update:keyword', '')
   emit('update:conditions', [])
   emit('reset')
@@ -53,6 +56,7 @@ function buildDisplayConditions(
   filters: FilterField[],
   conditions: ListFilterCondition[],
   currentConditions: ListFilterCondition[] = [],
+  useSourceFieldType = false,
 ) {
   return filters.map((filter) => {
     const existing = conditions.find((item) => item.attr === filter.attr)
@@ -64,21 +68,34 @@ function buildDisplayConditions(
     }
 
     const current = currentConditions.find((item) => item.attr === filter.attr)
-    if (current && current.fieldType === filter.fieldType && filter.supportedSymbols.includes(current.symbol)) {
+    const filterProtocolType = useSourceFieldType
+      ? (filter.filterFieldType ?? resolveFilterProtocolType(filter.fieldType))
+      : filter.fieldType
+    if (current && current.fieldType === filterProtocolType && filter.supportedSymbols.includes(current.symbol)) {
       return {
         ...current,
         value: [...current.value],
       }
     }
 
-    const symbol = filter.supportedSymbols[0] ?? 'EQ'
+    const symbol = useSourceFieldType && ['9', '10', 'COMB_MULTI', 'CHECKBOX'].includes(filter.fieldType)
+      ? (filter.supportedSymbols.find(item => ['CONTAINS_ALL', 'NOT_CONTAINS_ALL'].includes(item)) ?? filter.supportedSymbols[0] ?? 'EQ')
+      : (filter.supportedSymbols[0] ?? 'EQ')
     return {
       attr: filter.attr,
-      fieldType: filter.fieldType,
+      fieldType: filterProtocolType,
       symbol,
       value: defaultValue(symbol),
     }
   })
+}
+
+function resolveFilterProtocolType(fieldType: string) {
+  if (['8', '11', '19', 'COMB', 'RADIO_BTN', 'SWITCH'].includes(fieldType)) return 'ENUM'
+  if (['9', '10', 'COMB_MULTI', 'CHECKBOX'].includes(fieldType)) return 'ENUM_MULTI'
+  if (['12', '13', '14', '15', 'USER', 'USER_MULTI', 'DEPT', 'DEPT_MULTI'].includes(fieldType)) return 'ID'
+  if (['16', 'BUSINESS', 'BUSINESS_MULTI'].includes(fieldType)) return 'BUSINESS'
+  return fieldType
 }
 
 function serializeConditions(conditions: ListFilterCondition[]) {
@@ -95,7 +112,7 @@ function shouldKeepCondition(condition: ListFilterCondition) {
   if (condition.symbol === 'BETWEEN') {
     return !isBlank(condition.value[0]) && !isBlank(condition.value[1])
   }
-  if (condition.symbol === 'IN') {
+  if (['IN', 'CONTAINS_ALL', 'NOT_CONTAINS_ALL'].includes(condition.symbol)) {
     return condition.value.some((item) => !isBlank(item))
   }
   return !isBlank(condition.value[0])
@@ -107,6 +124,9 @@ function defaultValue(symbol: string) {
   }
   if (symbol === 'BETWEEN') {
     return ['', '']
+  }
+  if (['IN', 'CONTAINS_ALL', 'NOT_CONTAINS_ALL'].includes(symbol)) {
+    return []
   }
   return ['']
 }
@@ -141,6 +161,7 @@ function isBlank(value: string | undefined) {
           :key="condition.attr"
           :filter="filters.find((item) => item.attr === condition.attr) ?? filters[0]"
           :condition="condition"
+          :use-source-field-type="useSourceFieldType"
           @update="handleConditionUpdate(condition.attr, $event)"
         />
       </div>

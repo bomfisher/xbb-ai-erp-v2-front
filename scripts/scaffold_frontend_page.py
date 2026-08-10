@@ -41,6 +41,37 @@ def drawer_template(spec: dict[str, object]) -> str:
     feature = required_string(spec, "feature")
     title = optional_string(spec, "pageTitle", name)
     draft_enabled = draft_mode(spec) == "CREATE_ONLY"
+    draft_adapter = f'''  saveDraft: (formData, draftMeta) => save{name}Draft(formData as {name}FormData, draftMeta),
+  listDrafts: fetch{name}DraftList,
+  loadDraft: load{name}Draft,
+''' if draft_enabled else ""
+    draft_imports = f", fetch{name}DraftList, load{name}Draft, save{name}Draft" if draft_enabled else ""
+    return f'''<script setup lang="ts">
+import DynamicMetaFormDrawer, {{ type DynamicFormAdapter }} from '../../../components/form/DynamicMetaFormDrawer.vue'
+import {{ fetch{name}Form, save{name}{draft_imports}, type {name}FormData }} from './{feature}Api'
+
+defineProps<{{ open: boolean; recordId?: string | number }}>()
+const emit = defineEmits<{{ close: []; saved: [] }}>()
+
+const adapter: DynamicFormAdapter = {{
+  loadForm: fetch{name}Form,
+  saveAndSubmit: (formData, idempotentNo) => save{name}(formData as {name}FormData, idempotentNo),
+{draft_adapter}}}
+</script>
+
+<template>
+  <DynamicMetaFormDrawer
+    :open="open"
+    :record-id="recordId"
+    create-title="新建{title}"
+    update-title="编辑{title}"
+    description="表单字段由后端字段元数据驱动。"
+    :adapter="adapter"
+    @close="emit('close')"
+    @saved="emit('saved')"
+  />
+</template>
+'''
     draft_imports = f", fetch{name}DraftList, load{name}Draft, save{name}Draft" if draft_enabled else ""
     draft_state = "const draftItems = ref<Array<{ draftCode: string; draftTitle?: string }>>([])\nconst draftListVisible = ref(false)\nconst draftMeta = ref<{ draftCode?: string; draftTitle?: string }>({})" if draft_enabled else ""
     draft_methods = f'''\nasync function handleSaveDraft() {{ await save{name}Draft(formData.value, draftMeta.value); }}
@@ -395,7 +426,7 @@ def ensure_api_adapter(api_file: Path, spec: dict[str, object], apply: bool, upg
             api_file.write_text(content + api_metadata_extension(spec), encoding="utf-8")
 
 
-def ensure_page(project_root: Path, spec: dict[str, object], apply: bool, upgrade_list_page: bool, upgrade_form_drawer: bool) -> list[str]:
+def ensure_page(project_root: Path, spec: dict[str, object], apply: bool, upgrade_list_page: bool, upgrade_form_drawer: bool, route_only: bool) -> list[str]:
     validate_spec(spec)
     route_path = required_string(spec, "routePath")
     route_name = required_string(spec, "routeName")
@@ -420,24 +451,27 @@ def ensure_page(project_root: Path, spec: dict[str, object], apply: bool, upgrad
         "          },\n"
     )
     plans: list[str] = []
-    if not page_file.exists():
+    if route_only and not page_file.exists():
+        raise ValueError(f"仅接入路由要求页面已存在：{page_file}")
+    if not page_file.exists() and not route_only:
         plans.append(f"创建完整列表页：{page_file}")
         if apply:
             page_file.parent.mkdir(parents=True, exist_ok=True)
             page_file.write_text(component_template(spec), encoding="utf-8")
-    elif upgrade_list_page:
+    elif upgrade_list_page and not route_only:
         plans.append(f"升级列表页公共元数据接入：{page_file}")
         if apply:
             page_file.write_text(component_template(spec), encoding="utf-8")
-    if not drawer_file.exists():
+    if not drawer_file.exists() and not route_only:
         plans.append(f"创建动态表单抽屉：{drawer_file}")
         if apply:
             drawer_file.write_text(drawer_template(spec), encoding="utf-8")
-    elif upgrade_form_drawer:
+    elif upgrade_form_drawer and not route_only:
         plans.append(f"升级动态表单抽屉：{drawer_file}")
         if apply:
             drawer_file.write_text(drawer_template(spec), encoding="utf-8")
-    ensure_api_adapter(api_file, spec, apply, upgrade_list_page, plans)
+    if not route_only:
+        ensure_api_adapter(api_file, spec, apply, upgrade_list_page, plans)
     registry_content = registry_file.read_text(encoding="utf-8")
     if registry_entry not in registry_content:
         plans.append(f"注册页面：{registry_file}")
@@ -453,6 +487,16 @@ def ensure_page(project_root: Path, spec: dict[str, object], apply: bool, upgrad
             router_content = insert_before(router_content, "          {\n            path: '',\n", router_entry, router_file)
             router_file.write_text(router_content, encoding="utf-8")
     return plans
+
+
+def verify_route_registration(project_root: Path, spec: dict[str, object]) -> None:
+    app_root = project_root / "apps/admin-web/src"
+    registry_entry = f"'{required_string(spec, 'registryKey')}':"
+    router_entry = f"path: '{required_string(spec, 'routePath').removeprefix('/')}'"
+    if registry_entry not in (app_root / "pageRegistry.ts").read_text(encoding="utf-8"):
+        raise ValueError("页面注册表缺少目标组件路径")
+    if router_entry not in (app_root / "router.ts").read_text(encoding="utf-8"):
+        raise ValueError("Vue Router 缺少目标路由")
 
 
 def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -> None:
@@ -474,12 +518,12 @@ def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -
     if missing_endpoints:
         raise ValueError(f"API Adapter 缺少公共列表元数据请求：{', '.join(missing_endpoints)}")
     drawer_source = (page_file.parent / f"{component_name(spec)}Drawer.vue").read_text(encoding="utf-8")
-    required_form_tokens = ("fetch", "headList", "isCreate")
+    required_form_tokens = ("DynamicMetaFormDrawer", "adapter", "fetch")
     missing_form = [token for token in required_form_tokens if token not in drawer_source]
     if missing_form:
         raise ValueError(f"动态表单抽屉缺少 headList 驱动能力：{', '.join(missing_form)}")
-    if "DynamicFormField" not in drawer_source and "DynamicFormSection" not in drawer_source:
-        raise ValueError("动态表单抽屉必须使用 DynamicFormField 或 DynamicFormSection 渲染 headList")
+    if "DynamicMetaFormDrawer" not in drawer_source:
+        raise ValueError("动态表单抽屉必须使用 DynamicMetaFormDrawer 渲染 headList")
     forbidden_form_tokens = ("itemFields", "addItemRow", "添加明细")
     leaked_structure = [token for token in forbidden_form_tokens if token in drawer_source]
     if leaked_structure:
@@ -501,14 +545,21 @@ def main() -> None:
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--upgrade-list-page", action="store_true", help="显式重建已有生成列表页的公共元数据接入")
     parser.add_argument("--upgrade-form-drawer", action="store_true", help="显式重建已有生成表单抽屉")
+    parser.add_argument("--route-only", action="store_true", help="仅为已有页面补齐 Vue Router 与页面注册表")
     args = parser.parse_args()
     spec = load_page_spec(args.spec)
-    plans = ensure_page(args.project_root.resolve(), spec, args.apply, args.upgrade_list_page, args.upgrade_form_drawer)
+    if args.route_only and (args.upgrade_list_page or args.upgrade_form_drawer):
+        raise ValueError("--route-only 不能与页面或抽屉升级参数同时使用")
+    plans = ensure_page(args.project_root.resolve(), spec, args.apply, args.upgrade_list_page, args.upgrade_form_drawer, args.route_only)
     if plans:
         print("页面接入计划：")
         print("\n".join(f"- {plan}" for plan in plans))
         if not args.apply:
             print("使用 --apply 执行生成；升级已有列表页还需指定 --upgrade-list-page")
+        return
+    if args.route_only:
+        verify_route_registration(args.project_root.resolve(), spec)
+        print("已有页面的 Vue Router 与页面注册表已完成接入")
         return
     page_file = args.project_root.resolve() / "apps/admin-web/src" / required_string(spec, "componentFile")
     verify_list_page(page_file, page_file.parent / api_file_name(spec), spec)

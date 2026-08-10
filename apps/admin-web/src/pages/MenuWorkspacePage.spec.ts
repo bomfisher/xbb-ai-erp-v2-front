@@ -19,14 +19,14 @@ describe('MenuWorkspacePage', () => {
           menuCode: 'PURCHASE_REQUISITION',
           menuName: '采购申请',
           routePath: '/purchase/requisitions',
-          componentPath: 'purchase/requisition/create',
+          componentPath: 'unregistered/purchase/requisition/create',
         },
       },
     })
 
     expect(wrapper.text()).toContain('采购申请')
     expect(wrapper.text()).toContain('/purchase/requisitions')
-    expect(wrapper.text()).toContain('purchase/requisition/create')
+    expect(wrapper.text()).toContain('unregistered/purchase/requisition/create')
     expect(wrapper.text()).toContain('页面内容待后续接入')
   })
 
@@ -59,6 +59,38 @@ describe('MenuWorkspacePage', () => {
     })
 
     expect(wrapper.text()).toContain('客户列表页')
+  })
+
+  it('renders route content when the registered component path has a leading slash', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/management/master/customers',
+          name: 'customer-list-leading-slash',
+          component: { template: '<div>客户列表页</div>' },
+        },
+      ],
+    })
+    await router.push('/management/master/customers')
+    await router.isReady()
+
+    const wrapper = mount(MenuWorkspacePage, {
+      props: {
+        selectedMenu: {
+          menuCode: 'CUSTOMER',
+          menuName: '客户列表',
+          routePath: '/management/master/customers',
+          componentPath: '/management/master/customer/list',
+        },
+      },
+      global: {
+        plugins: [router],
+      },
+    })
+
+    expect(wrapper.text()).toContain('客户列表页')
+    expect(wrapper.text()).not.toContain('页面内容待后续接入')
   })
 
   it('renders route content when selected supplier menu route is registered', async () => {

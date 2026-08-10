@@ -33,7 +33,7 @@ describe('DynamicFormSection', () => {
     })
 
     expect(wrapper.text()).toContain('基础信息')
-    expect(wrapper.text()).toContain('联系人')
+    expect(wrapper.text()).toContain('contacts')
     expect(wrapper.text()).toContain('客户名称')
     expect((wrapper.get('input[data-field="main.customerName"]').element as HTMLInputElement).value).toBe('杭州客户')
     expect((wrapper.get('input[data-field="contacts.contactName"]').element as HTMLInputElement).value).toBe('张三')
@@ -59,7 +59,7 @@ describe('DynamicFormSection', () => {
     })
 
     expect(wrapper.find('input[data-field="contacts.contactName"]').exists()).toBe(false)
-    expect(wrapper.get('[data-action="add-section-row"][data-section-key="contacts"]').text()).toContain('添加联系人')
+    expect(wrapper.get('[data-action="add-section-row"][data-section-key="contacts"]').text()).toContain('新增contacts')
   })
 
   it('renders first row after clicking add button', async () => {
@@ -81,10 +81,10 @@ describe('DynamicFormSection', () => {
     await wrapper.get('[data-action="add-section-row"][data-section-key="contacts"]').trigger('click')
 
     expect(wrapper.find('input[data-field="contacts.contactName"]').exists()).toBe(true)
-    expect(wrapper.get('[data-action="close-section"][data-section-key="contacts"]').text()).toContain('关闭联系人')
+    expect(wrapper.find('[data-action="close-section"]').exists()).toBe(false)
   })
 
-  it('hides closed section but restores previous value after reopening', async () => {
+  it('uses the returned collection regardless of legacy section state', () => {
     const wrapper = mount(DynamicFormSection, {
       props: {
         headList,
@@ -100,12 +100,21 @@ describe('DynamicFormSection', () => {
       },
     })
 
-    expect(wrapper.find('input[data-field="contacts.contactName"]').exists()).toBe(false)
+    expect(wrapper.find('input[data-field="contacts.contactName"]').exists()).toBe(true)
     expect(wrapper.find('[data-action="add-section-row"][data-section-key="contacts"]').exists()).toBe(true)
-
-    await wrapper.get('[data-action="add-section-row"][data-section-key="contacts"]').trigger('click')
-
     expect((wrapper.get('input[data-field="contacts.contactName"]').element as HTMLInputElement).value).toBe('张三')
+  })
+
+  it('renders SUB_ITEM using metadata instead of a fixed section name', () => {
+    const wrapper = mount(DynamicFormSection, {
+      props: {
+        headList: [{ attr: 'invoiceItems', attrName: '开票明细', fieldType: '49', required: 0, editable: 1, itemList: [], subField: [{ attr: 'taxNo', attrName: '税号', fieldType: '1', required: 1, editable: 1, itemList: [] }] }],
+        formData: createFormData({ invoiceItems: [] }),
+      },
+    })
+
+    expect(wrapper.text()).toContain('开票明细')
+    expect(wrapper.findAll('[data-action="add-sub-row-invoiceItems"]').length).toBe(1)
   })
 
   it('updates rendered sections when headList changes', async () => {

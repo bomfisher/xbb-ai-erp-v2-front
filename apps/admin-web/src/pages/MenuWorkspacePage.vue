@@ -8,8 +8,12 @@ const props = defineProps<{
   selectedMenu: SelectedMenuLeaf | null
 }>()
 
+const registeredComponentPath = computed(() =>
+  props.selectedMenu?.componentPath?.replace(/^\/+/, ''),
+)
+
 const hasRegisteredPage = computed(() => {
-  const componentPath = props.selectedMenu?.componentPath
+  const componentPath = registeredComponentPath.value
   return componentPath != null && componentPath in pageRegistry
 })
 </script>

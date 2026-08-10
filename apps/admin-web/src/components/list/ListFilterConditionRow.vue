@@ -3,10 +3,13 @@ import { computed } from 'vue'
 import BusinessDataSelectField from '../form/BusinessDataSelectField.vue'
 import type { FieldOptionItem, FilterField, ListFilterCondition } from './types'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   filter: FilterField
   condition: ListFilterCondition
-}>()
+  useSourceFieldType?: boolean
+}>(), {
+  useSourceFieldType: false,
+})
 
 const emit = defineEmits<{
   update: [value: ListFilterCondition]
@@ -16,20 +19,37 @@ const normalizedOptions = computed(() => {
   return (props.filter.itemList ?? []).map((item) => normalizeOption(item))
 })
 
+const filterType = computed(() => props.useSourceFieldType
+  ? props.filter.fieldType
+  : (props.filter.filterFieldType ?? props.filter.fieldType))
+
 const shouldHideValue = computed(() => {
   return props.condition.symbol === 'IS_EMPTY' || props.condition.symbol === 'IS_NOT_EMPTY'
 })
 
 const isBetween = computed(() => props.condition.symbol === 'BETWEEN')
-const isMulti = computed(() => props.condition.symbol === 'IN')
+const isMulti = computed(() => ['IN', 'CONTAINS_ALL', 'NOT_CONTAINS_ALL'].includes(props.condition.symbol))
 const usesSelect = computed(() => {
-  return (props.filter.fieldType === 'ENUM' || props.filter.fieldType === 'ID') && normalizedOptions.value.length > 0
+  return (['8', '9', '10', '11', '19', 'COMB', 'COMB_MULTI', 'CHECKBOX', 'RADIO_BTN', 'SWITCH', 'ENUM', 'ENUM_MULTI', 'ID'].includes(filterType.value))
+    && normalizedOptions.value.length > 0
 })
 const usesBusinessSelect = computed(() => {
-  return (props.filter.fieldType === 'USER' || props.filter.fieldType === 'DEPT' || props.filter.fieldType === 'BUSINESS' || props.filter.fieldType === 'ID')
+  return (['12', '13', '14', '15', '16', 'USER', 'USER_MULTI', 'DEPT', 'DEPT_MULTI', 'BUSINESS', 'BUSINESS_MULTI', 'ID'].includes(filterType.value))
     && !!props.filter.businessSelectConfig
 })
-const inputType = computed(() => props.filter.fieldType === 'DATE' ? 'date' : 'text')
+const inputType = computed(() => {
+  if (['6', 'DATE'].includes(filterType.value)) return 'date'
+  if (['7', 'TIME'].includes(filterType.value)) return 'datetime-local'
+  if (isNumberField.value) return 'number'
+  return 'text'
+})
+const isNumberField = computed(() => ['2', '3', '4', '5', 'NUM_INT', 'NUM_DOUBLE', 'AMOUNT', 'STOCK'].includes(filterType.value))
+const isIntegerNumber = computed(() => ['2', 'NUM_INT'].includes(filterType.value))
+const inputStep = computed(() => {
+  if (['7', 'TIME'].includes(filterType.value)) return '1'
+  return isNumberField.value ? (isIntegerNumber.value ? '1' : 'any') : undefined
+})
+const inputMode = computed(() => isNumberField.value ? (isIntegerNumber.value ? 'numeric' : 'decimal') : undefined)
 
 function handleSymbolChange(event: Event) {
   const target = event.target as HTMLSelectElement
@@ -43,19 +63,17 @@ function handleSymbolChange(event: Event) {
 function handleSingleValueChange(position: number, event: Event) {
   const target = event.target as HTMLInputElement | HTMLSelectElement
   const values = [...props.condition.value]
-  values[position] = target.value
+  values[position] = normalizeInputValue(target.value)
   emit('update', {
     ...props.condition,
     value: values,
   })
 }
 
-function handleMultiValueChange(event: Event) {
-  const target = event.target as HTMLSelectElement
-  const values = Array.from(target.selectedOptions).map((item) => item.value)
+function handleMultiValueChange(values: Array<string | number>) {
   emit('update', {
     ...props.condition,
-    value: values,
+    value: values.map(String),
   })
 }
 
@@ -73,7 +91,51 @@ function defaultValue(symbol: string) {
   if (symbol === 'BETWEEN') {
     return ['', '']
   }
+  if (['IN', 'CONTAINS_ALL', 'NOT_CONTAINS_ALL'].includes(symbol)) {
+    return []
+  }
   return ['']
+}
+
+function normalizeInputValue(value: string) {
+  if (['6', 'DATE', '7', 'TIME'].includes(filterType.value)) {
+    return toMillisecondsTimestamp(value)
+  }
+  if (!isNumberField.value) {
+    return value
+  }
+  if (isIntegerNumber.value) {
+    return value.replace(/[^0-9-]/g, '').replace(/(?!^)-/g, '')
+  }
+  return value
+}
+
+function displayInputValue(value: string | undefined) {
+  if (!value || !['6', 'DATE', '7', 'TIME'].includes(filterType.value)) {
+    return value ?? ''
+  }
+  const timestamp = Number(value)
+  if (!Number.isFinite(timestamp)) {
+    return value
+  }
+  const date = new Date(timestamp)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  if (['6', 'DATE'].includes(filterType.value)) {
+    return `${year}-${month}-${day}`
+  }
+  const hour = String(date.getHours()).padStart(2, '0')
+  const minute = String(date.getMinutes()).padStart(2, '0')
+  const second = String(date.getSeconds()).padStart(2, '0')
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}`
+}
+
+function toMillisecondsTimestamp(value: string) {
+  if (!value) return ''
+  const normalized = ['6', 'DATE'].includes(filterType.value) ? `${value}T00:00:00` : value
+  const timestamp = new Date(normalized).getTime()
+  return Number.isFinite(timestamp) ? String(timestamp) : ''
 }
 
 function normalizeOption(item: FieldOptionItem) {
@@ -92,7 +154,11 @@ function symbolLabel(symbol: string) {
     case 'CONTAINS':
       return '包含'
     case 'NOT_CONTAINS':
-      return '不含'
+      return '不包含'
+    case 'CONTAINS_ALL':
+      return '同时包含'
+    case 'NOT_CONTAINS_ALL':
+      return '同时不包含'
     case 'IN':
       return '在内'
     case 'GE':
@@ -127,22 +193,26 @@ function symbolLabel(symbol: string) {
 
       <div class="customer-list-page__filter-value-wrap" :class="{ 'is-hidden': shouldHideValue, 'is-between': isBetween }">
         <template v-if="!shouldHideValue">
-          <select
+          <ElSelect
             v-if="usesSelect && isMulti"
+            :model-value="condition.value"
             :data-testid="`condition-value-${filter.attr}-0`"
-            class="field customer-list-page__filter-value customer-list-page__filter-value--multi"
+            class="customer-list-page__filter-value customer-list-page__filter-value--multi"
+            clearable
+            collapse-tags
+            collapse-tags-tooltip
+            filterable
             multiple
-            @change="handleMultiValueChange"
+            placeholder="请选择"
+            @update:model-value="handleMultiValueChange"
           >
-            <option
+            <ElOption
               v-for="option in normalizedOptions"
               :key="option.value"
-              :selected="condition.value.includes(option.value)"
+              :label="option.label"
               :value="option.value"
-            >
-              {{ option.label }}
-            </option>
-          </select>
+            />
+          </ElSelect>
 
           <select
             v-else-if="usesSelect"
@@ -167,15 +237,17 @@ function symbolLabel(symbol: string) {
             <input
               :data-testid="`condition-value-${filter.attr}-0`"
               :type="inputType"
+              :step="inputStep"
+              :inputmode="inputMode"
               class="field customer-list-page__filter-value"
-              :value="condition.value[0] ?? ''"
+              :value="displayInputValue(condition.value[0])"
               @input="handleSingleValueChange(0, $event)"
             />
             <input
               :data-testid="`condition-value-${filter.attr}-1`"
               :type="inputType"
               class="field customer-list-page__filter-value"
-              :value="condition.value[1] ?? ''"
+              :value="displayInputValue(condition.value[1])"
               @input="handleSingleValueChange(1, $event)"
             />
           </template>
@@ -184,9 +256,11 @@ function symbolLabel(symbol: string) {
             v-else
             :data-testid="`condition-value-${filter.attr}-0`"
             :type="inputType"
+            :step="inputStep"
+            :inputmode="inputMode"
             class="field customer-list-page__filter-value"
             :placeholder="'请选择或输入搜索'"
-            :value="condition.value[0] ?? ''"
+            :value="displayInputValue(condition.value[0])"
             @input="handleSingleValueChange(0, $event)"
           />
         </template>

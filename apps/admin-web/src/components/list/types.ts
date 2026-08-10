@@ -2,6 +2,7 @@ export type FilterField = {
   attr: string
   attrName: string
   fieldType: string
+  filterFieldType?: string
   supportedSymbols: string[]
   itemList: FieldOptionItem[] | null
   businessSelectConfig?: BusinessSelectConfig

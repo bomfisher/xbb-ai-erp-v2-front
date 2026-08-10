@@ -83,6 +83,76 @@ describe('ListFilterPanel', () => {
     ])
   })
 
+  it('uses numeric, date, time and multi-select controls from filter field types', async () => {
+    const wrapper = mount(ListFilterPanel, {
+      props: {
+        filters: [
+          { attr: 'quantity', attrName: '数量', fieldType: 'NUM_INT', supportedSymbols: ['EQ'], itemList: [] },
+          { attr: 'amount', attrName: '金额', fieldType: 'AMOUNT', supportedSymbols: ['EQ'], itemList: [] },
+          { attr: 'bizDate', attrName: '日期', fieldType: 'DATE', supportedSymbols: ['EQ'], itemList: [] },
+          { attr: 'bizTime', attrName: '时间', fieldType: 'TIME', supportedSymbols: ['EQ'], itemList: [] },
+          {
+            attr: 'tags', attrName: '标签', fieldType: 'ENUM_MULTI',
+            supportedSymbols: ['CONTAINS_ALL'], itemList: [{ value: 'A', text: '甲' }, { value: 'B', text: '乙' }],
+          },
+        ],
+        keyword: '',
+        conditions: [],
+      },
+    })
+
+    expect(wrapper.get('[data-testid="condition-value-quantity-0"]').attributes('type')).toBe('number')
+    expect(wrapper.get('[data-testid="condition-value-quantity-0"]').attributes('step')).toBe('1')
+    expect(wrapper.get('[data-testid="condition-value-amount-0"]').attributes('step')).toBe('any')
+    expect(wrapper.get('[data-testid="condition-value-bizDate-0"]').attributes('type')).toBe('date')
+    expect(wrapper.get('[data-testid="condition-value-bizTime-0"]').attributes('type')).toBe('datetime-local')
+    expect(wrapper.get('[data-testid="condition-value-bizTime-0"]').attributes('step')).toBe('1')
+
+    await wrapper.get('[data-testid="condition-value-bizDate-0"]').setValue('2026-08-10')
+    expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toContainEqual(
+      { attr: 'bizDate', fieldType: 'DATE', symbol: 'EQ', value: [String(new Date('2026-08-10T00:00:00').getTime())] },
+    )
+
+    await wrapper.get('[data-testid="condition-value-bizTime-0"]').setValue('2026-08-10T14:30:45')
+    expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toContainEqual(
+      { attr: 'bizTime', fieldType: 'TIME', symbol: 'EQ', value: [String(new Date('2026-08-10T14:30:45').getTime())] },
+    )
+
+    const multiSelect = wrapper.findComponent({ name: 'ElSelect' })
+    expect(multiSelect.exists()).toBe(true)
+    await multiSelect.vm.$emit('update:modelValue', ['A', 'B'])
+
+    expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toContainEqual(
+      { attr: 'tags', fieldType: 'ENUM_MULTI', symbol: 'CONTAINS_ALL', value: ['A', 'B'] },
+    )
+  })
+
+  it('uses DEMO source field type for multi-select rendering but submits the filter protocol type', async () => {
+    const wrapper = mount(ListFilterPanel, {
+      props: {
+        useSourceFieldType: true,
+        filters: [{
+          attr: 'main.combMulti',
+          attrName: '下拉多选',
+          fieldType: '9',
+          filterFieldType: 'ENUM_MULTI',
+          supportedSymbols: ['CONTAINS_ALL'],
+          itemList: [{ value: '0', text: '禁用' }, { value: '1', text: '启用' }],
+        }],
+        keyword: '',
+        conditions: [],
+      },
+    })
+
+    const multiSelect = wrapper.findComponent({ name: 'ElSelect' })
+    expect(multiSelect.exists()).toBe(true)
+    await multiSelect.vm.$emit('update:modelValue', ['0', '1'])
+
+    expect(wrapper.emitted('update:conditions')?.at(-1)?.[0]).toEqual([
+      { attr: 'main.combMulti', fieldType: 'ENUM_MULTI', symbol: 'CONTAINS_ALL', value: ['0', '1'] },
+    ])
+  })
+
   it('keeps selected operators after the parent synchronizes only valid conditions', async () => {
     const Host = defineComponent({
       components: { ListFilterPanel },

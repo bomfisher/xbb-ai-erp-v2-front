@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { ApiEnvelope, BusinessSelectConfig, BusinessSelectDialogResult, BusinessSelectOption, HeaderField } from '../list/types'
-import { resolveBusinessSelectProvider } from './businessSelectRegistry'
+import { businessSelectRequestContext, resolveBusinessSelectProvider } from './businessSelectRegistry'
 
 const props = withDefaults(defineProps<{
   modelValue: string | number | null | undefined
@@ -28,9 +28,9 @@ const dialogOptions = ref<BusinessSelectOption[]>([])
 const dialogHeaders = ref<HeaderField[]>([])
 const selectedDialogIds = ref<Array<string | number>>([])
 
-const inputPlaceholder = computed(() => props.config.placeholder ?? '请选择')
-const dialogTitle = computed(() => props.config.dialogTitle ?? '选择业务数据')
 const provider = computed(() => resolveBusinessSelectProvider(props.config))
+const inputPlaceholder = computed(() => provider.value.placeholder)
+const dialogTitle = computed(() => provider.value.dialogTitle)
 const openActionLabel = computed(() => props.config.multiple ? '选择' : '添加')
 const hasValue = computed(() => props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== '')
 const multiple = computed(() => props.config.multiple === true)
@@ -43,7 +43,7 @@ watch(
       return
     }
     const option = await postJson<BusinessSelectOption | null>(provider.value.getByIdUrl, {
-      ...(props.config.requestPayload ?? {}),
+      ...businessSelectRequestContext,
       id: value,
     })
     displayText.value = option?.label ?? option?.name ?? option?.code ?? ''
@@ -57,7 +57,7 @@ async function handleQuickSearch() {
     return
   }
   quickOptions.value = await postJson<BusinessSelectOption[]>(provider.value.quickSearchUrl, {
-    ...(props.config.requestPayload ?? {}),
+    ...businessSelectRequestContext,
     keyword: keyword.value.trim(),
   })
 }
@@ -111,7 +111,7 @@ async function searchDialogOptions() {
   dialogLoading.value = true
   try {
     const result = await postJson<BusinessSelectDialogResult>(provider.value.dialogSearchUrl, {
-      ...(props.config.requestPayload ?? {}),
+      ...businessSelectRequestContext,
       keyword: dialogKeyword.value.trim(),
       pageNum: 1,
       pageSize: 20,
@@ -290,22 +290,23 @@ async function postJson<T>(url: string, payload: unknown) {
 }
 
 .business-select-field__input {
-  padding-right: 164px;
+  min-width: 0;
+  padding-right: 112px;
 }
 
 .business-select-field__actions {
   position: absolute;
   top: 50%;
-  right: 12px;
+  right: 8px;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   transform: translateY(-50%);
 }
 
 .business-select-field__icon-button {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 1px solid #d0d7e2;
   border-radius: 999px;
@@ -315,13 +316,30 @@ async function postJson<T>(url: string, payload: unknown) {
 }
 
 .business-select-field__inline-button {
-  min-width: 80px;
+  min-width: 64px;
+  padding: 6px 10px;
 }
 
-.business-select-field__dropdown,
 .business-select-field__dialog-list {
   display: grid;
   gap: 6px;
+}
+
+.business-select-field__dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  max-height: 240px;
+  gap: 6px;
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid #dbe3f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 24px rgb(15 23 42 / 14%);
 }
 
 .business-select-field__option,
@@ -359,6 +377,7 @@ async function postJson<T>(url: string, payload: unknown) {
 .business-select-field__dialog-mask {
   position: fixed;
   inset: 0;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;

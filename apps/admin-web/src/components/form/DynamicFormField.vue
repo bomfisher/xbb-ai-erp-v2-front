@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BusinessDataSelectField from './BusinessDataSelectField.vue'
-import ProductDataSelectField from './ProductDataSelectField.vue'
 import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
 import { readFieldValue, resolveFieldKind, writeFieldValue } from './formSchema'
 
@@ -18,10 +17,13 @@ const emit = defineEmits<{
 
 const fieldKind = computed(() => resolveFieldKind(props.field.fieldType))
 const value = computed(() => readFieldValue(props.formData, props.field.attr, props.rowIndex ?? 0))
-const datePickerType = computed(() => fieldKind.value === 'date' ? 'date' : 'datetime')
-const datePickerFormat = computed(() => fieldKind.value === 'date' ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss')
 const radioValue = computed(() => String(value.value ?? '0'))
 const switchValue = computed(() => String(value.value ?? '0') === '1')
+const selectedValues = computed(() => Array.isArray(value.value) ? value.value.map(String) : String(value.value ?? '').split(',').filter(Boolean))
+const isIntegerNumber = computed(() => fieldKind.value === 'integer-number')
+const nativeInputType = computed(() => fieldKind.value === 'date' ? 'date' : fieldKind.value === 'datetime' ? 'datetime-local' : 'number')
+const nativeInputStep = computed(() => fieldKind.value === 'datetime' ? '1' : isIntegerNumber.value ? '1' : 'any')
+const temporalValue = computed(() => formatTemporalValue(value.value, fieldKind.value))
 
 function updateValue(nextValue: string | number | null) {
   writeFieldValue(props.formData, props.field.attr, nextValue, props.rowIndex ?? 0)
@@ -29,6 +31,60 @@ function updateValue(nextValue: string | number | null) {
 
 function updateSwitchValue(nextChecked: boolean) {
   updateValue(nextChecked ? '1' : '0')
+}
+
+function updateNumberValue(nextValue: string) {
+  if (nextValue === '') {
+    updateValue(null)
+    return
+  }
+  const parsed = Number(nextValue)
+  if (!Number.isFinite(parsed)) return
+  updateValue(isIntegerNumber.value ? Math.trunc(parsed) : parsed)
+}
+
+function updateTemporalValue(nextValue: string) {
+  if (!nextValue) {
+    updateValue(null)
+    return
+  }
+  const normalized = fieldKind.value === 'date' ? `${nextValue}T00:00:00` : nextValue
+  const timestamp = new Date(normalized).getTime()
+  if (Number.isFinite(timestamp)) {
+    updateValue(timestamp)
+  }
+}
+
+function formatTemporalValue(rawValue: unknown, kind: string) {
+  if (rawValue == null || rawValue === '') return ''
+  const timestamp = Number(rawValue)
+  if (!Number.isFinite(timestamp)) return String(rawValue)
+  const date = new Date(timestamp)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  if (kind === 'date') return `${year}-${month}-${day}`
+  const hour = String(date.getHours()).padStart(2, '0')
+  const minute = String(date.getMinutes()).padStart(2, '0')
+  const second = String(date.getSeconds()).padStart(2, '0')
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}`
+}
+
+function optionValue(item: HeaderField['itemList'][number]) {
+  return String(item.itemCode ?? item.value ?? '')
+}
+
+function optionText(item: HeaderField['itemList'][number]) {
+  return item.itemName ?? item.label ?? item.text ?? optionValue(item)
+}
+
+function updateMultiValue(nextValues: Array<string | number>) {
+  updateValue(nextValues.map(String).join(','))
+}
+
+function toggleCheckbox(option: string, checked: boolean) {
+  const nextValues = checked ? [...new Set([...selectedValues.value, option])] : selectedValues.value.filter(value => value !== option)
+  updateValue(nextValues.join(','))
 }
 
 function handleBusinessSelect(option: BusinessSelectOption) {
@@ -68,16 +124,27 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
       @input="updateValue(($event.target as HTMLInputElement).value)"
     />
 
-    <ElDatePicker
+    <input
       v-else-if="fieldKind === 'date' || fieldKind === 'datetime'"
-      :model-value="value as string | number | null"
       :data-field="field.attr"
+      class="field"
       :disabled="field.editable !== 1"
-      :format="datePickerFormat"
-      :placeholder="fieldKind === 'date' ? '请选择日期' : '请选择日期时间'"
-      :type="datePickerType"
-      value-format="x"
-      @update:model-value="updateValue"
+      :step="nativeInputStep"
+      :type="nativeInputType"
+      :value="temporalValue"
+      @input="updateTemporalValue(($event.target as HTMLInputElement).value)"
+    />
+
+    <input
+      v-else-if="fieldKind === 'integer-number' || fieldKind === 'decimal-number'"
+      :data-field="field.attr"
+      class="field dynamic-form__number-input"
+      :disabled="field.editable !== 1"
+      :inputmode="isIntegerNumber ? 'numeric' : 'decimal'"
+      :step="nativeInputStep"
+      type="number"
+      :value="String(value ?? '')"
+      @input="updateNumberValue(($event.target as HTMLInputElement).value)"
     />
 
     <select
@@ -98,28 +165,41 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
       </option>
     </select>
 
-    <div v-else-if="fieldKind === 'radio'" class="dynamic-form__radio-group">
-      <label class="dynamic-form__radio-option">
-        <input
-          :checked="radioValue === '1'"
-          :data-field="field.attr"
-          :disabled="field.editable !== 1"
-          type="radio"
-          value="1"
-          @change="updateValue('1')"
-        />
-        是
+    <ElSelect
+      v-else-if="fieldKind === 'multi-select'"
+      :model-value="selectedValues"
+      :data-field="field.attr"
+      class="dynamic-form__multi-select"
+      clearable
+      collapse-tags
+      collapse-tags-tooltip
+      :disabled="field.editable !== 1"
+      filterable
+      multiple
+      placeholder="请选择"
+      @update:model-value="updateMultiValue"
+    >
+      <ElOption v-for="item in field.itemList" :key="optionValue(item)" :label="optionText(item)" :value="optionValue(item)" />
+    </ElSelect>
+
+    <div v-else-if="fieldKind === 'checkbox'" class="dynamic-form__checkbox-group">
+      <label v-for="item in field.itemList" :key="optionValue(item)" class="dynamic-form__radio-option">
+        <input :checked="selectedValues.includes(optionValue(item))" :data-field="field.attr" :disabled="field.editable !== 1" type="checkbox" @change="toggleCheckbox(optionValue(item), ($event.target as HTMLInputElement).checked)" />
+        {{ optionText(item) }}
       </label>
-      <label class="dynamic-form__radio-option">
+    </div>
+
+    <div v-else-if="fieldKind === 'radio'" class="dynamic-form__radio-group">
+      <label v-for="item in field.itemList" :key="optionValue(item)" class="dynamic-form__radio-option">
         <input
-          :checked="radioValue !== '1'"
+          :checked="radioValue === optionValue(item)"
           :data-field="field.attr"
           :disabled="field.editable !== 1"
           type="radio"
-          value="0"
-          @change="updateValue('0')"
+          :value="optionValue(item)"
+          @change="updateValue(optionValue(item))"
         />
-        否
+        {{ optionText(item) }}
       </label>
     </div>
 
@@ -165,17 +245,6 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
       <p class="dynamic-form__field-hint" role="status">后端未返回业务选择配置，暂不能选择数据。</p>
     </div>
 
-    <ProductDataSelectField
-      v-else-if="fieldKind === 'product-select' && field.productSelectConfig"
-      :model-value="value as string | number | null"
-      :data-field="field.attr"
-      :config="field.productSelectConfig"
-      :disabled="field.editable !== 1"
-      @update:model-value="updateValue"
-      @selected="handleBusinessSelect"
-      @selected-multiple="handleBusinessSelectMultiple"
-    />
-
     <div v-else class="field dynamic-form__readonly">{{ String(value ?? '—') }}</div>
   </div>
 </template>
@@ -185,6 +254,11 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.dynamic-form__number-input,
+.dynamic-form__multi-select {
+  width: 100%;
 }
 
 .dynamic-form__switch {
