@@ -13,22 +13,6 @@ export const businessSelectRequestContext = {
   userId: '115014265324309213',
 } as const
 
-const supplierProvider: BusinessSelectProvider = {
-  quickSearchUrl: '/erp/v1/supplier/businessSelect/quickSearch',
-  dialogSearchUrl: '/erp/v1/supplier/businessSelect/dialogSearch',
-  getByIdUrl: '/erp/v1/supplier/businessSelect/getById',
-  placeholder: '请选择供应商',
-  dialogTitle: '选择供应商',
-}
-
-const productProvider: BusinessSelectProvider = {
-  quickSearchUrl: '/erp/v1/product/businessSelect/quickSearch',
-  dialogSearchUrl: '/erp/v1/product/businessSelect/dialogSearch',
-  getByIdUrl: '/erp/v1/product/businessSelect/getById',
-  placeholder: '请选择产品',
-  dialogTitle: '选择产品',
-}
-
 const memberProvider: BusinessSelectProvider = {
   quickSearchUrl: '/erp/v1/org/memberSelect/quickSearch',
   dialogSearchUrl: '/erp/v1/org/memberSelect/dialogSearch',
@@ -54,17 +38,11 @@ const demoProvider: BusinessSelectProvider = {
 }
 
 const providers: Record<string, BusinessSelectProvider> = {
-  supplier: supplierProvider,
-  'supplier:default': supplierProvider,
-  'product-sku': productProvider,
-  'product-sku:default': productProvider,
   member: memberProvider,
   'member:default': memberProvider,
   department: departmentProvider,
   'department:default': departmentProvider,
   DEMO: demoProvider,
-  SUPPLIER: supplierProvider,
-  PRODUCT: productProvider,
   ORG_MEMBER: memberProvider,
   ORG_DEPARTMENT: departmentProvider,
 }

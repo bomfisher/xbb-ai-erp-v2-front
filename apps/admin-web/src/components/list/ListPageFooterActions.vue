@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="action-row customer-list-page__hero-actions">
+  <div class="action-row list-page__hero-actions">
     <button
       v-for="button in buttons"
       :key="button.buttonCode"

@@ -137,14 +137,14 @@ function isBlank(value: string | undefined) {
 </script>
 
 <template>
-  <section class="customer-list-page__filters filter-card compact-filter">
-    <div class="section-head customer-list-page__section-head">
+  <section class="list-page__filters filter-card compact-filter">
+    <div class="section-head list-page__section-head">
       <h3>筛选条件</h3>
       <p>筛选项由后端通用元数据接口统一下发。</p>
     </div>
 
-    <form class="customer-list-page__filter-form" @submit.prevent="emit('submit')">
-      <label class="label-block customer-list-page__filter-keyword">
+    <form class="list-page__filter-form" @submit.prevent="emit('submit')">
+      <label class="label-block list-page__filter-keyword">
         <span>关键字</span>
         <input
           data-testid="filter-keyword"
@@ -155,7 +155,7 @@ function isBlank(value: string | undefined) {
         />
       </label>
 
-      <div class="customer-list-page__filter-condition-list">
+      <div class="list-page__filter-condition-list">
         <ListFilterConditionRow
           v-for="condition in displayConditions"
           :key="condition.attr"
@@ -166,7 +166,7 @@ function isBlank(value: string | undefined) {
         />
       </div>
 
-      <div class="customer-list-page__filter-actions action-row">
+      <div class="list-page__filter-actions action-row">
         <button class="brand-btn" type="submit">查询</button>
         <button data-testid="filter-reset" class="ghost-btn" type="button" @click="handleReset">重置</button>
       </div>
@@ -175,27 +175,27 @@ function isBlank(value: string | undefined) {
 </template>
 
 <style scoped>
-.customer-list-page__filter-form {
+.list-page__filter-form {
   display: grid;
   gap: 16px;
 }
 
-.customer-list-page__filter-keyword {
+.list-page__filter-keyword {
   max-width: 420px;
 }
 
-.customer-list-page__filter-condition-list {
+.list-page__filter-condition-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 44px;
 }
 
-.customer-list-page__filter-actions {
+.list-page__filter-actions {
   justify-content: flex-start;
 }
 
 @media (max-width: 1200px) {
-  .customer-list-page__filter-condition-list {
+  .list-page__filter-condition-list {
     grid-template-columns: 1fr;
     gap: 14px;
   }

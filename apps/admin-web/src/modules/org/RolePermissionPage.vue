@@ -114,7 +114,7 @@ function roleStatusActionText(value?: number) {
   return value === 1 ? '停用' : '启用'
 }
 
-function normalizePermissions(list: PermissionDetailItem[]) {
+function normalizePermissions(list: PermissionDetailItem[]): PermissionDetailItem[] {
   return list.map((item) => ({
     ...item,
     selected: item.selected === 1 ? 1 : 0,
@@ -139,7 +139,7 @@ function buildTopMenus(permissionTree: PermissionDetailItem[], catalog: Permissi
   return [...orderedMenus, ...extraMenus]
 }
 
-function countSelectedPermissions(list: PermissionDetailItem[]) {
+function countSelectedPermissions(list: PermissionDetailItem[]): number {
   return list.reduce((count, item) => {
     const current = item.selected === 1 ? 1 : 0
     return count + current + countSelectedPermissions(item.children ?? [])

@@ -31,7 +31,6 @@ declare module 'vue' {
     ListTableHeaderActions: typeof import('./components/list/ListTableHeaderActions.vue')['default']
     MenuTree: typeof import('./components/menu/MenuTree.vue')['default']
     MenuTreeNode: typeof import('./components/menu/MenuTreeNode.vue')['default']
-    ProductDataSelectField: typeof import('./components/form/ProductDataSelectField.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }

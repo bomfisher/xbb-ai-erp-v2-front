@@ -178,26 +178,26 @@ function symbolLabel(symbol: string) {
 </script>
 
 <template>
-  <div class="customer-list-page__persistent-filter-row" data-testid="persistent-filter-row">
-    <div class="customer-list-page__persistent-filter-label">{{ filter.attrName }}：</div>
+  <div class="list-page__persistent-filter-row" data-testid="persistent-filter-row">
+    <div class="list-page__persistent-filter-label">{{ filter.attrName }}：</div>
 
-    <div class="customer-list-page__persistent-filter-control">
+    <div class="list-page__persistent-filter-control">
       <select
         :data-testid="`condition-symbol-${filter.attr}`"
-        class="field customer-list-page__filter-symbol"
+        class="field list-page__filter-symbol"
         :value="condition.symbol"
         @change="handleSymbolChange"
       >
         <option v-for="symbol in filter.supportedSymbols" :key="symbol" :value="symbol">{{ symbolLabel(symbol) }}</option>
       </select>
 
-      <div class="customer-list-page__filter-value-wrap" :class="{ 'is-hidden': shouldHideValue, 'is-between': isBetween }">
+      <div class="list-page__filter-value-wrap" :class="{ 'is-hidden': shouldHideValue, 'is-between': isBetween }">
         <template v-if="!shouldHideValue">
           <ElSelect
             v-if="usesSelect && isMulti"
             :model-value="condition.value"
             :data-testid="`condition-value-${filter.attr}-0`"
-            class="customer-list-page__filter-value customer-list-page__filter-value--multi"
+            class="list-page__filter-value list-page__filter-value--multi"
             clearable
             collapse-tags
             collapse-tags-tooltip
@@ -217,7 +217,7 @@ function symbolLabel(symbol: string) {
           <select
             v-else-if="usesSelect"
             :data-testid="`condition-value-${filter.attr}-0`"
-            class="field customer-list-page__filter-value"
+            class="field list-page__filter-value"
             :value="condition.value[0] ?? ''"
             @change="handleSingleValueChange(0, $event)"
           >
@@ -239,14 +239,14 @@ function symbolLabel(symbol: string) {
               :type="inputType"
               :step="inputStep"
               :inputmode="inputMode"
-              class="field customer-list-page__filter-value"
+              class="field list-page__filter-value"
               :value="displayInputValue(condition.value[0])"
               @input="handleSingleValueChange(0, $event)"
             />
             <input
               :data-testid="`condition-value-${filter.attr}-1`"
               :type="inputType"
-              class="field customer-list-page__filter-value"
+              class="field list-page__filter-value"
               :value="displayInputValue(condition.value[1])"
               @input="handleSingleValueChange(1, $event)"
             />
@@ -258,7 +258,7 @@ function symbolLabel(symbol: string) {
             :type="inputType"
             :step="inputStep"
             :inputmode="inputMode"
-            class="field customer-list-page__filter-value"
+            class="field list-page__filter-value"
             :placeholder="'请选择或输入搜索'"
             :value="displayInputValue(condition.value[0])"
             @input="handleSingleValueChange(0, $event)"
@@ -270,7 +270,7 @@ function symbolLabel(symbol: string) {
 </template>
 
 <style scoped>
-.customer-list-page__persistent-filter-row {
+.list-page__persistent-filter-row {
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
   align-items: center;
@@ -278,14 +278,14 @@ function symbolLabel(symbol: string) {
   min-width: 0;
 }
 
-.customer-list-page__persistent-filter-label {
+.list-page__persistent-filter-label {
   color: var(--color-text-secondary);
   font-size: 14px;
   text-align: right;
   white-space: nowrap;
 }
 
-.customer-list-page__persistent-filter-control {
+.list-page__persistent-filter-control {
   display: grid;
   grid-template-columns: 108px minmax(0, 1fr);
   gap: 10px;
@@ -293,29 +293,29 @@ function symbolLabel(symbol: string) {
   align-items: center;
 }
 
-.customer-list-page__filter-symbol {
+.list-page__filter-symbol {
   width: 108px;
 }
 
-.customer-list-page__filter-value-wrap {
+.list-page__filter-value-wrap {
   min-width: 0;
 }
 
-.customer-list-page__filter-value-wrap.is-between {
+.list-page__filter-value-wrap.is-between {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.customer-list-page__filter-value-wrap.is-hidden {
+.list-page__filter-value-wrap.is-hidden {
   display: none;
 }
 
-.customer-list-page__filter-value {
+.list-page__filter-value {
   width: 100%;
 }
 
-.customer-list-page__filter-value--multi {
+.list-page__filter-value--multi {
   min-height: 34px;
 }
 </style>

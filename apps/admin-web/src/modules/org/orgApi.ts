@@ -154,7 +154,6 @@ export async function fetchEmployeeDetail(id: string) {
 export async function saveEmployee(payload: EmployeeSavePayload) {
   return postJson('/erp/v1/org/employee/save', {
     corpid: orgBusinessContext.corpid,
-    userId: orgBusinessContext.userId,
     ...payload,
   })
 }

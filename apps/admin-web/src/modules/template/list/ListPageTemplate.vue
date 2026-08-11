@@ -128,7 +128,7 @@ async function postJson(url: string, payload: unknown) {
 </script>
 
 <template>
-  <section class="customer-list-page">
+  <section class="list-page">
     <div v-if="loading" class="menu-workspace__empty">列表加载中</div>
     <div v-else-if="errorMessage" class="menu-workspace__empty">{{ errorMessage }}</div>
     <ListPageLayout v-else title="模板列表页" description="复制此页面后，替换业务编码、接口地址、字段映射和文案。">

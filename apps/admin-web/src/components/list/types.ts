@@ -36,21 +36,11 @@ export type BusinessSelectDialogResult = {
 
 export type BusinessSelectConfig = {
   businessType: string
-  productType?: string
   businessCode?: string
   providerCode?: string
   quickSearchUrl?: string
   dialogSearchUrl?: string
   getByIdUrl?: string
-  requestPayload?: Record<string, unknown>
-  placeholder?: string
-  dialogTitle?: string
-  multiple?: boolean
-}
-
-export type ProductSelectConfig = {
-  productType: string
-  businessCode?: string
   requestPayload?: Record<string, unknown>
   placeholder?: string
   dialogTitle?: string
@@ -71,7 +61,6 @@ export type HeaderField = {
   subField?: HeaderField[]
   businessSelectConfig?: BusinessSelectConfig
   selectionFillConfig?: SelectionFillConfig
-  productSelectConfig?: ProductSelectConfig
 }
 
 export type FieldOptionItem = {
