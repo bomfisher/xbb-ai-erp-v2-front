@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import ListDataTable from './ListDataTable.vue'
 
 describe('ListDataTable', () => {
-  it('renders fixed operation column when rowActions exist', () => {
+  it('renders left fixed operation column when rowActions exist', () => {
     const wrapper = mount(ListDataTable, {
       props: {
         title: '客户数据',
@@ -16,7 +16,8 @@ describe('ListDataTable', () => {
     })
 
     expect(wrapper.text()).toContain('操作')
-    expect(wrapper.get('th[data-column="row-actions"]').classes()).toContain('data-table__cell--sticky-right')
+    expect(wrapper.get('th[data-column="row-actions"]').classes()).toContain('data-table__cell--sticky-left')
+    expect(wrapper.get('tr').findAll('th').at(0)?.text()).toBe('操作')
   })
 
   it('re-emits row action event from row actions component', async () => {

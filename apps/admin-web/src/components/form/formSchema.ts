@@ -105,6 +105,31 @@ export function normalizeFormData(source?: Partial<SaveItemFormData> | null): Sa
   return { ...normalized, main: { ...((source?.main as Record<string, unknown> | undefined) ?? {}) } } as SaveItemFormData
 }
 
+export function buildSubmitFormData(source: SaveItemFormData, headList: HeaderField[]): SaveItemFormData {
+  const normalized = normalizeFormData(source)
+
+  for (const field of headList) {
+    if (resolveFieldKind(field.fieldType) !== 'sub-table') continue
+    const rows = normalized[field.attr]
+    if (!Array.isArray(rows)) continue
+    normalized[field.attr] = rows.filter(row => !isEmptySubItemRow(row, field.subField ?? []))
+  }
+
+  return normalized
+}
+
+function isEmptySubItemRow(row: Record<string, unknown>, subFields: HeaderField[]) {
+  return subFields.every(field => !hasMeaningfulValue(row[field.attr]))
+}
+
+function hasMeaningfulValue(value: unknown): boolean {
+  if (value === null || value === undefined) return false
+  if (typeof value === 'string') return value.trim().length > 0
+  if (Array.isArray(value)) return value.length > 0
+  if (typeof value === 'object') return Object.values(value as Record<string, unknown>).some(hasMeaningfulValue)
+  return true
+}
+
 export function resolveFieldKind(fieldType: string): FormFieldKind {
   if (fieldType === '1' || fieldType === 'input' || fieldType === 'input-number' || fieldType === 'textarea') {
     return 'text'

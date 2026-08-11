@@ -115,6 +115,7 @@ describe('DynamicFormSection', () => {
 
     expect(wrapper.text()).toContain('开票明细')
     expect(wrapper.findAll('[data-action="add-sub-row-invoiceItems"]').length).toBe(1)
+    expect(wrapper.find('[data-action="add-sub-row-invoiceItems"]').attributes('aria-label')).toBe('新增子档')
   })
 
   it('updates rendered sections when headList changes', async () => {

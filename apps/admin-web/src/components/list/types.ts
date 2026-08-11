@@ -57,6 +57,10 @@ export type ProductSelectConfig = {
   multiple?: boolean
 }
 
+export type SelectionFillConfig = {
+  enabled: boolean
+}
+
 export type HeaderField = {
   attr: string
   attrName: string
@@ -66,6 +70,7 @@ export type HeaderField = {
   itemList: FieldOptionItem[]
   subField?: HeaderField[]
   businessSelectConfig?: BusinessSelectConfig
+  selectionFillConfig?: SelectionFillConfig
   productSelectConfig?: ProductSelectConfig
 }
 

@@ -13,6 +13,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'selected-multiple': [options: BusinessSelectOption[]]
+  selected: [option: BusinessSelectOption, field: HeaderField, rowIndex: number]
 }>()
 
 const fieldKind = computed(() => resolveFieldKind(props.field.fieldType))
@@ -93,13 +94,11 @@ function handleBusinessSelect(option: BusinessSelectOption) {
       const attr = fieldKey.includes('.') ? fieldKey : `${props.field.attr.startsWith('items.') ? 'items' : 'main'}.${fieldKey}`
       writeFieldValue(props.formData, attr, fieldValue, props.rowIndex ?? 0)
     })
-    return
+  } else if (props.field.attr.endsWith('Id')) {
+    const labelAttr = props.field.attr.slice(0, -2) + 'Label'
+    writeFieldValue(props.formData, labelAttr, option.label ?? option.name ?? option.code ?? '', props.rowIndex ?? 0)
   }
-  if (!props.field.attr.endsWith('Id')) {
-    return
-  }
-  const labelAttr = props.field.attr.slice(0, -2) + 'Label'
-  writeFieldValue(props.formData, labelAttr, option.label ?? option.name ?? option.code ?? '', props.rowIndex ?? 0)
+  emit('selected', option, props.field, props.rowIndex ?? 0)
 }
 
 function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {

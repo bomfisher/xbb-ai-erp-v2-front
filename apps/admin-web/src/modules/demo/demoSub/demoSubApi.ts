@@ -30,6 +30,14 @@ export function fetchDemoSubForm(id?: string | number) {
   return post<{ headList: HeaderField[]; data: Partial<DemoSubFormData> }>(`/erp/v1/demo-sub/${action}`, { ...demoSubBusinessContext, ...(id === undefined ? {} : { id }) })
 }
 
+export function resolveDemoSubSelectionFill(fieldAttr: string, referenceId: string | number) {
+  return post<{ referenceId: string | number; patch: Record<string, unknown> }>('/erp/v1/demo-sub/selectionFill', {
+    ...demoSubBusinessContext,
+    fieldAttr,
+    referenceId,
+  })
+}
+
 export function saveDemoSub(formData: DemoSubFormData, idempotentNo: string) {
   return post<number>('/erp/v1/demo-sub/saveAndSubmit', { ...demoSubBusinessContext, ...formData, idempotentNo })
 }

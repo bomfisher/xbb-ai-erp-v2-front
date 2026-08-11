@@ -43,8 +43,8 @@ function handleRowAction(payload: { actionCode: string; row: ListRow }) {
       <table class="customer-list-page__table data-table">
         <thead>
           <tr>
+            <th v-if="hasRowActions" data-column="row-actions" class="data-table__cell--sticky-left">操作</th>
             <th v-for="header in visibleHeaders" :key="header.attr">{{ header.attrName }}</th>
-            <th v-if="hasRowActions" data-column="row-actions" class="data-table__cell--sticky-right">操作</th>
           </tr>
         </thead>
         <tbody>
@@ -52,10 +52,10 @@ function handleRowAction(payload: { actionCode: string; row: ListRow }) {
             <td :colspan="Math.max(visibleHeaders.length + (hasRowActions ? 1 : 0), 1)" class="customer-list-page__empty-cell">暂无数据</td>
           </tr>
           <tr v-for="row in rows" :key="row.id">
-            <td v-for="header in visibleHeaders" :key="`${row.id}-${header.attr}`">{{ renderCell(row, header.attr) }}</td>
-            <td v-if="hasRowActions" class="data-table__cell--sticky-right">
+            <td v-if="hasRowActions" class="data-table__cell--sticky-left">
               <ListRowActions :row="row" :actions="rowActions ?? []" @action="handleRowAction" />
             </td>
+            <td v-for="header in visibleHeaders" :key="`${row.id}-${header.attr}`">{{ renderCell(row, header.attr) }}</td>
           </tr>
         </tbody>
       </table>
@@ -64,9 +64,9 @@ function handleRowAction(payload: { actionCode: string; row: ListRow }) {
 </template>
 
 <style scoped>
-.data-table__cell--sticky-right {
+.data-table__cell--sticky-left {
   position: sticky;
-  right: 0;
+  left: 0;
   z-index: 1;
   background: #fff;
 }

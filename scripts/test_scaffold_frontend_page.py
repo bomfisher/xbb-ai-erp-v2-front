@@ -74,6 +74,23 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
         for token in ("itemFields", "addItemRow", "添加明细"):
             self.assertNotIn(token, source)
 
+    def test_selection_fill_spec_generates_business_adapter_and_api(self):
+        spec = {
+            "module": "purchase", "feature": "inbound", "pageRole": "ROOT_PAGE",
+            "routePath": "/purchase/inbounds", "routeName": "purchase-inbound-list",
+            "componentPath": "purchase/inbound/create", "registryKey": "purchase/inbound/create",
+            "businessCode": "PURCHASE_INBOUND", "apiPrefix": "/erp/v1/purchase/inbound",
+            "componentName": "PurchaseInbound", "componentFile": "modules/purchase/inbound/PurchaseInboundListPage.vue",
+            "selectionFill": "true",
+        }
+
+        drawer_source = scaffold.drawer_template(spec)
+        api_source = scaffold.api_template(spec)
+
+        self.assertIn("resolvePurchaseInboundSelectionFill", drawer_source)
+        self.assertIn("resolveSelectionFill: resolvePurchaseInboundSelectionFill", drawer_source)
+        self.assertIn("/erp/v1/purchase/inbound/selectionFill", api_source)
+
 
 if __name__ == "__main__":
     unittest.main()

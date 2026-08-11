@@ -3,7 +3,17 @@ import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition, Lis
 
 export const demoBusinessContext = { corpid: 'demo-corp', userId: '115014265324309213', businessCode: 'DEMO' } as const
 
-export type DemoFormData = { main?: Record<string, unknown>; [key: string]: unknown }
+export type DemoItemFormData = {
+  id?: string | number
+  name?: string
+}
+
+export type DemoFormData = {
+  main?: Record<string, unknown>
+  items?: DemoItemFormData[]
+  items2?: DemoItemFormData[]
+  [key: string]: unknown
+}
 export type ListBaseVO<T> = {
   list: T[]
   pageHelper?: { page: number; count: number; hasLeft: boolean; hasRight: boolean }

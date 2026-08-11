@@ -85,31 +85,49 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
 
 <template>
   <div class="dynamic-sub-table-field">
-    <div class="dynamic-sub-table-field__toolbar action-row">
+    <div v-if="rows.length === 0" class="dynamic-sub-table-field__empty">
+      <span>暂无{{ field.attrName }}</span>
       <button
-        class="ghost-btn"
+        class="dynamic-sub-table-field__icon-btn"
         :data-action="`add-sub-row-${field.attr}`"
         :disabled="disabled || field.editable !== 1"
+        aria-label="新增子档"
+        title="新增子档"
         type="button"
         @click="addRow"
-      >
-        新增{{ field.attrName }}
-      </button>
+      >+</button>
     </div>
-
-    <div v-if="rows.length === 0" class="dynamic-sub-table-field__empty">暂无{{ field.attrName }}</div>
     <div v-else class="dynamic-sub-table-field__table-wrap">
       <table class="data-table dynamic-sub-table-field__table">
         <thead>
           <tr>
             <th>行号</th>
             <th v-for="subField in subFields" :key="subField.attr">{{ subField.attrName }}</th>
-            <th>操作</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(_, rowIndex) in rows" :key="`${field.attr}-${rowIndex}`">
-            <td>{{ rowIndex + 1 }}</td>
+            <td class="dynamic-sub-table-field__sequence-cell">
+              <span>{{ rowIndex + 1 }}</span>
+              <button
+                class="dynamic-sub-table-field__icon-btn"
+                :data-action="`add-sub-row-${field.attr}`"
+                :disabled="disabled || field.editable !== 1"
+                aria-label="新增子档"
+                title="新增子档"
+                type="button"
+                @click="addRow"
+              >+</button>
+              <button
+                class="dynamic-sub-table-field__icon-btn dynamic-sub-table-field__icon-btn--danger"
+                :data-action="`remove-sub-row-${field.attr}-${rowIndex}`"
+                :disabled="disabled || field.editable !== 1"
+                aria-label="删除子档"
+                title="删除子档"
+                type="button"
+                @click="removeRow(rowIndex)"
+              >−</button>
+            </td>
             <td v-for="subField in subFields" :key="`${subField.attr}-${rowIndex}`">
               <DynamicFormField
                 :field="nestedField(subField)"
@@ -119,16 +137,6 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
                 @selected-multiple="handleSelectedMultiple($event, subField, rowIndex)"
               />
             </td>
-            <td>
-              <button
-                class="ghost-btn"
-                :disabled="disabled || field.editable !== 1"
-                type="button"
-                @click="removeRow(rowIndex)"
-              >
-                删除
-              </button>
-            </td>
           </tr>
         </tbody>
       </table>
@@ -137,8 +145,53 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
 </template>
 
 <style scoped>
-.dynamic-sub-table-field__toolbar { margin-bottom: 12px; }
-.dynamic-sub-table-field__empty { padding: 18px; color: #64748b; text-align: center; }
-.dynamic-sub-table-field__table-wrap { overflow: auto; }
+.dynamic-sub-table-field__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 76px;
+  padding: 18px;
+  color: #64748b;
+  text-align: center;
+}
+.dynamic-sub-table-field__table-wrap {
+  max-height: calc(48px + (6 * 76px));
+  overflow-y: auto;
+  overflow-x: auto;
+}
+.dynamic-sub-table-field__table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f8fafc;
+}
+.dynamic-sub-table-field__sequence-cell {
+  white-space: nowrap;
+}
+.dynamic-sub-table-field__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dynamic-sub-table-field__icon-btn:hover:not(:disabled) {
+  border-color: #64748b;
+  background: #f8fafc;
+}
+.dynamic-sub-table-field__icon-btn--danger { color: #b42318; }
+.dynamic-sub-table-field__icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 .dynamic-sub-table-field__table { min-width: 720px; }
 </style>

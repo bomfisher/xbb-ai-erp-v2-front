@@ -36,6 +36,13 @@ def draft_mode(spec: dict[str, object]) -> str:
     return mode
 
 
+def selection_fill_enabled(spec: dict[str, object]) -> bool:
+    value = optional_string(spec, "selectionFill", "false")
+    if value not in ("true", "false"):
+        raise ValueError("selectionFill 仅支持 true 或 false")
+    return value == "true"
+
+
 def drawer_template(spec: dict[str, object]) -> str:
     name = component_name(spec)
     feature = required_string(spec, "feature")
@@ -46,9 +53,11 @@ def drawer_template(spec: dict[str, object]) -> str:
   loadDraft: load{name}Draft,
 ''' if draft_enabled else ""
     draft_imports = f", fetch{name}DraftList, load{name}Draft, save{name}Draft" if draft_enabled else ""
+    selection_fill_import = f", resolve{name}SelectionFill" if selection_fill_enabled(spec) else ""
+    selection_fill_adapter = f"  resolveSelectionFill: resolve{name}SelectionFill,\n" if selection_fill_enabled(spec) else ""
     return f'''<script setup lang="ts">
 import DynamicMetaFormDrawer, {{ type DynamicFormAdapter }} from '../../../components/form/DynamicMetaFormDrawer.vue'
-import {{ fetch{name}Form, save{name}{draft_imports}, type {name}FormData }} from './{feature}Api'
+import {{ fetch{name}Form, save{name}{draft_imports}{selection_fill_import}, type {name}FormData }} from './{feature}Api'
 
 defineProps<{{ open: boolean; recordId?: string | number }}>()
 const emit = defineEmits<{{ close: []; saved: [] }}>()
@@ -56,7 +65,7 @@ const emit = defineEmits<{{ close: []; saved: [] }}>()
 const adapter: DynamicFormAdapter = {{
   loadForm: fetch{name}Form,
   saveAndSubmit: (formData, idempotentNo) => save{name}(formData as {name}FormData, idempotentNo),
-{draft_adapter}}}
+{draft_adapter}{selection_fill_adapter}}}
 </script>
 
 <template>
@@ -342,7 +351,24 @@ export function fetch{name}Form(id?: string | number) {{
 export function save{name}(formData: {name}FormData, idempotentNo: string) {{
   return post<number>('{api_prefix}/saveAndSubmit', {{ ...{feature}BusinessContext, ...formData, idempotentNo }})
 }}
-''' + draft_api_template(spec)
+''' + selection_fill_api_template(spec) + draft_api_template(spec)
+
+
+def selection_fill_api_template(spec: dict[str, object]) -> str:
+    if not selection_fill_enabled(spec):
+        return ""
+    name = component_name(spec)
+    feature = required_string(spec, "feature")
+    api_prefix = required_string(spec, "apiPrefix")
+    return f'''
+export function resolve{name}SelectionFill(fieldAttr: string, referenceId: string | number) {{
+  return post<{{ referenceId: string | number; patch: Record<string, unknown> }}>('{api_prefix}/selectionFill', {{
+    ...{feature}BusinessContext,
+    fieldAttr,
+    referenceId,
+  }})
+}}
+'''
 
 
 def draft_api_template(spec: dict[str, object]) -> str:
@@ -409,6 +435,7 @@ def validate_spec(spec: dict[str, object]) -> None:
         raise ValueError("apiPrefix 必须以 /erp/v1/ 开头")
     if required_string(spec, "componentPath") != required_string(spec, "registryKey"):
         raise ValueError("componentPath 必须与 registryKey 一致")
+    selection_fill_enabled(spec)
 
 
 def ensure_api_adapter(api_file: Path, spec: dict[str, object], apply: bool, upgrade_list_page: bool, plans: list[str]) -> None:
@@ -536,6 +563,12 @@ def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -
         raise ValueError("CREATE_ONLY 页面缺少创建态草稿能力")
     if draft_mode(spec) == "NONE" and "saveDraft" in drawer_source:
         raise ValueError("NONE 页面不应生成草稿能力")
+    if selection_fill_enabled(spec):
+        required_selection_tokens = ("resolveSelectionFill", "selectionFill")
+        if any(token not in drawer_source for token in ("resolveSelectionFill",)):
+            raise ValueError("selectionFill 页面抽屉必须将回填方法注册到 DynamicFormAdapter")
+        if any(token not in api_source for token in required_selection_tokens):
+            raise ValueError("selectionFill 页面 API Adapter 缺少回填请求")
 
 
 def main() -> None:

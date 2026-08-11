@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { HeaderField, SaveItemFormData } from '../list/types'
+import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
 import { createEmptySectionRow, groupFieldsBySection, resolveFieldKind } from './formSchema'
 import DynamicFormField from './DynamicFormField.vue'
 import DynamicSubTableField from './DynamicSubTableField.vue'
@@ -9,6 +9,14 @@ const props = defineProps<{
   headList: HeaderField[]
   formData: SaveItemFormData
 }>()
+
+const emit = defineEmits<{
+  selected: [option: BusinessSelectOption, field: HeaderField, rowIndex: number]
+}>()
+
+function forwardSelected(option: BusinessSelectOption, field: HeaderField, rowIndex: number) {
+  emit('selected', option, field, rowIndex)
+}
 
 const sections = computed(() => groupFieldsBySection(props.headList))
 const subTableFields = computed(() => props.headList.filter(field => resolveFieldKind(field.fieldType) === 'sub-table'))
@@ -40,6 +48,7 @@ function addSectionRow(sectionKey: string, fields: HeaderField[]) {
             :key="field.attr"
             :field="field"
             :form-data="formData"
+            @selected="forwardSelected"
           />
         </div>
       </template>
@@ -52,7 +61,7 @@ function addSectionRow(sectionKey: string, fields: HeaderField[]) {
         </div>
         <div v-if="sectionRows(section.key).length === 0" class="dynamic-form__section-empty">暂无{{ section.title }}</div>
         <div v-for="(_, rowIndex) in sectionRows(section.key)" :key="section.key + '-' + rowIndex" class="form-grid dynamic-form__row">
-          <DynamicFormField v-for="field in section.fields" :key="field.attr + '-' + rowIndex" :field="field" :form-data="formData" :row-index="rowIndex" />
+            <DynamicFormField v-for="field in section.fields" :key="field.attr + '-' + rowIndex" :field="field" :form-data="formData" :row-index="rowIndex" @selected="forwardSelected" />
         </div>
       </template>
     </section>

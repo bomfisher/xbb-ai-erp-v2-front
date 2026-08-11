@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { HeaderField, SaveItemFormData } from '../list/types'
-import { normalizeFormData } from './formSchema'
+import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
+import { buildSubmitFormData, normalizeFormData, writeFieldValue } from './formSchema'
 import DynamicFormSection from './DynamicFormSection.vue'
 import FormDrawerShell from './FormDrawerShell.vue'
 
@@ -11,6 +11,17 @@ export type DynamicFormAdapter = {
   saveDraft?: (formData: SaveItemFormData, draftMeta: Record<string, unknown>) => Promise<unknown>
   listDrafts?: () => Promise<Array<{ draftCode: string; draftTitle?: string }>>
   loadDraft?: (draftCode: string) => Promise<Partial<SaveItemFormData> & { draftMeta?: Record<string, unknown> }>
+  resolveSelectionFill?: (fieldAttr: string, referenceId: string | number) => Promise<{ patch: Record<string, unknown> }>
+}
+
+async function handleSelection(option: BusinessSelectOption, field: HeaderField, _rowIndex: number) {
+  if (!field.selectionFillConfig?.enabled || !props.adapter.resolveSelectionFill) return
+  try {
+    const result = await props.adapter.resolveSelectionFill(field.attr, option.id)
+    Object.entries(result.patch ?? {}).forEach(([attr, value]) => writeFieldValue(formData.value, attr, value))
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : '选择数据回填失败'
+  }
 }
 
 const props = defineProps<{
@@ -51,7 +62,7 @@ async function loadForm() {
 
 async function handleSave() {
   try {
-    await props.adapter.saveAndSubmit({ ...formData.value, draftMeta: draftMeta.value }, crypto.randomUUID())
+    await props.adapter.saveAndSubmit({ ...buildSubmitFormData(formData.value, headList.value), draftMeta: draftMeta.value }, crypto.randomUUID())
     emit('saved')
     emit('close')
   } catch (error) {
@@ -96,7 +107,7 @@ watch(() => props.open, open => { if (open) void loadForm() }, { immediate: true
 <template>
   <FormDrawerShell :open="open" :title="isCreate ? createTitle : updateTitle" :description="description" :loading="loading" :error-message="errorMessage" @close="emit('close')">
     <div v-if="headList.length" class="dynamic-meta-form-drawer__content">
-      <DynamicFormSection :head-list="headList" :form-data="formData" />
+      <DynamicFormSection :head-list="headList" :form-data="formData" @selected="handleSelection" />
     </div>
     <template #header-actions>
       <template v-if="isCreate && supportsDraft">

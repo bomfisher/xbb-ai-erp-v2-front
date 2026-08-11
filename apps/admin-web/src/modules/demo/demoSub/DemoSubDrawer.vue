@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DynamicMetaFormDrawer, { type DynamicFormAdapter } from '../../../components/form/DynamicMetaFormDrawer.vue'
-import { fetchDemoSubDraftList, fetchDemoSubForm, loadDemoSubDraft, saveDemoSub, saveDemoSubDraft } from './demoSubApi'
+import { fetchDemoSubDraftList, fetchDemoSubForm, loadDemoSubDraft, resolveDemoSubSelectionFill, saveDemoSub, saveDemoSubDraft } from './demoSubApi'
 
 defineProps<{ open: boolean; recordId?: string | number }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
@@ -11,6 +11,7 @@ const adapter: DynamicFormAdapter = {
   saveDraft: saveDemoSubDraft,
   listDrafts: fetchDemoSubDraftList,
   loadDraft: loadDemoSubDraft,
+  resolveSelectionFill: resolveDemoSubSelectionFill,
 }
 </script>
 

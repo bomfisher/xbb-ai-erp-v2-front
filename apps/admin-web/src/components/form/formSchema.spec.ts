@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildSubmitFormData,
   groupFieldsBySection,
   readFieldValue,
   resolveFieldKind,
@@ -72,5 +73,28 @@ describe('formSchema', () => {
     expect(resolveFieldKind('49')).toBe('sub-table')
     expect(resolveFieldKind('SUB_ITEM')).toBe('sub-table')
     expect(resolveFieldKind('101')).toBe('readonly')
+  })
+
+  it('filters completely empty sub-item rows before submission', () => {
+    const formData = {
+      main: {},
+      items: [
+        { id: 1, name: '' },
+        { name: '已填写子档' },
+        { name: 0 },
+      ],
+      contacts: [],
+      addresses: [],
+      bankAccounts: [],
+      invoiceProfiles: [],
+      sectionState: { contacts: 0, addresses: 0, bankAccounts: 0, invoiceProfiles: 0 },
+    }
+    const submitted = buildSubmitFormData(formData, [{
+      attr: 'items', attrName: '子档', fieldType: '49', required: 0, editable: 1, itemList: [],
+      subField: [{ attr: 'name', attrName: '名称', fieldType: '1', required: 1, editable: 1, itemList: [] }],
+    }])
+
+    expect(submitted.items).toEqual([{ name: '已填写子档' }, { name: 0 }])
+    expect(formData.items).toHaveLength(3)
   })
 })
