@@ -1,0 +1,16 @@
+module: module_master_data
+feature: supplier
+pageRole: ROOT_PAGE
+routePath: /masterData/supplier
+routeName: master-data-supplier
+componentPath: masterData/supplier/list
+registryKey: masterData/supplier/list
+businessCode: SUPPLIER
+moduleApiName: masterData
+businessName: supplier
+apiPrefix: /erp/v1/masterData/supplier
+componentName: Supplier
+componentFile: modules/masterData/supplier/SupplierListPage.vue
+pageTitle: 供应商
+draftMode: CREATE_ONLY
+selectionFill: false

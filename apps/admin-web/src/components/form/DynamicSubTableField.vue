@@ -40,13 +40,6 @@ function removeRow(rowIndex: number) {
   ensureRows().splice(rowIndex, 1)
 }
 
-function nestedField(subField: HeaderField): HeaderField {
-  return {
-    ...subField,
-    attr: `${props.field.attr}.${subField.attr}`,
-  }
-}
-
 function isEmptyRow(row: Record<string, unknown>) {
   return Object.values(row).every(value => value === null || value === undefined || value === '')
 }
@@ -106,7 +99,7 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(_, rowIndex) in rows" :key="`${field.attr}-${rowIndex}`">
+          <tr v-for="(row, rowIndex) in rows" :key="`${field.attr}-${rowIndex}`">
             <td class="dynamic-sub-table-field__sequence-cell">
               <span>{{ rowIndex + 1 }}</span>
               <button
@@ -130,9 +123,10 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
             </td>
             <td v-for="subField in subFields" :key="`${subField.attr}-${rowIndex}`">
               <DynamicFormField
-                :field="nestedField(subField)"
+                :field="subField"
                 :form-data="formData"
                 :row-index="rowIndex"
+                :row-data="row"
                 compact
                 @selected-multiple="handleSelectedMultiple($event, subField, rowIndex)"
               />

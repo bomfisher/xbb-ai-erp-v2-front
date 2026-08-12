@@ -1,0 +1,16 @@
+module: module_master_data
+feature: warehouse
+pageRole: ROOT_PAGE
+routePath: /masterData/warehouse
+routeName: master-data-warehouse
+componentPath: masterData/warehouse/list
+registryKey: masterData/warehouse/list
+businessCode: WAREHOUSE
+moduleApiName: masterData
+businessName: warehouse
+apiPrefix: /erp/v1/masterData/warehouse
+componentName: Warehouse
+componentFile: modules/masterData/warehouse/WarehouseListPage.vue
+pageTitle: 仓库
+draftMode: CREATE_ONLY
+selectionFill: false

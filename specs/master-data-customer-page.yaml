@@ -1,0 +1,16 @@
+module: module_master_data
+feature: customer
+pageRole: ROOT_PAGE
+routePath: /masterData/customer
+routeName: master-data-customer
+componentPath: masterData/customer/list
+registryKey: masterData/customer/list
+businessCode: CUSTOMER
+moduleApiName: masterData
+businessName: customer
+apiPrefix: /erp/v1/masterData/customer
+componentName: Customer
+componentFile: modules/masterData/customer/CustomerListPage.vue
+pageTitle: 客户
+draftMode: CREATE_ONLY
+selectionFill: false

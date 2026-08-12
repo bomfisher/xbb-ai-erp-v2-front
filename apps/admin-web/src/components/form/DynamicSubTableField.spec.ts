@@ -44,4 +44,48 @@ describe('DynamicSubTableField', () => {
     expect(style).toContain('dynamic-sub-table-field__table-wrap')
     expect(wrapper.findAll('tbody tr')).toHaveLength(7)
   })
+
+  it('binds each contact subfield to its own row property', async () => {
+    const data = formData()
+    data.contacts = [{ name: '', mobile: '' }]
+    const wrapper = mount(DynamicSubTableField, {
+      props: {
+        field: {
+          attr: 'contacts', attrName: '联系人', fieldType: '49', required: 0, editable: 1, itemList: [],
+          subField: [
+            { attr: 'name', attrName: '联系人名称', fieldType: '1', required: 0, editable: 1, itemList: [] },
+            { attr: 'mobile', attrName: '手机号', fieldType: '1', required: 0, editable: 1, itemList: [] },
+          ],
+        },
+        formData: data,
+      },
+    })
+
+    await wrapper.get('input[data-field="name"]').setValue('张三')
+    await wrapper.get('input[data-field="mobile"]').setValue('13800000000')
+
+    expect(data.contacts[0]).toEqual({ name: '张三', mobile: '13800000000' })
+  })
+
+  it('keeps nested sub-item fields independent without changing their parent attr', async () => {
+    const data = formData()
+    data['main.defaultContactId'] = [{ name: '', mobile: '' }]
+    const wrapper = mount(DynamicSubTableField, {
+      props: {
+        field: {
+          attr: 'main.defaultContactId', attrName: '默认联系人', fieldType: '49', required: 0, editable: 1, itemList: [],
+          subField: [
+            { attr: 'name', attrName: '联系人名称', fieldType: '1', required: 0, editable: 1, itemList: [] },
+            { attr: 'mobile', attrName: '手机号', fieldType: '1', required: 0, editable: 1, itemList: [] },
+          ],
+        },
+        formData: data,
+      },
+    })
+
+    await wrapper.get('input[data-field="name"]').setValue('李四')
+    await wrapper.get('input[data-field="mobile"]').setValue('13900000000')
+
+    expect(data['main.defaultContactId'][0]).toEqual({ name: '李四', mobile: '13900000000' })
+  })
 })

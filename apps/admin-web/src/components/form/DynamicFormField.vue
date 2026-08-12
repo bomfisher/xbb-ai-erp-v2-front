@@ -8,6 +8,7 @@ const props = defineProps<{
   field: HeaderField
   formData: SaveItemFormData
   rowIndex?: number
+  rowData?: Record<string, unknown>
   compact?: boolean
 }>()
 
@@ -17,7 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const fieldKind = computed(() => resolveFieldKind(props.field.fieldType))
-const value = computed(() => readFieldValue(props.formData, props.field.attr, props.rowIndex ?? 0))
+const value = computed(() => props.rowData?.[props.field.attr] ?? readFieldValue(props.formData, props.field.attr, props.rowIndex ?? 0))
 const radioValue = computed(() => String(value.value ?? '0'))
 const switchValue = computed(() => String(value.value ?? '0') === '1')
 const selectedValues = computed(() => Array.isArray(value.value) ? value.value.map(String) : String(value.value ?? '').split(',').filter(Boolean))
@@ -27,6 +28,10 @@ const nativeInputStep = computed(() => fieldKind.value === 'datetime' ? '1' : is
 const temporalValue = computed(() => formatTemporalValue(value.value, fieldKind.value))
 
 function updateValue(nextValue: string | number | null) {
+  if (props.rowData) {
+    props.rowData[props.field.attr] = nextValue
+    return
+  }
   writeFieldValue(props.formData, props.field.attr, nextValue, props.rowIndex ?? 0)
 }
 

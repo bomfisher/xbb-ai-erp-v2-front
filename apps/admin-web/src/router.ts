@@ -5,6 +5,12 @@ import RolePermissionPage from './modules/org/RolePermissionPage.vue'
 import DemoSubListPage from './modules/demo/demoSub/DemoSubListPage.vue'
 import DemoListPage from './modules/demo/DemoListPage.vue'
 
+import CustomerListPage from './modules/masterData/customer/CustomerListPage.vue'
+
+import SupplierListPage from './modules/masterData/supplier/SupplierListPage.vue'
+
+import WarehouseListPage from './modules/masterData/warehouse/WarehouseListPage.vue'
+
 export function createAdminRouter(history: RouterHistory = createWebHistory()) {
   return createRouter({
     history,
@@ -42,6 +48,21 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
             path: 'demo/demo',
             name: 'demo-list',
             component: DemoListPage,
+          },
+          {
+            path: 'masterData/customer',
+            name: 'master-data-customer',
+            component: CustomerListPage,
+          },
+          {
+            path: 'masterData/supplier',
+            name: 'master-data-supplier',
+            component: SupplierListPage,
+          },
+          {
+            path: 'masterData/warehouse',
+            name: 'master-data-warehouse',
+            component: WarehouseListPage,
           },
           {
             path: '',

@@ -23,7 +23,9 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
             "componentPath": "purchase/inbound/create",
             "registryKey": "purchase/inbound/create",
             "businessCode": "PURCHASE_INBOUND",
-            "apiPrefix": "/erp/v1/purchase/inbound",
+            "moduleApiName": "purchase",
+            "businessName": "purchaseInbound",
+            "apiPrefix": "/erp/v1/purchase/purchaseInbound",
             "componentName": "PurchaseInbound",
             "componentFile": "modules/purchase/inbound/PurchaseInboundListPage.vue",
         })
@@ -49,7 +51,9 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
             "componentPath": "purchase/inbound/create",
             "registryKey": "purchase/inbound/create",
             "businessCode": "PURCHASE_INBOUND",
-            "apiPrefix": "/erp/v1/purchase/inbound",
+            "moduleApiName": "purchase",
+            "businessName": "purchaseInbound",
+            "apiPrefix": "/erp/v1/purchase/purchaseInbound",
             "componentName": "PurchaseInbound",
             "componentFile": "modules/purchase/inbound/PurchaseInboundListPage.vue",
         })
@@ -64,7 +68,8 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
             "module": "purchase", "feature": "inbound", "pageRole": "ROOT_PAGE",
             "routePath": "/purchase/inbounds", "routeName": "purchase-inbound-list",
             "componentPath": "purchase/inbound/create", "registryKey": "purchase/inbound/create",
-            "businessCode": "PURCHASE_INBOUND", "apiPrefix": "/erp/v1/purchase/inbound",
+            "businessCode": "PURCHASE_INBOUND", "moduleApiName": "purchase", "businessName": "purchaseInbound",
+            "apiPrefix": "/erp/v1/purchase/purchaseInbound",
             "componentName": "PurchaseInbound", "componentFile": "modules/purchase/inbound/PurchaseInboundListPage.vue",
             "draftMode": "CREATE_ONLY",
         })
@@ -79,7 +84,7 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
             "module": "purchase", "feature": "inbound", "pageRole": "ROOT_PAGE",
             "routePath": "/purchase/inbounds", "routeName": "purchase-inbound-list",
             "componentPath": "purchase/inbound/create", "registryKey": "purchase/inbound/create",
-            "businessCode": "PURCHASE_INBOUND", "apiPrefix": "/erp/v1/purchase/inbound",
+            "businessCode": "PURCHASE_INBOUND", "moduleApiName": "purchase", "businessName": "purchaseInbound", "apiPrefix": "/erp/v1/purchase/purchaseInbound",
             "componentName": "PurchaseInbound", "componentFile": "modules/purchase/inbound/PurchaseInboundListPage.vue",
             "selectionFill": "true",
         }
@@ -89,7 +94,19 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
 
         self.assertIn("resolvePurchaseInboundSelectionFill", drawer_source)
         self.assertIn("resolveSelectionFill: resolvePurchaseInboundSelectionFill", drawer_source)
-        self.assertIn("/erp/v1/purchase/inbound/selectionFill", api_source)
+        self.assertIn("/erp/v1/purchase/purchaseInbound/selectionFill", api_source)
+
+    def test_spec_requires_camel_case_route_identity(self):
+        spec = {
+            "module": "purchase", "feature": "inbound", "pageRole": "ROOT_PAGE",
+            "routePath": "/purchase/inbounds", "routeName": "purchase-inbound-list",
+            "componentPath": "purchase/inbound/create", "registryKey": "purchase/inbound/create",
+            "businessCode": "PURCHASE_INBOUND", "moduleApiName": "purchase", "businessName": "purchaseInbound",
+            "apiPrefix": "/erp/v1/purchase/inbound", "componentName": "PurchaseInbound",
+            "componentFile": "modules/purchase/inbound/PurchaseInboundListPage.vue",
+        }
+        with self.assertRaisesRegex(ValueError, "apiPrefix"):
+            scaffold.validate_spec(spec)
 
 
 if __name__ == "__main__":

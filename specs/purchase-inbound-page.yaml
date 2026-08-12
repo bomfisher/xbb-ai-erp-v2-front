@@ -6,7 +6,9 @@ routeName: purchase-inbound-list
 componentPath: purchase/inbound/create
 registryKey: purchase/inbound/create
 businessCode: PURCHASE_INBOUND
-apiPrefix: /erp/v1/purchase/inbound
+moduleApiName: purchase
+businessName: purchaseInbound
+apiPrefix: /erp/v1/purchase/purchaseInbound
 componentName: PurchaseInbound
 componentFile: modules/purchase/inbound/PurchaseInboundListPage.vue
 embeddedSection: items

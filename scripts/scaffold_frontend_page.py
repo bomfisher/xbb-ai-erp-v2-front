@@ -2,6 +2,7 @@
 """按页面规格幂等生成或升级 ERP 列表页、路由和页面注册表。"""
 
 import argparse
+import re
 from pathlib import Path
 
 from page_spec import load_page_spec, required_string
@@ -63,7 +64,7 @@ defineProps<{{ open: boolean; recordId?: string | number }}>()
 const emit = defineEmits<{{ close: []; saved: [] }}>()
 
 const adapter: DynamicFormAdapter = {{
-  loadForm: fetch{name}Form,
+  loadForm: async recordId => fetch{name}Form(recordId) as any,
   saveAndSubmit: (formData, idempotentNo) => save{name}(formData as {name}FormData, idempotentNo),
 {draft_adapter}{selection_fill_adapter}}}
 </script>
@@ -425,7 +426,7 @@ def insert_before(content: str, marker: str, addition: str, target: Path) -> str
 
 
 def validate_spec(spec: dict[str, object]) -> None:
-    for key in ("module", "feature", "pageRole", "routePath", "routeName", "componentPath", "registryKey", "businessCode", "apiPrefix", "componentName", "componentFile"):
+    for key in ("module", "feature", "pageRole", "routePath", "routeName", "componentPath", "registryKey", "moduleApiName", "businessName", "businessCode", "apiPrefix", "componentName", "componentFile"):
         required_string(spec, key)
     if required_string(spec, "pageRole") != "ROOT_PAGE":
         raise ValueError("仅 ROOT_PAGE 可以生成独立前端页面")
@@ -433,6 +434,15 @@ def validate_spec(spec: dict[str, object]) -> None:
         raise ValueError("routePath 必须以 / 开头")
     if not required_string(spec, "apiPrefix").startswith("/erp/v1/"):
         raise ValueError("apiPrefix 必须以 /erp/v1/ 开头")
+    module_api_name = required_string(spec, "moduleApiName")
+    business_name = required_string(spec, "businessName")
+    if not re.fullmatch(r"[a-z][A-Za-z0-9]*", module_api_name):
+        raise ValueError("moduleApiName 必须是小驼峰")
+    if not re.fullmatch(r"[a-z][A-Za-z0-9]*", business_name):
+        raise ValueError("businessName 必须是小驼峰")
+    expected_api_prefix = f"/erp/v1/{module_api_name}/{business_name}"
+    if required_string(spec, "apiPrefix") != expected_api_prefix:
+        raise ValueError(f"apiPrefix 必须为 {expected_api_prefix}")
     if required_string(spec, "componentPath") != required_string(spec, "registryKey"):
         raise ValueError("componentPath 必须与 registryKey 一致")
     selection_fill_enabled(spec)
@@ -589,7 +599,7 @@ def main() -> None:
         print("\n".join(f"- {plan}" for plan in plans))
         if not args.apply:
             print("使用 --apply 执行生成；升级已有列表页还需指定 --upgrade-list-page")
-        return
+            return
     if args.route_only:
         verify_route_registration(args.project_root.resolve(), spec)
         print("已有页面的 Vue Router 与页面注册表已完成接入")
