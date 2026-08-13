@@ -35,7 +35,7 @@ export type BusinessSelectDialogResult = {
 }
 
 export type BusinessSelectConfig = {
-  businessType: string
+  businessType?: string | null
   businessCode?: string
   providerCode?: string
   quickSearchUrl?: string

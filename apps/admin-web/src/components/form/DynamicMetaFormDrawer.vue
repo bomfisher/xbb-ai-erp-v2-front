@@ -19,8 +19,8 @@ async function handleSelection(option: BusinessSelectOption, field: HeaderField,
   try {
     const result = await props.adapter.resolveSelectionFill(field.attr, option.id)
     Object.entries(result.patch ?? {}).forEach(([attr, value]) => writeFieldValue(formData.value, attr, value))
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '选择数据回填失败'
+  } catch {
+    return
   }
 }
 
@@ -35,7 +35,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; saved: [] }>()
 const loading = ref(false)
-const errorMessage = ref('')
+const loadErrorMessage = ref('')
 const headList = ref<HeaderField[]>([])
 const formData = ref<SaveItemFormData>(normalizeFormData())
 const draftItems = ref<Array<{ draftCode: string; draftTitle?: string }>>([])
@@ -46,7 +46,7 @@ const supportsDraft = computed(() => Boolean(props.adapter.saveDraft && props.ad
 
 async function loadForm() {
   loading.value = true
-  errorMessage.value = ''
+  loadErrorMessage.value = ''
   draftListVisible.value = false
   draftMeta.value = {}
   try {
@@ -54,7 +54,7 @@ async function loadForm() {
     headList.value = payload.headList ?? []
     formData.value = normalizeFormData(payload.data)
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '表单加载失败'
+    loadErrorMessage.value = error instanceof Error ? error.message : '表单加载失败'
   } finally {
     loading.value = false
   }
@@ -65,8 +65,8 @@ async function handleSave() {
     await props.adapter.saveAndSubmit({ ...buildSubmitFormData(formData.value, headList.value), draftMeta: draftMeta.value }, crypto.randomUUID())
     emit('saved')
     emit('close')
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '正式保存失败'
+  } catch {
+    return
   }
 }
 
@@ -74,8 +74,8 @@ async function handleSaveDraft() {
   if (!props.adapter.saveDraft) return
   try {
     await props.adapter.saveDraft(formData.value, draftMeta.value)
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '草稿保存失败'
+  } catch {
+    return
   }
 }
 
@@ -84,8 +84,8 @@ async function handleViewDrafts() {
   try {
     draftItems.value = await props.adapter.listDrafts()
     draftListVisible.value = true
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '草稿列表加载失败'
+  } catch {
+    return
   }
 }
 
@@ -96,8 +96,8 @@ async function handleLoadDraft(draftCode: string) {
     formData.value = normalizeFormData(draft)
     draftMeta.value = draft.draftMeta ?? {}
     draftListVisible.value = false
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '草稿加载失败'
+  } catch {
+    return
   }
 }
 
@@ -105,7 +105,7 @@ watch(() => props.open, open => { if (open) void loadForm() }, { immediate: true
 </script>
 
 <template>
-  <FormDrawerShell :open="open" :title="isCreate ? createTitle : updateTitle" :description="description" :loading="loading" :error-message="errorMessage" @close="emit('close')">
+  <FormDrawerShell :open="open" :title="isCreate ? createTitle : updateTitle" :description="description" :loading="loading" :error-message="loadErrorMessage" @close="emit('close')">
     <div v-if="headList.length" class="dynamic-meta-form-drawer__content">
       <DynamicFormSection :head-list="headList" :form-data="formData" @selected="handleSelection" />
     </div>
@@ -123,8 +123,8 @@ watch(() => props.open, open => { if (open) void loadForm() }, { immediate: true
 </template>
 
 <style scoped>
-.dynamic-meta-form-drawer__content { width: min(100%, 960px); margin: 0 auto; }
-.dynamic-meta-form-drawer__content :deep(.form-grid) { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.dynamic-meta-form-drawer__content :deep(.dynamic-form__section) { padding: 20px; }
-@media (max-width: 720px) { .dynamic-meta-form-drawer__content :deep(.dynamic-form__section) { padding: 16px; } }
+.dynamic-meta-form-drawer__content { width: 100%; }
+.dynamic-meta-form-drawer__content :deep(.form-grid) { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; }
+.dynamic-meta-form-drawer__content :deep(.dynamic-form__section) { padding: 12px 16px; }
+@media (max-width: 720px) { .dynamic-meta-form-drawer__content :deep(.dynamic-form__section) { padding: 12px; } }
 </style>

@@ -56,7 +56,7 @@ const routeViewKey = computed(() => selectedMenu.value?.routePath ?? route.path)
       @select-leaf="handleLeafSelected"
     />
     <div class="admin-shell__main">
-      <AppTopbar />
+      <AppTopbar :title="selectedMenu?.menuName" />
       <MenuWorkspacePage :key="routeViewKey" :selected-menu="selectedMenu" />
     </div>
   </div>

@@ -18,6 +18,14 @@ export type ApiClientOptions = CreateAxiosDefaults & {
   tokenResolver?: () => string | undefined
 }
 
+type ApiRequestErrorHandler = (error: ApiRequestError) => void
+
+let apiRequestErrorHandler: ApiRequestErrorHandler | undefined
+
+export function setApiRequestErrorHandler(handler?: ApiRequestErrorHandler) {
+  apiRequestErrorHandler = handler
+}
+
 export class ApiRequestError extends Error {
   readonly code?: string | number
   readonly status?: number
@@ -28,6 +36,10 @@ export class ApiRequestError extends Error {
     this.code = options.code
     this.status = options.status
   }
+}
+
+function notifyApiRequestError(error: ApiRequestError) {
+  apiRequestErrorHandler?.(error)
 }
 
 export function unwrapApiEnvelope<T>(payload: ApiEnvelope<T>): T {
@@ -81,9 +93,12 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       return unwrapApiEnvelope(response.data)
     } catch (error) {
       if (error instanceof ApiRequestError) {
+        notifyApiRequestError(error)
         throw error
       }
-      throw normalizeRequestError(error)
+      const requestError = normalizeRequestError(error)
+      notifyApiRequestError(requestError)
+      throw requestError
     }
   }
 

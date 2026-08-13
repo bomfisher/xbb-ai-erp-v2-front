@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Delete, Plus } from '@element-plus/icons-vue'
 import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
 import DynamicFormField from './DynamicFormField.vue'
 
@@ -80,15 +81,16 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
   <div class="dynamic-sub-table-field">
     <div v-if="rows.length === 0" class="dynamic-sub-table-field__empty">
       <span>暂无{{ field.attrName }}</span>
-      <button
-        class="dynamic-sub-table-field__icon-btn"
+      <el-button
+        :icon="Plus"
+        aria-label="新增子档"
+        class="dynamic-sub-table-field__empty-add-button"
         :data-action="`add-sub-row-${field.attr}`"
         :disabled="disabled || field.editable !== 1"
-        aria-label="新增子档"
-        title="新增子档"
-        type="button"
+        native-type="button"
+        type="primary"
         @click="addRow"
-      >+</button>
+      >新增{{ field.attrName }}</el-button>
     </div>
     <div v-else class="dynamic-sub-table-field__table-wrap">
       <table class="data-table dynamic-sub-table-field__table">
@@ -102,24 +104,32 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
           <tr v-for="(row, rowIndex) in rows" :key="`${field.attr}-${rowIndex}`">
             <td class="dynamic-sub-table-field__sequence-cell">
               <span>{{ rowIndex + 1 }}</span>
-              <button
-                class="dynamic-sub-table-field__icon-btn"
+              <el-tooltip content="新增子档" placement="top">
+                <el-button
+                :icon="Plus"
+                aria-label="新增子档"
+                circle
+                class="dynamic-sub-table-field__action-button"
                 :data-action="`add-sub-row-${field.attr}`"
                 :disabled="disabled || field.editable !== 1"
-                aria-label="新增子档"
-                title="新增子档"
-                type="button"
+                native-type="button"
+                text
                 @click="addRow"
-              >+</button>
-              <button
-                class="dynamic-sub-table-field__icon-btn dynamic-sub-table-field__icon-btn--danger"
+                />
+              </el-tooltip>
+              <el-tooltip content="删除子档" placement="top">
+                <el-button
+                :icon="Delete"
+                aria-label="删除子档"
+                circle
+                class="dynamic-sub-table-field__action-button dynamic-sub-table-field__action-button--danger"
                 :data-action="`remove-sub-row-${field.attr}-${rowIndex}`"
                 :disabled="disabled || field.editable !== 1"
-                aria-label="删除子档"
-                title="删除子档"
-                type="button"
+                native-type="button"
+                text
                 @click="removeRow(rowIndex)"
-              >−</button>
+                />
+              </el-tooltip>
             </td>
             <td v-for="subField in subFields" :key="`${subField.attr}-${rowIndex}`">
               <DynamicFormField
@@ -163,29 +173,24 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
 .dynamic-sub-table-field__sequence-cell {
   white-space: nowrap;
 }
-.dynamic-sub-table-field__icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-left: 6px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #fff;
-  color: #1e293b;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
+.dynamic-sub-table-field__empty-add-button {
+  margin-left: 2px;
 }
-.dynamic-sub-table-field__icon-btn:hover:not(:disabled) {
-  border-color: #64748b;
-  background: #f8fafc;
+.dynamic-sub-table-field__action-button {
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  color: #64748b;
 }
-.dynamic-sub-table-field__icon-btn--danger { color: #b42318; }
-.dynamic-sub-table-field__icon-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.dynamic-sub-table-field__action-button:hover,
+.dynamic-sub-table-field__action-button:focus-visible {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+.dynamic-sub-table-field__action-button--danger:hover,
+.dynamic-sub-table-field__action-button--danger:focus-visible {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
 }
 .dynamic-sub-table-field__table { min-width: 720px; }
 </style>

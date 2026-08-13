@@ -1,0 +1,22 @@
+module: purchase
+feature: purchaseInbound
+pageRole: ROOT_PAGE
+routePath: /purchase/purchaseInbound
+routeName: purchase-purchase-inbound-list
+componentPath: purchase/purchaseInbound/list
+registryKey: purchase/purchaseInbound/list
+moduleApiName: purchase
+businessName: purchaseInbound
+businessCode: PURCHASE_INBOUND
+apiPrefix: /erp/v1/purchase/purchaseInbound
+componentName: PurchaseInbound
+componentFile: modules/purchase/purchaseInbound/PurchaseInboundListPage.vue
+pageTitle: 采购入库单
+pageDescription: 按公共列表规范管理采购入库单。
+listTitle: 采购入库列表
+listDescription: 按采购入库主档维度展示列表信息。
+draftMode: CREATE_ONLY
+selectionFill: false
+menu:
+  routePath: /purchase/purchaseInbound
+  componentPath: purchase/purchaseInbound/list

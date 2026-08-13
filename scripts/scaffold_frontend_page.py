@@ -157,88 +157,15 @@ def component_template(spec: dict[str, object]) -> str:
     list_title = optional_string(spec, "listTitle", title)
     list_description = optional_string(spec, "listDescription", "按业务主档维度展示列表信息。")
     return f'''<script setup lang="ts">
-import {{ onMounted, ref }} from 'vue'
-import ListDataTable from '../../../components/list/ListDataTable.vue'
-import ListFilterPanel from '../../../components/list/ListFilterPanel.vue'
-import ListPageFooterActions from '../../../components/list/ListPageFooterActions.vue'
-import ListPageLayout from '../../../components/list/ListPageLayout.vue'
-import ListPagination from '../../../components/list/ListPagination.vue'
-import ListTableHeaderActions from '../../../components/list/ListTableHeaderActions.vue'
+import {{ ref }} from 'vue'
+import DynamicMetaListPage from '../../../components/list/DynamicMetaListPage.vue'
 import {name}Drawer from './{name}Drawer.vue'
 import {{ fetch{name}ListPage, fetch{name}ListMeta }} from './{feature}Api'
-import type {{ FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem }} from '../../../components/list/types'
+import type {{ ListButtonItem }} from '../../../components/list/types'
 
-type ListRow = {{
-  id: string | number
-  [key: string]: unknown
-}}
-
-const loading = ref(true)
-const errorMessage = ref('')
-const filters = ref<FilterField[]>([])
-const headers = ref<HeaderField[]>([])
-const topButtons = ref<ListButtonItem[]>([])
-const bottomButtons = ref<ListButtonItem[]>([])
-const rowActions = ref<ListRowActionItem[]>([])
-const rows = ref<ListRow[]>([])
-const keyword = ref('')
-const conditions = ref<ListFilterCondition[]>([])
-const pageHelper = ref({{ page: 1, count: 0, hasLeft: false, hasRight: false }})
+const listPage = ref<InstanceType<typeof DynamicMetaListPage>>()
 const drawerOpen = ref(false)
 const editingId = ref<string | number | undefined>()
-
-onMounted(async () => {{
-  try {{
-    const [filterPayload, headerPayload, topButtonPayload, bottomButtonPayload, rowActionPayload] = await fetch{name}ListMeta()
-    filters.value = filterPayload?.list ?? []
-    headers.value = headerPayload.list ?? []
-    topButtons.value = sortButtons(topButtonPayload.list ?? [])
-    bottomButtons.value = sortButtons(bottomButtonPayload.list ?? [])
-    rowActions.value = sortRowActions(rowActionPayload.list ?? [])
-    await loadList()
-  }} catch (error) {{
-    errorMessage.value = error instanceof Error ? error.message : '{title}加载失败'
-  }} finally {{
-    loading.value = false
-  }}
-}})
-
-async function loadList(page = 1) {{
-  const payload = await fetch{name}ListPage({{ pageNum: page, pageSize: 20, keyword: keyword.value, conditions: conditions.value }})
-  rows.value = (payload.list ?? []).map((row, index) => ({{ id: String(row.id ?? index), ...row }}))
-  pageHelper.value = payload.pageHelper ?? {{ page, count: 0, hasLeft: false, hasRight: false }}
-}}
-
-function handleKeywordUpdate(value: string) {{
-  keyword.value = value
-}}
-
-function handleConditionsUpdate(value: ListFilterCondition[]) {{
-  conditions.value = value
-}}
-
-async function handleSubmit() {{
-  await loadList(1)
-}}
-
-async function handleReset() {{
-  keyword.value = ''
-  conditions.value = []
-  await loadList(1)
-}}
-
-function renderCell(row: ListRow, attr: string) {{
-  const fieldName = attr.includes('.') ? attr.slice(attr.lastIndexOf('.') + 1) : attr
-  return String(row[fieldName] ?? row[attr] ?? '—')
-}}
-
-function sortButtons(buttons: ListButtonItem[]) {{
-  return [...buttons].sort((left, right) => left.sort - right.sort)
-}}
-
-function sortRowActions(actions: ListRowActionItem[]) {{
-  return [...actions].sort((left, right) => left.sort - right.sort)
-}}
 
 function handleHeaderAction(button: ListButtonItem) {{
   if (button.buttonCode === 'ADD' || button.actionCode === 'ADD') {{
@@ -247,7 +174,7 @@ function handleHeaderAction(button: ListButtonItem) {{
   }}
 }}
 
-function handleRowAction(payload: {{ actionCode: string; row: ListRow }}) {{
+function handleRowAction(payload: {{ actionCode: string; row: {{ id: string | number }} }}) {{
   if (payload.actionCode === 'EDIT') {{
     editingId.value = payload.row.id
     drawerOpen.value = true
@@ -259,53 +186,25 @@ function closeDrawer() {{
 }}
 
 async function handleDrawerSaved() {{
-  await loadList(1)
+  await listPage.value?.reload()
 }}
 </script>
 
 <template>
   <section class="generated-list-page">
-    <div v-if="loading" class="menu-workspace__empty">{title}加载中</div>
-    <div v-else-if="errorMessage" class="menu-workspace__empty">{{{{ errorMessage }}}}</div>
-    <ListPageLayout v-else title="{title}" description="{description}">
-      <template #footer-actions>
-        <ListPageFooterActions :buttons="bottomButtons" />
-      </template>
-
-      <ListFilterPanel
-        :filters="filters"
-        :keyword="keyword"
-        :conditions="conditions"
-        @submit="handleSubmit"
-        @reset="handleReset"
-        @update:keyword="handleKeywordUpdate"
-        @update:conditions="handleConditionsUpdate"
-      />
-
-      <ListDataTable
-        :headers="headers"
-        :rows="rows"
-        :render-cell="renderCell"
-        :row-actions="rowActions"
-        title="{list_title}"
-        description="{list_description}"
-        @row-action="handleRowAction"
-      >
-        <template #header-actions>
-          <ListTableHeaderActions :buttons="topButtons" @action="handleHeaderAction" />
-        </template>
-      </ListDataTable>
-
-      <ListPagination
-        :page="pageHelper.page"
-        :count="pageHelper.count"
-        :has-left="pageHelper.hasLeft"
-        :has-right="pageHelper.hasRight"
-        @previous="loadList(pageHelper.page - 1)"
-        @next="loadList(pageHelper.page + 1)"
-      />
-    </ListPageLayout>
-
+    <DynamicMetaListPage
+      ref="listPage"
+      title="{title}"
+      description="{description}"
+      table-title="{list_title}"
+      table-description="{list_description}"
+      loading-message="{title}加载中"
+      error-message="{title}加载失败"
+      :fetch-meta="fetch{name}ListMeta"
+      :fetch-list="fetch{name}ListPage"
+      @top-action="handleHeaderAction"
+      @row-action="handleRowAction"
+    />
     <{name}Drawer :open="drawerOpen" :record-id="editingId" @close="closeDrawer" @saved="handleDrawerSaved" />
   </section>
 </template>
@@ -539,11 +438,7 @@ def verify_route_registration(project_root: Path, spec: dict[str, object]) -> No
 def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -> None:
     source = page_file.read_text(encoding="utf-8")
     required_tokens = (
-        "ListFilterPanel",
-        "ListTableHeaderActions",
-        "ListPageFooterActions",
-        "ListDataTable",
-        "ListPagination",
+        "DynamicMetaListPage",
         "fetch",
         "ListMeta",
     )

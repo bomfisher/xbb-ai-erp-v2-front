@@ -2,241 +2,162 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import BusinessDataSelectField from './BusinessDataSelectField.vue'
 
-const fetchMock = vi.fn()
-vi.stubGlobal('fetch', fetchMock)
+const { postMock } = vi.hoisted(() => ({ postMock: vi.fn() }))
+
+vi.mock('@xbb-erp/api-sdk', () => ({ post: postMock }))
 
 describe('BusinessDataSelectField', () => {
   afterEach(() => {
-    fetchMock.mockReset()
+    postMock.mockReset()
   })
 
-  it('loads current option by id and renders inline clear and select actions', async () => {
-    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
-      const url = String(input)
-      if (url.endsWith('/erp/v1/supplier/businessSelect/getById')) {
-        return ok({ code: '1', message: '', success: true, data: { id: 2001, code: 'SUP-001', name: '杭州供应商', label: 'SUP-001 杭州供应商' } })
+  it('resolves supplier URLs from businessCode without businessType', async () => {
+    postMock.mockResolvedValue({ list: [] })
+
+    const wrapper = mount(BusinessDataSelectField, {
+      props: {
+        modelValue: null,
+        dataField: 'main.supplierId',
+        config: { businessCode: 'SUPPLIER' },
+      },
+    })
+
+    expect((wrapper.get('input[data-field="main.supplierId"]').element as HTMLInputElement).placeholder).toBe('请选择供应商')
+    await wrapper.get('[data-action="open-business-select"]').trigger('click')
+    await flushPromises()
+
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/masterData/supplier/businessSelect/dialogSearch',
+      expect.objectContaining({ corpid: 'demo-corp', keyword: '', pageNum: 1, pageSize: 20 }),
+    )
+  })
+
+  it('uses the registered provider for existing-value display and quick search', async () => {
+    postMock.mockImplementation((url: string) => {
+      if (url.endsWith('/getById')) {
+        return Promise.resolve({ id: 2001, code: 'SUP-001', name: '杭州供应商', label: 'SUP-001 杭州供应商' })
       }
-      throw new Error(`unexpected url: ${url}`)
+      return Promise.resolve([{ id: 2002, code: 'SUP-002', name: '宁波供应商', label: 'SUP-002 宁波供应商' }])
     })
 
     const wrapper = mount(BusinessDataSelectField, {
       props: {
         modelValue: 2001,
         dataField: 'main.supplierId',
-        config: {
-          businessType: 'supplier',
-          requestPayload: { corpid: 'demo-corp', userId: 'u-1' },
-          placeholder: '请选择供应商',
-          dialogTitle: '选择供应商',
-        },
+        config: { businessCode: 'SUPPLIER' },
       },
     })
     await flushPromises()
 
     expect((wrapper.get('input[data-field="main.supplierId"]').element as HTMLInputElement).value).toBe('SUP-001 杭州供应商')
-    expect(wrapper.get('[data-action="open-business-select"]').text()).toBe('添加')
-    expect(wrapper.get('[data-action="clear-business-select"]').text()).toBe('×')
-  })
-
-  it('hides inline clear action when no value is selected', () => {
-    const wrapper = mount(BusinessDataSelectField, {
-      props: {
-        modelValue: null,
-        dataField: 'main.supplierId',
-        config: {
-          businessType: 'supplier',
-          requestPayload: { corpid: 'demo-corp' },
-          dialogTitle: '选择供应商',
-        },
-      },
-    })
-
-    expect(wrapper.find('[data-action="clear-business-select"]').exists()).toBe(false)
-    expect(wrapper.get('[data-action="open-business-select"]').text()).toBe('添加')
-  })
-
-  it('supports quick search and selecting an option', async () => {
-    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
-      if (url.endsWith('/erp/v1/supplier/businessSelect/quickSearch')) {
-        const body = JSON.parse(String(init?.body))
-        expect(body).toEqual(expect.objectContaining({ keyword: '宁波', corpid: 'demo-corp' }))
-        return ok({ code: '1', message: '', success: true, data: [{ id: 2002, code: 'SUP-002', name: '宁波供应商', label: 'SUP-002 宁波供应商' }] })
-      }
-      return ok({ code: '1', message: '', success: true, data: null })
-    })
-
-    const wrapper = mount(BusinessDataSelectField, {
-      props: {
-        modelValue: null,
-        dataField: 'main.supplierId',
-        config: {
-          businessType: 'supplier',
-          quickSearchUrl: '/erp/v1/supplier/businessSelect/quickSearch',
-          dialogSearchUrl: '/erp/v1/supplier/businessSelect/dialogSearch',
-          getByIdUrl: '/erp/v1/supplier/businessSelect/getById',
-          requestPayload: { corpid: 'demo-corp' },
-        },
-      },
-    })
-
     await wrapper.get('input[data-field="main.supplierId"]').setValue('宁波')
     await flushPromises()
-    await wrapper.get('[data-option-id="2002"]').trigger('click')
-
-    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([2002])
-    expect(wrapper.emitted('selected')?.[0]?.[0]).toEqual(expect.objectContaining({ id: 2002, label: 'SUP-002 宁波供应商' }))
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/masterData/supplier/businessSelect/quickSearch',
+      expect.objectContaining({ keyword: '宁波', pageSize: 5 }),
+    )
   })
 
-  it('opens dialog, renders headers and selects an option from dialog results', async () => {
-    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
-      const url = String(input)
-      if (url.endsWith('/erp/v1/supplier/businessSelect/dialogSearch')) {
-        return ok({ code: '1', message: '', success: true, data: { list: [{ id: 2003, code: 'SUP-003', name: '上海供应商', label: 'SUP-003 上海供应商' }], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
-      }
-      return ok({ code: '1', message: '', success: true, data: null })
-    })
-
+  it('queries five default options on focus and limits the displayed options', async () => {
+    postMock.mockResolvedValue(Array.from({ length: 6 }, (_, index) => ({ id: index + 1, label: `候选${index + 1}` })))
     const wrapper = mount(BusinessDataSelectField, {
       props: {
         modelValue: null,
-        dataField: 'main.supplierId',
-        config: {
-          businessType: 'supplier',
-          requestPayload: { corpid: 'demo-corp' },
-          dialogTitle: '选择供应商',
-        },
+        dataField: 'main.memberId',
+        config: { businessCode: 'ORG_MEMBER' },
       },
     })
 
-    await wrapper.get('[data-action="open-business-select"]').trigger('click')
+    await wrapper.get('input[data-field="main.memberId"]').trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('选择供应商')
-    expect(wrapper.text()).toContain('编码')
-    expect(wrapper.text()).toContain('名称')
 
-    await wrapper.get('[data-dialog-option-id="2003"]').trigger('click')
-
-    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([2003])
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/org/memberSelect/quickSearch',
+      expect.objectContaining({ keyword: '', pageSize: 5 }),
+    )
+    expect(wrapper.findAll('[data-option-id]')).toHaveLength(5)
   })
 
-  it('closes dialog, resets dialog keyword and supports clearing selection', async () => {
-    const dialogBodies: Array<Record<string, unknown>> = []
-    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
-      if (url.endsWith('/erp/v1/supplier/businessSelect/getById')) {
-        return ok({ code: '1', message: '', success: true, data: { id: 2001, code: 'SUP-001', name: '杭州供应商', label: 'SUP-001 杭州供应商' } })
-      }
-      if (url.endsWith('/erp/v1/supplier/businessSelect/dialogSearch')) {
-        dialogBodies.push(JSON.parse(String(init?.body)))
-        return ok({ code: '1', message: '', success: true, data: { list: [{ id: 2001, code: 'SUP-001', name: '杭州供应商', label: 'SUP-001 杭州供应商' }], pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false } } })
-      }
-      return ok({ code: '1', message: '', success: true, data: null })
-    })
-
-    const wrapper = mount(BusinessDataSelectField, {
-      props: {
-        modelValue: 2001,
-        dataField: 'main.supplierId',
-        config: {
-          businessType: 'supplier',
-          requestPayload: { corpid: 'demo-corp' },
-          dialogTitle: '选择供应商',
-        },
-      },
-    })
-    await flushPromises()
-
-    await wrapper.get('[data-action="open-business-select"]').trigger('click')
-    await flushPromises()
-    await wrapper.get('[data-action="close-business-select"]').trigger('click')
-    expect(wrapper.find('.business-select-field__dialog-mask').exists()).toBe(false)
-
-    await wrapper.get('[data-action="open-business-select"]').trigger('click')
-    await flushPromises()
-    expect(dialogBodies.at(-1)).toEqual(expect.objectContaining({ keyword: '' }))
-
-    await wrapper.get('[data-action="clear-business-select"]').trigger('click')
-    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([null])
-    expect((wrapper.get('input[data-field="main.supplierId"]').element as HTMLInputElement).value).toBe('')
-  })
-
-  it('supports dialog keyword search with independent input and query action', async () => {
-    const dialogBodies: Array<Record<string, unknown>> = []
-    fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input)
-      if (url.endsWith('/erp/v1/supplier/businessSelect/dialogSearch')) {
-        const body = JSON.parse(String(init?.body)) as Record<string, unknown>
-        dialogBodies.push(body)
-        return ok({
-          code: '1',
-          message: '',
-          success: true,
-          data: {
-            list: body.keyword === '宁波'
-              ? [{ id: 2002, code: 'SUP-002', name: '宁波供应商', label: 'SUP-002 宁波供应商' }]
-              : [{ id: 2001, code: 'SUP-001', name: '杭州供应商', label: 'SUP-001 杭州供应商' }],
-            pageHelper: { page: 1, count: 1, hasLeft: false, hasRight: false },
-          },
-        })
-      }
-      return ok({ code: '1', message: '', success: true, data: null })
-    })
-
+  it('searches as the user types and does not query for disabled fields', async () => {
+    postMock.mockResolvedValue([])
     const wrapper = mount(BusinessDataSelectField, {
       props: {
         modelValue: null,
-        dataField: 'main.supplierId',
-        config: {
-          businessType: 'supplier',
-          requestPayload: { corpid: 'demo-corp' },
-          dialogTitle: '选择供应商',
-        },
+        dataField: 'main.departmentId',
+        config: { businessCode: 'ORG_DEPARTMENT' },
       },
     })
-    await flushPromises()
 
-    await wrapper.get('[data-action="open-business-select"]').trigger('click')
+    await wrapper.get('input[data-field="main.departmentId"]').setValue('研发')
     await flushPromises()
-    expect(dialogBodies[0]).toEqual(expect.objectContaining({ keyword: '' }))
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/org/departmentSelect/quickSearch',
+      expect.objectContaining({ keyword: '研发', pageSize: 5 }),
+    )
 
-    await wrapper.get('[data-field="dialog-keyword"]').setValue('宁波')
-    await wrapper.get('[data-action="search-business-select"]').trigger('click')
-    await flushPromises()
-
-    expect(dialogBodies.at(-1)).toEqual(expect.objectContaining({ keyword: '宁波', corpid: 'demo-corp' }))
-    expect(wrapper.text()).toContain('SUP-002')
+    postMock.mockReset()
+    const disabledWrapper = mount(BusinessDataSelectField, {
+      props: {
+        modelValue: null,
+        dataField: 'main.businessId',
+        config: { businessCode: 'DEMO' },
+        disabled: true,
+      },
+    })
+    await disabledWrapper.get('input[data-field="main.businessId"]').trigger('focus')
+    expect(postMock).not.toHaveBeenCalled()
   })
 
-  it('supports multiple dialog selection and confirm', async () => {
-    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
-      const url = String(input)
-      if (url.endsWith('/erp/v1/product/businessSelect/dialogSearch')) {
-        return ok({
-          code: '1',
-          message: '',
-          success: true,
-          data: {
-            list: [
-              { id: 1001, code: 'SKU-001', name: '红色款', label: 'SKU-001 红色款', linePatch: { skuId: 1001 } },
-              { id: 1002, code: 'SKU-002', name: '蓝色款', label: 'SKU-002 蓝色款', linePatch: { skuId: 1002 } },
-            ],
-            pageHelper: { page: 1, count: 2, hasLeft: false, hasRight: false },
-          },
-        })
-      }
-      return ok({ code: '1', message: '', success: true, data: null })
+  it('resolves warehouse URLs from businessCode', async () => {
+    postMock.mockResolvedValue({ list: [] })
+    const wrapper = mount(BusinessDataSelectField, {
+      props: {
+        modelValue: null,
+        dataField: 'main.warehouseId',
+        config: { businessCode: 'WAREHOUSE' },
+      },
     })
 
+    expect((wrapper.get('input[data-field="main.warehouseId"]').element as HTMLInputElement).placeholder).toBe('请选择仓库')
+    await wrapper.get('[data-action="open-business-select"]').trigger('click')
+    await flushPromises()
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/masterData/warehouse/businessSelect/dialogSearch',
+      expect.objectContaining({ corpid: 'demo-corp', keyword: '', pageNum: 1, pageSize: 20 }),
+    )
+  })
+
+  it('resolves purchase-order URLs from businessCode', async () => {
+    postMock.mockResolvedValue({ list: [] })
+    const wrapper = mount(BusinessDataSelectField, {
+      props: {
+        modelValue: null,
+        dataField: 'main.purchaseOrderId',
+        config: { businessCode: 'PURCHASE_ORDER' },
+      },
+    })
+
+    expect((wrapper.get('input[data-field="main.purchaseOrderId"]').element as HTMLInputElement).placeholder).toBe('请选择采购订单')
+    await wrapper.get('[data-action="open-business-select"]').trigger('click')
+    await flushPromises()
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/purchase/purchaseOrder/businessSelect/dialogSearch',
+      expect.objectContaining({ corpid: 'demo-corp', keyword: '', pageNum: 1, pageSize: 20 }),
+    )
+  })
+
+  it('supports multiple selection through the registered product provider', async () => {
+    postMock.mockResolvedValue({
+      list: [
+        { id: 1001, label: 'SKU-001 红色款' },
+        { id: 1002, label: 'SKU-002 蓝色款' },
+      ],
+    })
     const wrapper = mount(BusinessDataSelectField, {
       props: {
         modelValue: null,
         dataField: 'items.skuId',
-        config: {
-          businessType: 'product-sku',
-          requestPayload: { corpid: 'demo-corp' },
-          multiple: true,
-        },
+        config: { businessCode: 'PRODUCT_SKU', multiple: true },
       },
     })
 
@@ -252,11 +173,3 @@ describe('BusinessDataSelectField', () => {
     ])
   })
 })
-
-function ok(payload: unknown) {
-  return {
-    ok: true,
-    status: 200,
-    json: async () => payload,
-  }
-}

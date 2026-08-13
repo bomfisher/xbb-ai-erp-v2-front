@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { ApiEnvelope, BusinessSelectConfig, BusinessSelectDialogResult, BusinessSelectOption, HeaderField } from '../list/types'
+import { CircleClose, MoreFilled } from '@element-plus/icons-vue'
+import { post } from '@xbb-erp/api-sdk'
+import type { BusinessSelectConfig, BusinessSelectDialogResult, BusinessSelectOption, HeaderField } from '../list/types'
 import { businessSelectRequestContext, resolveBusinessSelectProvider } from './businessSelectRegistry'
 
 const props = withDefaults(defineProps<{
@@ -27,11 +29,12 @@ const dialogKeyword = ref('')
 const dialogOptions = ref<BusinessSelectOption[]>([])
 const dialogHeaders = ref<HeaderField[]>([])
 const selectedDialogIds = ref<Array<string | number>>([])
+const quickSearchRequestId = ref(0)
+const lastQuickSearchKeyword = ref<string | null>(null)
 
 const provider = computed(() => resolveBusinessSelectProvider(props.config))
 const inputPlaceholder = computed(() => provider.value.placeholder)
 const dialogTitle = computed(() => provider.value.dialogTitle)
-const openActionLabel = computed(() => props.config.multiple ? '选择' : '添加')
 const hasValue = computed(() => props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== '')
 const multiple = computed(() => props.config.multiple === true)
 
@@ -52,14 +55,35 @@ watch(
 )
 
 async function handleQuickSearch() {
-  if (!keyword.value.trim()) {
-    quickOptions.value = []
+  await searchQuickOptions(keyword.value.trim())
+}
+
+async function handleDefaultQuickSearch() {
+  await searchQuickOptions('')
+}
+
+async function searchQuickOptions(searchKeyword: string) {
+  if (props.disabled) {
     return
   }
-  quickOptions.value = await postJson<BusinessSelectOption[]>(provider.value.quickSearchUrl, {
+  if (searchKeyword === lastQuickSearchKeyword.value) {
+    return
+  }
+  lastQuickSearchKeyword.value = searchKeyword
+  const requestId = ++quickSearchRequestId.value
+  const options = await postJson<BusinessSelectOption[]>(provider.value.quickSearchUrl, {
     ...businessSelectRequestContext,
-    keyword: keyword.value.trim(),
+    keyword: searchKeyword,
+    pageSize: 5,
   })
+  if (requestId === quickSearchRequestId.value) {
+    quickOptions.value = options.slice(0, 5)
+  }
+}
+
+function handleKeywordInput(event: Event) {
+  keyword.value = (event.target as HTMLInputElement).value
+  void handleQuickSearch()
 }
 
 function handleSelect(option: BusinessSelectOption) {
@@ -76,6 +100,7 @@ function handleSelect(option: BusinessSelectOption) {
   displayText.value = option.label ?? option.name ?? option.code ?? ''
   keyword.value = displayText.value
   quickOptions.value = []
+  lastQuickSearchKeyword.value = null
   closeDialog()
   emit('update:modelValue', option.id)
   emit('selected', option)
@@ -145,6 +170,7 @@ function clearSelection() {
   displayText.value = ''
   keyword.value = ''
   quickOptions.value = []
+  lastQuickSearchKeyword.value = null
   emit('update:modelValue', null)
 }
 
@@ -166,21 +192,7 @@ function renderDialogCell(item: BusinessSelectOption, attr: string) {
 }
 
 async function postJson<T>(url: string, payload: unknown) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  })
-  if (!response.ok) {
-    throw new Error(`请求失败：${response.status}`)
-  }
-  const result = await response.json() as ApiEnvelope<T>
-  if (result.success === false) {
-    throw new Error(result.message)
-  }
-  return result.data
+  return post<T>(url, payload as Record<string, unknown>)
 }
 </script>
 
@@ -194,29 +206,37 @@ async function postJson<T>(url: string, payload: unknown) {
         :disabled="disabled"
         :placeholder="inputPlaceholder"
         type="text"
-        @input="keyword = ($event.target as HTMLInputElement).value"
-        @change="handleQuickSearch"
+        @click="handleDefaultQuickSearch"
+        @focus="handleDefaultQuickSearch"
+        @input="handleKeywordInput"
       />
       <div class="business-select-field__actions">
-        <button
-          v-if="hasValue"
-          class="business-select-field__icon-button"
-          data-action="clear-business-select"
-          :disabled="disabled"
-          type="button"
-          @click="clearSelection"
-        >
-          ×
-        </button>
-        <button
-          class="ghost-btn business-select-field__inline-button"
-          data-action="open-business-select"
-          :disabled="disabled"
-          type="button"
-          @click="openDialog"
-        >
-          {{ openActionLabel }}
-        </button>
+        <el-tooltip v-if="hasValue" content="清空已选内容" placement="top">
+          <el-button
+            :icon="CircleClose"
+            aria-label="清空已选内容"
+            circle
+            class="business-select-field__action-button business-select-field__action-button--clear"
+            data-action="clear-business-select"
+            :disabled="disabled"
+            text
+            native-type="button"
+            @click="clearSelection"
+          />
+        </el-tooltip>
+        <el-tooltip content="从列表选择" placement="top">
+          <el-button
+            :icon="MoreFilled"
+            aria-label="从列表选择"
+            circle
+            class="business-select-field__action-button"
+            data-action="open-business-select"
+            :disabled="disabled"
+            text
+            native-type="button"
+            @click="openDialog"
+          />
+        </el-tooltip>
       </div>
     </div>
 
@@ -291,33 +311,35 @@ async function postJson<T>(url: string, payload: unknown) {
 
 .business-select-field__input {
   min-width: 0;
-  padding-right: 112px;
+  padding-right: 76px;
 }
 
 .business-select-field__actions {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 6px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   transform: translateY(-50%);
 }
 
-.business-select-field__icon-button {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid #d0d7e2;
-  border-radius: 999px;
-  background: #fff;
-  color: #98a2b3;
-  line-height: 1;
+.business-select-field__action-button {
+  width: 28px;
+  height: 28px;
+  color: #64748b;
 }
 
-.business-select-field__inline-button {
-  min-width: 64px;
-  padding: 6px 10px;
+.business-select-field__action-button:hover,
+.business-select-field__action-button:focus-visible {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+
+.business-select-field__action-button--clear:hover,
+.business-select-field__action-button--clear:focus-visible {
+  color: var(--el-color-danger);
+  background: var(--el-color-danger-light-9);
 }
 
 .business-select-field__dialog-list {

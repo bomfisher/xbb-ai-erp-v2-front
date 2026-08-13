@@ -1,0 +1,22 @@
+module: purchase
+feature: purchaseOrder
+pageRole: ROOT_PAGE
+routePath: /purchase/purchaseOrder
+routeName: purchase-purchase-order-list
+componentPath: purchase/purchaseOrder/list
+registryKey: purchase/purchaseOrder/list
+moduleApiName: purchase
+businessName: purchaseOrder
+businessCode: PURCHASE_ORDER
+apiPrefix: /erp/v1/purchase/purchaseOrder
+componentName: PurchaseOrder
+componentFile: modules/purchase/purchaseOrder/PurchaseOrderListPage.vue
+pageTitle: 采购订单
+pageDescription: 按公共列表规范管理采购订单。
+listTitle: 采购订单列表
+listDescription: 按采购订单主档维度展示列表信息。
+draftMode: CREATE_ONLY
+selectionFill: false
+menu:
+  routePath: /purchase/purchaseOrder
+  componentPath: purchase/purchaseOrder/list

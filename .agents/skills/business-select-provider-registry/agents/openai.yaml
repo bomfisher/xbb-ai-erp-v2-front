@@ -1,0 +1,4 @@
+interface:
+  display_name: "Business Select Provider Registry"
+  short_description: "Register businessCode-driven select providers"
+  default_prompt: "Add or update a frontend business selection provider using businessCode."

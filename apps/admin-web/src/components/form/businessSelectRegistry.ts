@@ -37,28 +37,66 @@ const demoProvider: BusinessSelectProvider = {
   dialogTitle: '选择数据',
 }
 
+const supplierProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/masterData/supplier/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/masterData/supplier/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/masterData/supplier/businessSelect/getById',
+  placeholder: '请选择供应商',
+  dialogTitle: '选择供应商',
+}
+
+const warehouseProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/masterData/warehouse/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/masterData/warehouse/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/masterData/warehouse/businessSelect/getById',
+  placeholder: '请选择仓库',
+  dialogTitle: '选择仓库',
+}
+
+const productSkuProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/product/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/product/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/product/businessSelect/getById',
+  placeholder: '请选择商品',
+  dialogTitle: '选择商品',
+}
+
+const purchaseOrderProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/purchase/purchaseOrder/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/purchase/purchaseOrder/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/purchase/purchaseOrder/businessSelect/getById',
+  placeholder: '请选择采购订单',
+  dialogTitle: '选择采购订单',
+}
+
 const providers: Record<string, BusinessSelectProvider> = {
   member: memberProvider,
   'member:default': memberProvider,
   department: departmentProvider,
   'department:default': departmentProvider,
   DEMO: demoProvider,
+  SUPPLIER: supplierProvider,
+  WAREHOUSE: warehouseProvider,
+  PRODUCT_SKU: productSkuProvider,
+  PURCHASE_ORDER: purchaseOrderProvider,
+  supplier: supplierProvider,
+  'product-sku': productSkuProvider,
   ORG_MEMBER: memberProvider,
   ORG_DEPARTMENT: departmentProvider,
 }
 
 function buildProviderKey(config: BusinessSelectConfig) {
   if (config.providerCode?.trim()) {
-    return `${config.businessType}:${config.providerCode.trim()}`
+    return `${config.businessType ?? ''}:${config.providerCode.trim()}`
   }
-  return config.businessType
+  return config.businessType ?? config.businessCode ?? ''
 }
 
 export function resolveBusinessSelectProvider(config: BusinessSelectConfig) {
   if (config.businessCode && providers[config.businessCode]) {
     return providers[config.businessCode]
   }
-  const provider = providers[buildProviderKey(config)] ?? providers[config.businessType]
+  const provider = providers[buildProviderKey(config)] ?? (config.businessType ? providers[config.businessType] : undefined)
   if (!provider) {
     throw new Error(`未注册业务选择提供者：${buildProviderKey(config)}`)
   }

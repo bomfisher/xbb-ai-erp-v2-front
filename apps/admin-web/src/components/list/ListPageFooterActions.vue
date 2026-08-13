@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="action-row list-page__hero-actions">
+  <div v-if="buttons.length > 0" class="action-row list-page__footer-actions">
     <button
       v-for="button in buttons"
       :key="button.buttonCode"

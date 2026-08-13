@@ -1,0 +1,22 @@
+module: masterData
+feature: productSpu
+pageRole: ROOT_PAGE
+routePath: /masterData/productSpu
+routeName: master-data-product-spu
+componentPath: masterData/productSpu/list
+registryKey: masterData/productSpu/list
+moduleApiName: masterData
+businessName: productSpu
+businessCode: PRODUCT_SPU
+apiPrefix: /erp/v1/masterData/productSpu
+componentName: ProductSpu
+componentFile: modules/masterData/productSpu/ProductSpuListPage.vue
+pageTitle: 产品SPU
+pageDescription: 按公共列表规范管理产品SPU。
+listTitle: 产品SPU
+listDescription: 按产品SPU维度展示主数据。
+draftMode: CREATE_ONLY
+selectionFill: false
+menu:
+  routePath: masterData/productSpu
+  componentPath: masterData/productSpu/list

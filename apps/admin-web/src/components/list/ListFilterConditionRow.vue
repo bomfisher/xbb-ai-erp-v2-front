@@ -179,7 +179,7 @@ function symbolLabel(symbol: string) {
 
 <template>
   <div class="list-page__persistent-filter-row" data-testid="persistent-filter-row">
-    <div class="list-page__persistent-filter-label">{{ filter.attrName }}：</div>
+    <div class="list-page__persistent-filter-label">{{ filter.attrName }}</div>
 
     <div class="list-page__persistent-filter-control">
       <select
@@ -272,29 +272,47 @@ function symbolLabel(symbol: string) {
 <style scoped>
 .list-page__persistent-filter-row {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
+  gap: 3px;
   min-width: 0;
 }
 
 .list-page__persistent-filter-label {
   color: var(--color-text-secondary);
-  font-size: 14px;
-  text-align: right;
+  font-size: 12px;
+  line-height: 18px;
   white-space: nowrap;
 }
 
 .list-page__persistent-filter-control {
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 6px;
   min-width: 0;
   align-items: center;
 }
 
 .list-page__filter-symbol {
-  width: 108px;
+  width: 58px;
+}
+
+.list-page__persistent-filter-control .field,
+.list-page__persistent-filter-control :deep(.el-select__wrapper),
+.list-page__persistent-filter-control :deep(.business-data-select__input) {
+  height: 30px;
+  padding-right: 4px;
+  padding-left: 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.list-page__persistent-filter-control .field:focus,
+.list-page__persistent-filter-control :deep(.el-select__wrapper.is-focused) {
+  border-bottom-color: var(--brand);
+  outline: none;
+  box-shadow: none;
 }
 
 .list-page__filter-value-wrap {
@@ -316,6 +334,6 @@ function symbolLabel(symbol: string) {
 }
 
 .list-page__filter-value--multi {
-  min-height: 34px;
+  min-height: 32px;
 }
 </style>

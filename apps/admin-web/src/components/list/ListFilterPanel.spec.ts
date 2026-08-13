@@ -6,6 +6,12 @@ import ListFilterPanel from './ListFilterPanel.vue'
 const fetchMock = vi.fn()
 vi.stubGlobal('fetch', fetchMock)
 
+const businessSelectStub = defineComponent({
+  name: 'BusinessDataSelectField',
+  emits: ['update:modelValue'],
+  template: '<div />',
+})
+
 describe('ListFilterPanel', () => {
   afterEach(() => {
     fetchMock.mockReset()
@@ -40,6 +46,7 @@ describe('ListFilterPanel', () => {
       },
     })
 
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
     await nextTick()
 
     expect(wrapper.findAll('[data-testid="persistent-filter-row"]').length).toBe(2)
@@ -73,6 +80,7 @@ describe('ListFilterPanel', () => {
       },
     })
 
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
     await nextTick()
     await wrapper.get('[data-testid="condition-symbol-bizStatus"]').setValue('IS_EMPTY')
 
@@ -100,6 +108,8 @@ describe('ListFilterPanel', () => {
         conditions: [],
       },
     })
+
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
 
     expect(wrapper.get('[data-testid="condition-value-quantity-0"]').attributes('type')).toBe('number')
     expect(wrapper.get('[data-testid="condition-value-quantity-0"]').attributes('step')).toBe('1')
@@ -142,8 +152,12 @@ describe('ListFilterPanel', () => {
         keyword: '',
         conditions: [],
       },
+      global: {
+        stubs: { BusinessDataSelectField: businessSelectStub },
+      },
     })
 
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
     const multiSelect = wrapper.findComponent({ name: 'ElSelect' })
     expect(multiSelect.exists()).toBe(true)
     await multiSelect.vm.$emit('update:modelValue', ['0', '1'])
@@ -185,6 +199,7 @@ describe('ListFilterPanel', () => {
     })
 
     const wrapper = mount(Host)
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
     const symbolSelect = wrapper.get('[data-testid="condition-symbol-customerName"]')
 
     for (const symbol of ['IS_NOT_EMPTY', 'NE', 'CONTAINS', 'NOT_CONTAINS', 'IN']) {
@@ -215,6 +230,8 @@ describe('ListFilterPanel', () => {
       },
     })
     await nextTick()
+    expect(nullOptionsWrapper.find('[data-testid="persistent-filter-row"]').exists()).toBe(false)
+    await nullOptionsWrapper.get('[data-testid="filter-toggle"]').trigger('click')
     expect(nullOptionsWrapper.find('[data-testid="persistent-filter-row"]').exists()).toBe(true)
   })
 
@@ -246,8 +263,12 @@ describe('ListFilterPanel', () => {
         keyword: '',
         conditions: [],
       },
+      global: {
+        stubs: { BusinessDataSelectField: businessSelectStub },
+      },
     })
 
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
     await nextTick()
     wrapper.findComponent({ name: 'BusinessDataSelectField' }).vm.$emit('update:modelValue', 'EMP-1001')
     await nextTick()
@@ -279,6 +300,25 @@ describe('ListFilterPanel', () => {
       },
     })
 
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
     expect(wrapper.findComponent({ name: 'BusinessDataSelectField' }).exists()).toBe(true)
+  })
+
+  it('keeps advanced filters collapsed until the user expands them', async () => {
+    const wrapper = mount(ListFilterPanel, {
+      props: {
+        filters: [{ attr: 'customerName', attrName: '客户名称', fieldType: 'TEXT', supportedSymbols: ['EQ'], itemList: [] }],
+        keyword: '',
+        conditions: [],
+      },
+    })
+
+    expect(wrapper.find('[data-testid="filter-condition-list"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="filter-toggle"]').attributes('aria-expanded')).toBe('false')
+
+    await wrapper.get('[data-testid="filter-toggle"]').trigger('click')
+
+    expect(wrapper.find('[data-testid="filter-condition-list"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="filter-toggle"]').attributes('aria-expanded')).toBe('true')
   })
 })

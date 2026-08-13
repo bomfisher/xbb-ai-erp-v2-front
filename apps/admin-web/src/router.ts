@@ -11,6 +11,12 @@ import SupplierListPage from './modules/masterData/supplier/SupplierListPage.vue
 
 import WarehouseListPage from './modules/masterData/warehouse/WarehouseListPage.vue'
 
+import ProductSpuListPage from './modules/masterData/productSpu/ProductSpuListPage.vue'
+
+import PurchaseOrderListPage from './modules/purchase/purchaseOrder/PurchaseOrderListPage.vue'
+
+import PurchaseInboundListPage from './modules/purchase/purchaseInbound/PurchaseInboundListPage.vue'
+
 export function createAdminRouter(history: RouterHistory = createWebHistory()) {
   return createRouter({
     history,
@@ -63,6 +69,21 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
             path: 'masterData/warehouse',
             name: 'master-data-warehouse',
             component: WarehouseListPage,
+          },
+          {
+            path: 'masterData/productSpu',
+            name: 'master-data-product-spu',
+            component: ProductSpuListPage,
+          },
+          {
+            path: 'purchase/purchaseOrder',
+            name: 'purchase-purchase-order-list',
+            component: PurchaseOrderListPage,
+          },
+          {
+            path: 'purchase/purchaseInbound',
+            name: 'purchase-purchase-inbound-list',
+            component: PurchaseInboundListPage,
           },
           {
             path: '',

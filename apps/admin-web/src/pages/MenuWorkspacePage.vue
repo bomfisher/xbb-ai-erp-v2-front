@@ -21,7 +21,6 @@ const hasRegisteredPage = computed(() => {
 <template>
   <section class="menu-workspace">
     <template v-if="selectedMenu">
-      <h1 class="menu-workspace__title">{{ selectedMenu.menuName }}</h1>
       <div v-if="hasRegisteredPage" class="menu-workspace__page">
         <RouterView />
       </div>

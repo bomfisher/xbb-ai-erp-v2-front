@@ -21,6 +21,7 @@ const emit = defineEmits<{
 
 const localKeyword = ref(props.keyword)
 const localConditions = ref<ListFilterCondition[]>(buildDisplayConditions(props.filters, props.conditions, [], props.useSourceFieldType))
+const expanded = ref(false)
 
 const displayConditions = computed(() => localConditions.value)
 
@@ -50,6 +51,10 @@ function handleReset() {
   emit('update:keyword', '')
   emit('update:conditions', [])
   emit('reset')
+}
+
+function toggleExpanded() {
+  expanded.value = !expanded.value
 }
 
 function buildDisplayConditions(
@@ -138,24 +143,35 @@ function isBlank(value: string | undefined) {
 
 <template>
   <section class="list-page__filters filter-card compact-filter">
-    <div class="section-head list-page__section-head">
-      <h3>筛选条件</h3>
-      <p>筛选项由后端通用元数据接口统一下发。</p>
-    </div>
-
     <form class="list-page__filter-form" @submit.prevent="emit('submit')">
-      <label class="label-block list-page__filter-keyword">
-        <span>关键字</span>
-        <input
-          data-testid="filter-keyword"
-          class="field"
-          type="text"
-          :value="localKeyword"
-          @input="handleKeywordInput"
-        />
-      </label>
+      <div class="list-page__filter-toolbar">
+        <label class="list-page__filter-keyword">
+          <span class="sr-only">关键字</span>
+          <input
+            data-testid="filter-keyword"
+            class="field"
+            placeholder="搜索关键字"
+            type="text"
+            :value="localKeyword"
+            @input="handleKeywordInput"
+          />
+        </label>
+        <button
+          data-testid="filter-toggle"
+          class="ghost-btn list-page__filter-toggle"
+          type="button"
+          :aria-expanded="expanded"
+          @click="toggleExpanded"
+        >
+          {{ expanded ? '收起筛选' : '展开筛选' }}
+        </button>
+        <div class="list-page__filter-actions action-row">
+          <button class="brand-btn" type="submit">查询</button>
+          <button data-testid="filter-reset" class="ghost-btn" type="button" @click="handleReset">重置</button>
+        </div>
+      </div>
 
-      <div class="list-page__filter-condition-list">
+      <div v-if="expanded" class="list-page__filter-condition-list" data-testid="filter-condition-list">
         <ListFilterConditionRow
           v-for="condition in displayConditions"
           :key="condition.attr"
@@ -165,39 +181,64 @@ function isBlank(value: string | undefined) {
           @update="handleConditionUpdate(condition.attr, $event)"
         />
       </div>
-
-      <div class="list-page__filter-actions action-row">
-        <button class="brand-btn" type="submit">查询</button>
-        <button data-testid="filter-reset" class="ghost-btn" type="button" @click="handleReset">重置</button>
-      </div>
     </form>
   </section>
 </template>
 
 <style scoped>
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .list-page__filter-form {
   display: grid;
-  gap: 16px;
+  gap: 10px;
+}
+
+.list-page__filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .list-page__filter-keyword {
-  max-width: 420px;
+  width: min(220px, 28vw);
+}
+
+.list-page__filter-toggle {
+  white-space: nowrap;
 }
 
 .list-page__filter-condition-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 44px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 10px;
 }
 
 .list-page__filter-actions {
-  justify-content: flex-start;
+  margin-left: auto;
+  gap: 8px;
 }
 
-@media (max-width: 1200px) {
-  .list-page__filter-condition-list {
-    grid-template-columns: 1fr;
-    gap: 14px;
+@media (max-width: 720px) {
+  .list-page__filter-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .list-page__filter-keyword {
+    width: 100%;
+  }
+
+  .list-page__filter-actions {
+    margin-left: 0;
   }
 }
 </style>

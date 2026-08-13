@@ -2,6 +2,7 @@ export {
   ApiRequestError,
   apiClient,
   createApiClient,
+  setApiRequestErrorHandler,
   get,
   post,
   request,

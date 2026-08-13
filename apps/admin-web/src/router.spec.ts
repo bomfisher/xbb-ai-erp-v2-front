@@ -46,4 +46,16 @@ describe('admin router', () => {
     expect(router.resolve('/management/org/role-permissions').matched.at(-1)?.name).toBe('role-permission-page')
     expect(router.resolve('/management/org/role-permission/list').matched.at(-1)?.name).toBe('role-permission-list-page')
   })
+
+  it('registers purchase order list route', () => {
+    const router = createAdminRouter(createMemoryHistory())
+
+    expect(router.resolve('/purchase/purchaseOrder').matched.at(-1)?.name).toBe('purchase-purchase-order-list')
+  })
+
+  it('registers purchase inbound list route', () => {
+    const router = createAdminRouter(createMemoryHistory())
+
+    expect(router.resolve('/purchase/purchaseInbound').matched.at(-1)?.name).toBe('purchase-purchase-inbound-list')
+  })
 })

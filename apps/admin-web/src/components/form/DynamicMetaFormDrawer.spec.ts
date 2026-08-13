@@ -95,4 +95,26 @@ describe('DynamicMetaFormDrawer', () => {
 
     expect(resolveSelectionFill).not.toHaveBeenCalled()
   })
+
+  it('keeps the form visible when saving fails', async () => {
+    const wrapper = mount(DynamicMetaFormDrawer, {
+      props: {
+        open: true,
+        createTitle: '新建测试',
+        updateTitle: '编辑测试',
+        description: '字段由元数据驱动',
+        adapter: {
+          ...adapter,
+          saveAndSubmit: async () => { throw new Error('保存失败') },
+        },
+      },
+    })
+
+    await flushPromises()
+    await wrapper.get('[data-action="save-submit"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('input[data-field="main.name"]')).toBeTruthy()
+    expect(wrapper.text()).not.toContain('保存失败')
+  })
 })
