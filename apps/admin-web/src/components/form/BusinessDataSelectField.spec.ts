@@ -58,6 +58,30 @@ describe('BusinessDataSelectField', () => {
     )
   })
 
+  it('删空已选文本时同步清空真实值并发出清空事件', async () => {
+    postMock.mockImplementation((url: string) => {
+      if (url.endsWith('/getById')) {
+        return Promise.resolve({ id: 2001, label: 'SUP-001 杭州供应商' })
+      }
+      return Promise.resolve([])
+    })
+
+    const wrapper = mount(BusinessDataSelectField, {
+      props: {
+        modelValue: 2001,
+        dataField: 'main.supplierId',
+        config: { businessCode: 'SUPPLIER' },
+      },
+    })
+    await flushPromises()
+
+    await wrapper.get('input[data-field="main.supplierId"]').setValue('')
+    await flushPromises()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([null])
+    expect(wrapper.emitted('cleared')).toHaveLength(1)
+  })
+
   it('queries five default options on focus and limits the displayed options', async () => {
     postMock.mockResolvedValue(Array.from({ length: 6 }, (_, index) => ({ id: index + 1, label: `候选${index + 1}` })))
     const wrapper = mount(BusinessDataSelectField, {
@@ -142,6 +166,44 @@ describe('BusinessDataSelectField', () => {
     await flushPromises()
     expect(postMock).toHaveBeenCalledWith(
       '/erp/v1/purchase/purchaseOrder/businessSelect/dialogSearch',
+      expect.objectContaining({ corpid: 'demo-corp', keyword: '', pageNum: 1, pageSize: 20 }),
+    )
+  })
+
+  it('resolves customer URLs from businessCode', async () => {
+    postMock.mockResolvedValue({ list: [] })
+    const wrapper = mount(BusinessDataSelectField, {
+      props: {
+        modelValue: null,
+        dataField: 'main.customerId',
+        config: { businessCode: 'CUSTOMER' },
+      },
+    })
+
+    expect((wrapper.get('input[data-field="main.customerId"]').element as HTMLInputElement).placeholder).toBe('请选择客户')
+    await wrapper.get('[data-action="open-business-select"]').trigger('click')
+    await flushPromises()
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/masterData/customer/businessSelect/dialogSearch',
+      expect.objectContaining({ corpid: 'demo-corp', keyword: '', pageNum: 1, pageSize: 20 }),
+    )
+  })
+
+  it('resolves sales-order URLs from businessCode', async () => {
+    postMock.mockResolvedValue({ list: [] })
+    const wrapper = mount(BusinessDataSelectField, {
+      props: {
+        modelValue: null,
+        dataField: 'main.salesOrderId',
+        config: { businessCode: 'SALES_ORDER' },
+      },
+    })
+
+    expect((wrapper.get('input[data-field="main.salesOrderId"]').element as HTMLInputElement).placeholder).toBe('请选择销售订单')
+    await wrapper.get('[data-action="open-business-select"]').trigger('click')
+    await flushPromises()
+    expect(postMock).toHaveBeenCalledWith(
+      '/erp/v1/sales/salesOrder/businessSelect/dialogSearch',
       expect.objectContaining({ corpid: 'demo-corp', keyword: '', pageNum: 1, pageSize: 20 }),
     )
   })

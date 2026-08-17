@@ -10,11 +10,14 @@ const props = defineProps<{
   rowIndex?: number
   rowData?: Record<string, unknown>
   compact?: boolean
+  businessSelectContext?: Record<string, unknown>
 }>()
 
 const emit = defineEmits<{
   'selected-multiple': [options: BusinessSelectOption[]]
   selected: [option: BusinessSelectOption, field: HeaderField, rowIndex: number]
+  cleared: [field: HeaderField, rowIndex: number]
+  changed: [field: HeaderField, value: unknown, previousValue: unknown, rowIndex: number]
 }>()
 
 const fieldKind = computed(() => resolveFieldKind(props.field.fieldType))
@@ -28,11 +31,14 @@ const nativeInputStep = computed(() => fieldKind.value === 'datetime' ? '1' : is
 const temporalValue = computed(() => formatTemporalValue(value.value, fieldKind.value))
 
 function updateValue(nextValue: string | number | null) {
+  const previousValue = value.value
   if (props.rowData) {
     props.rowData[props.field.attr] = nextValue
+    emit('changed', props.field, nextValue, previousValue, props.rowIndex ?? 0)
     return
   }
   writeFieldValue(props.formData, props.field.attr, nextValue, props.rowIndex ?? 0)
+  emit('changed', props.field, nextValue, previousValue, props.rowIndex ?? 0)
 }
 
 function updateSwitchValue(nextChecked: boolean) {
@@ -95,6 +101,10 @@ function toggleCheckbox(option: string, checked: boolean) {
 
 function handleBusinessSelect(option: BusinessSelectOption) {
   if (option.linePatch) {
+    if (props.rowData) {
+      Object.assign(props.rowData, option.linePatch)
+      return
+    }
     Object.entries(option.linePatch).forEach(([fieldKey, fieldValue]) => {
       const attr = fieldKey.includes('.') ? fieldKey : `${props.field.attr.startsWith('items.') ? 'items' : 'main'}.${fieldKey}`
       writeFieldValue(props.formData, attr, fieldValue, props.rowIndex ?? 0)
@@ -108,6 +118,10 @@ function handleBusinessSelect(option: BusinessSelectOption) {
 
 function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
   emit('selected-multiple', options)
+}
+
+function handleBusinessSelectCleared() {
+  emit('cleared', props.field, props.rowIndex ?? 0)
 }
 </script>
 
@@ -227,10 +241,13 @@ function handleBusinessSelectMultiple(options: BusinessSelectOption[]) {
       :model-value="value as string | number | null"
       :data-field="field.attr"
       :config="field.businessSelectConfig"
+      :request-context="businessSelectContext"
       :disabled="field.editable !== 1"
       @update:model-value="updateValue"
       @selected="handleBusinessSelect"
+      @resolved="handleBusinessSelect"
       @selected-multiple="handleBusinessSelectMultiple"
+      @cleared="handleBusinessSelectCleared"
     />
 
     <div

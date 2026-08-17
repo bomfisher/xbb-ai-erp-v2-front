@@ -1,5 +1,5 @@
 import { post } from '@xbb-erp/api-sdk'
-import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem } from '../../../components/list/types'
+import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem, SaveItemPayload } from '../../../components/list/types'
 
 export const purchaseInboundBusinessContext = { corpid: 'demo-corp', userId: '115014265324309213', businessCode: 'PURCHASE_INBOUND' } as const
 
@@ -27,7 +27,11 @@ export function fetchPurchaseInboundListMeta() {
 
 export function fetchPurchaseInboundForm(id?: string | number) {
   const action = id === undefined ? 'addItem' : 'updateItem'
-  return post<{ headList: Array<Record<string, unknown>>; data: PurchaseInboundFormData }>(`/erp/v1/purchase/purchaseInbound/${action}`, { ...purchaseInboundBusinessContext, ...(id === undefined ? {} : { id }) })
+  return post<SaveItemPayload<PurchaseInboundFormData>>(`/erp/v1/purchase/purchaseInbound/${action}`, { ...purchaseInboundBusinessContext, ...(id === undefined ? {} : { id }) })
+}
+
+export function resolvePurchaseInboundSelectionFill(fieldAttr: string, referenceId: string | number) {
+  return post<{ patch: Record<string, unknown> }>('/erp/v1/purchase/purchaseInbound/selectionFill', { ...purchaseInboundBusinessContext, fieldAttr, referenceId })
 }
 
 export function savePurchaseInbound(formData: PurchaseInboundFormData, idempotentNo: string) {

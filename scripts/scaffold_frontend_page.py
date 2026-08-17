@@ -2,8 +2,10 @@
 """按页面规格幂等生成或升级 ERP 列表页、路由和页面注册表。"""
 
 import argparse
+import json
 import re
 from pathlib import Path
+from typing import Optional
 
 from page_spec import load_page_spec, required_string
 
@@ -44,7 +46,26 @@ def selection_fill_enabled(spec: dict[str, object]) -> bool:
     return value == "true"
 
 
-def drawer_template(spec: dict[str, object]) -> str:
+def grouped_form_enabled(field_metadata: Optional[Path]) -> bool:
+    if field_metadata is None:
+        return False
+    try:
+        metadata = json.loads(field_metadata.read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise ValueError(f"缺少字段元数据文件：{field_metadata}") from error
+    except json.JSONDecodeError as error:
+        raise ValueError(f"字段元数据不是有效 JSON：{field_metadata}") from error
+    if not isinstance(metadata, dict):
+        raise ValueError("字段元数据根节点必须是对象")
+    form_sections = metadata.get("formSections")
+    if form_sections is None:
+        return False
+    if not isinstance(form_sections, list):
+        raise ValueError("字段元数据 formSections 必须是数组")
+    return bool(form_sections)
+
+
+def drawer_template(spec: dict[str, object], grouped_form: bool = False) -> str:
     name = component_name(spec)
     feature = required_string(spec, "feature")
     title = optional_string(spec, "pageTitle", name)
@@ -56,6 +77,7 @@ def drawer_template(spec: dict[str, object]) -> str:
     draft_imports = f", fetch{name}DraftList, load{name}Draft, save{name}Draft" if draft_enabled else ""
     selection_fill_import = f", resolve{name}SelectionFill" if selection_fill_enabled(spec) else ""
     selection_fill_adapter = f"  resolveSelectionFill: resolve{name}SelectionFill,\n" if selection_fill_enabled(spec) else ""
+    description = "表单分区与字段由后端 formSections + headList 驱动。" if grouped_form else "表单字段由后端字段元数据驱动。"
     return f'''<script setup lang="ts">
 import DynamicMetaFormDrawer, {{ type DynamicFormAdapter }} from '../../../components/form/DynamicMetaFormDrawer.vue'
 import {{ fetch{name}Form, save{name}{draft_imports}{selection_fill_import}, type {name}FormData }} from './{feature}Api'
@@ -75,7 +97,7 @@ const adapter: DynamicFormAdapter = {{
     :record-id="recordId"
     create-title="新建{title}"
     update-title="编辑{title}"
-    description="表单字段由后端字段元数据驱动。"
+    description="{description}"
     :adapter="adapter"
     @close="emit('close')"
     @saved="emit('saved')"
@@ -211,13 +233,15 @@ async function handleDrawerSaved() {{
 '''
 
 
-def api_template(spec: dict[str, object]) -> str:
+def api_template(spec: dict[str, object], grouped_form: bool = False) -> str:
     name = component_name(spec)
     feature = required_string(spec, "feature")
     business_code = required_string(spec, "businessCode")
     api_prefix = required_string(spec, "apiPrefix")
+    form_section_type = ", FormSection" if grouped_form else ""
+    form_sections = " formSections?: FormSection[];" if grouped_form else ""
     return f'''import {{ post }} from '@xbb-erp/api-sdk'
-import type {{ FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem }} from '../../../components/list/types'
+import type {{ FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem{form_section_type} }} from '../../../components/list/types'
 
 export const {feature}BusinessContext = {{ corpid: 'demo-corp', userId: '115014265324309213', businessCode: '{business_code}' }} as const
 
@@ -245,7 +269,7 @@ export function fetch{name}ListMeta() {{
 
 export function fetch{name}Form(id?: string | number) {{
   const action = id === undefined ? 'addItem' : 'updateItem'
-  return post<{{ headList: Array<Record<string, unknown>>; data: {name}FormData }}>(`{api_prefix}/${{action}}`, {{ ...{feature}BusinessContext, ...(id === undefined ? {{}} : {{ id }}) }})
+  return post<{{ headList: Array<Record<string, unknown>>;{form_sections} data: {name}FormData }}>(`{api_prefix}/${{action}}`, {{ ...{feature}BusinessContext, ...(id === undefined ? {{}} : {{ id }}) }})
 }}
 
 export function save{name}(formData: {name}FormData, idempotentNo: string) {{
@@ -347,12 +371,12 @@ def validate_spec(spec: dict[str, object]) -> None:
     selection_fill_enabled(spec)
 
 
-def ensure_api_adapter(api_file: Path, spec: dict[str, object], apply: bool, upgrade_list_page: bool, plans: list[str]) -> None:
+def ensure_api_adapter(api_file: Path, spec: dict[str, object], apply: bool, upgrade_list_page: bool, plans: list[str], grouped_form: bool = False) -> None:
     if not api_file.exists():
         plans.append(f"创建 API Adapter：{api_file}")
         if apply:
             api_file.parent.mkdir(parents=True, exist_ok=True)
-            api_file.write_text(api_template(spec), encoding="utf-8")
+            api_file.write_text(api_template(spec, grouped_form), encoding="utf-8")
         return
     content = api_file.read_text(encoding="utf-8")
     marker = f"fetch{component_name(spec)}ListMeta"
@@ -362,7 +386,7 @@ def ensure_api_adapter(api_file: Path, spec: dict[str, object], apply: bool, upg
             api_file.write_text(content + api_metadata_extension(spec), encoding="utf-8")
 
 
-def ensure_page(project_root: Path, spec: dict[str, object], apply: bool, upgrade_list_page: bool, upgrade_form_drawer: bool, route_only: bool) -> list[str]:
+def ensure_page(project_root: Path, spec: dict[str, object], apply: bool, upgrade_list_page: bool, upgrade_form_drawer: bool, route_only: bool, grouped_form: bool = False) -> list[str]:
     validate_spec(spec)
     route_path = required_string(spec, "routePath")
     route_name = required_string(spec, "routeName")
@@ -399,15 +423,15 @@ def ensure_page(project_root: Path, spec: dict[str, object], apply: bool, upgrad
         if apply:
             page_file.write_text(component_template(spec), encoding="utf-8")
     if not drawer_file.exists() and not route_only:
-        plans.append(f"创建动态表单抽屉：{drawer_file}")
+        plans.append(f"创建{'分组模式' if grouped_form else '默认'}动态表单抽屉：{drawer_file}")
         if apply:
-            drawer_file.write_text(drawer_template(spec), encoding="utf-8")
+            drawer_file.write_text(drawer_template(spec, grouped_form), encoding="utf-8")
     elif upgrade_form_drawer and not route_only:
-        plans.append(f"升级动态表单抽屉：{drawer_file}")
+        plans.append(f"升级为{'分组模式' if grouped_form else '默认'}动态表单抽屉：{drawer_file}")
         if apply:
-            drawer_file.write_text(drawer_template(spec), encoding="utf-8")
+            drawer_file.write_text(drawer_template(spec, grouped_form), encoding="utf-8")
     if not route_only:
-        ensure_api_adapter(api_file, spec, apply, upgrade_list_page, plans)
+        ensure_api_adapter(api_file, spec, apply, upgrade_list_page, plans, grouped_form)
     registry_content = registry_file.read_text(encoding="utf-8")
     if registry_entry not in registry_content:
         plans.append(f"注册页面：{registry_file}")
@@ -435,7 +459,7 @@ def verify_route_registration(project_root: Path, spec: dict[str, object]) -> No
         raise ValueError("Vue Router 缺少目标路由")
 
 
-def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -> None:
+def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object], grouped_form: bool = False) -> None:
     source = page_file.read_text(encoding="utf-8")
     required_tokens = (
         "DynamicMetaListPage",
@@ -462,6 +486,8 @@ def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -
         raise ValueError(f"动态表单抽屉不应预设子档结构：{', '.join(leaked_structure)}")
     if "addItem" not in api_source or "updateItem" not in api_source:
         raise ValueError("API Adapter 缺少 addItem/updateItem 表单初始化链路")
+    if grouped_form and "formSections?: FormSection[]" not in api_source:
+        raise ValueError("分组模式 API Adapter 必须声明 formSections 响应契约")
     if "ListBaseVO<" not in api_source:
         raise ValueError("API Adapter 必须将列表接口响应声明为 ListBaseVO")
     if draft_mode(spec) == "CREATE_ONLY" and f"save{component_name(spec)}Draft" not in drawer_source:
@@ -469,7 +495,7 @@ def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -
     if draft_mode(spec) == "NONE" and "saveDraft" in drawer_source:
         raise ValueError("NONE 页面不应生成草稿能力")
     if selection_fill_enabled(spec):
-        required_selection_tokens = ("resolveSelectionFill", "selectionFill")
+        required_selection_tokens = ("resolve", "SelectionFill")
         if any(token not in drawer_source for token in ("resolveSelectionFill",)):
             raise ValueError("selectionFill 页面抽屉必须将回填方法注册到 DynamicFormAdapter")
         if any(token not in api_source for token in required_selection_tokens):
@@ -479,6 +505,7 @@ def verify_list_page(page_file: Path, api_file: Path, spec: dict[str, object]) -
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--spec", type=Path, required=True)
+    parser.add_argument("--field-metadata", type=Path, help="后端字段元数据；含非空 formSections 时生成分组模式抽屉")
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--upgrade-list-page", action="store_true", help="显式重建已有生成列表页的公共元数据接入")
@@ -486,9 +513,10 @@ def main() -> None:
     parser.add_argument("--route-only", action="store_true", help="仅为已有页面补齐 Vue Router 与页面注册表")
     args = parser.parse_args()
     spec = load_page_spec(args.spec)
+    grouped_form = grouped_form_enabled(args.field_metadata)
     if args.route_only and (args.upgrade_list_page or args.upgrade_form_drawer):
         raise ValueError("--route-only 不能与页面或抽屉升级参数同时使用")
-    plans = ensure_page(args.project_root.resolve(), spec, args.apply, args.upgrade_list_page, args.upgrade_form_drawer, args.route_only)
+    plans = ensure_page(args.project_root.resolve(), spec, args.apply, args.upgrade_list_page, args.upgrade_form_drawer, args.route_only, grouped_form)
     if plans:
         print("页面接入计划：")
         print("\n".join(f"- {plan}" for plan in plans))
@@ -500,7 +528,7 @@ def main() -> None:
         print("已有页面的 Vue Router 与页面注册表已完成接入")
         return
     page_file = args.project_root.resolve() / "apps/admin-web/src" / required_string(spec, "componentFile")
-    verify_list_page(page_file, page_file.parent / api_file_name(spec), spec)
+    verify_list_page(page_file, page_file.parent / api_file_name(spec), spec, grouped_form)
     print("前端列表页、公共元数据、路由和页面注册表已完成接入")
 
 

@@ -1,25 +1,43 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
+import type { BusinessSelectOption, FormSection, HeaderField, SaveItemFormData } from '../list/types'
 import { createEmptySectionRow, groupFieldsBySection, resolveFieldKind } from './formSchema'
 import DynamicFormField from './DynamicFormField.vue'
 import DynamicSubTableField from './DynamicSubTableField.vue'
 
 const props = defineProps<{
   headList: HeaderField[]
+  formSections?: FormSection[]
   formData: SaveItemFormData
+  getBusinessSelectContext?: (fieldAttr: string, formData: SaveItemFormData) => Record<string, unknown>
 }>()
 
 const emit = defineEmits<{
   selected: [option: BusinessSelectOption, field: HeaderField, rowIndex: number]
+  cleared: [field: HeaderField, rowIndex: number]
+  changed: [field: HeaderField, value: unknown, previousValue: unknown, rowIndex: number]
 }>()
 
 function forwardSelected(option: BusinessSelectOption, field: HeaderField, rowIndex: number) {
   emit('selected', option, field, rowIndex)
 }
 
-const sections = computed(() => groupFieldsBySection(props.headList))
+function forwardCleared(field: HeaderField, rowIndex: number) {
+  emit('cleared', field, rowIndex)
+}
+
+function forwardChanged(field: HeaderField, value: unknown, previousValue: unknown, rowIndex: number) {
+  emit('changed', field, value, previousValue, rowIndex)
+}
+
+const hasFormSections = computed(() => Boolean(props.formSections?.length))
+const sections = computed(() => groupFieldsBySection(props.headList, props.formSections))
 const subTableFields = computed(() => props.headList.filter(field => resolveFieldKind(field.fieldType) === 'sub-table'))
+const legacySections = computed(() => groupFieldsBySection(props.headList))
+
+function formGridStyle(columns?: number) {
+  return columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined
+}
 
 function sectionRows(sectionKey: string): Record<string, unknown>[] {
   const rows = (props.formData as Record<string, unknown>)[sectionKey]
@@ -36,7 +54,37 @@ function addSectionRow(sectionKey: string, fields: HeaderField[]) {
 
 <template>
   <div class="dynamic-form">
-    <section v-for="section in sections" :key="section.key" class="surface-card dynamic-form__section">
+    <template v-if="hasFormSections">
+      <section v-for="section in sections" :key="section.key" class="surface-card dynamic-form__section">
+        <details :open="section.collapsed !== true" class="dynamic-form__section-details">
+          <summary class="section-head"><h3>{{ section.title }}</h3></summary>
+          <div v-if="section.fields.some(field => resolveFieldKind(field.fieldType) !== 'sub-table')" class="form-grid" :style="formGridStyle(section.columns)">
+            <DynamicFormField
+              v-for="field in section.fields.filter(field => resolveFieldKind(field.fieldType) !== 'sub-table')"
+              :key="field.attr"
+              :field="field"
+              :business-select-context="getBusinessSelectContext?.(field.attr, formData)"
+              :form-data="formData"
+              @selected="forwardSelected"
+              @cleared="forwardCleared"
+              @changed="forwardChanged"
+            />
+          </div>
+          <DynamicSubTableField
+            v-for="field in section.fields.filter(field => resolveFieldKind(field.fieldType) === 'sub-table')"
+            :key="field.attr"
+            :field="field"
+            :form-data="formData"
+            :get-business-select-context="getBusinessSelectContext"
+            @cleared="forwardCleared"
+            @changed="forwardChanged"
+          />
+        </details>
+      </section>
+    </template>
+
+    <template v-else>
+    <section v-for="section in legacySections" :key="section.key" class="surface-card dynamic-form__section">
       <div class="section-head">
         <h3>{{ section.title }}</h3>
       </div>
@@ -48,7 +96,10 @@ function addSectionRow(sectionKey: string, fields: HeaderField[]) {
             :key="field.attr"
             :field="field"
             :form-data="formData"
+            :business-select-context="getBusinessSelectContext?.(field.attr, formData)"
             @selected="forwardSelected"
+            @cleared="forwardCleared"
+            @changed="forwardChanged"
           />
         </div>
       </template>
@@ -61,14 +112,43 @@ function addSectionRow(sectionKey: string, fields: HeaderField[]) {
         </div>
         <div v-if="sectionRows(section.key).length === 0" class="dynamic-form__section-empty">暂无{{ section.title }}</div>
         <div v-for="(_, rowIndex) in sectionRows(section.key)" :key="section.key + '-' + rowIndex" class="form-grid dynamic-form__row">
-            <DynamicFormField v-for="field in section.fields" :key="field.attr + '-' + rowIndex" :field="field" :form-data="formData" :row-index="rowIndex" @selected="forwardSelected" />
+            <DynamicFormField v-for="field in section.fields" :key="field.attr + '-' + rowIndex" :field="field" :form-data="formData" :row-index="rowIndex" :business-select-context="getBusinessSelectContext?.(field.attr, formData)" @selected="forwardSelected" @cleared="forwardCleared" @changed="forwardChanged" />
         </div>
       </template>
     </section>
 
     <section v-for="field in subTableFields" :key="field.attr" class="surface-card dynamic-form__section">
       <div class="section-head"><h3>{{ field.attrName }}</h3></div>
-      <DynamicSubTableField :field="field" :form-data="formData" />
+      <DynamicSubTableField :field="field" :form-data="formData" :get-business-select-context="getBusinessSelectContext" @cleared="forwardCleared" @changed="forwardChanged" />
     </section>
+    </template>
   </div>
 </template>
+
+<style scoped>
+.dynamic-form__section-details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.dynamic-form__section-details > summary::-webkit-details-marker {
+  display: none;
+}
+.dynamic-form__section-details > summary::before {
+  content: '▾';
+  display: inline-block;
+  margin-right: 8px;
+  transition: transform 180ms ease;
+}
+.dynamic-form__section-details:not([open]) > summary::before {
+  transform: rotate(-90deg);
+}
+.dynamic-form__section-details > .form-grid,
+.dynamic-form__section-details > .dynamic-sub-table-field {
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .dynamic-form__section-details > .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>

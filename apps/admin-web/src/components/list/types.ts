@@ -63,6 +63,15 @@ export type HeaderField = {
   selectionFillConfig?: SelectionFillConfig
 }
 
+export type FormSection = {
+  key: string
+  title: string
+  order: number
+  columns?: number
+  collapsed?: boolean
+  fields: string[]
+}
+
 export type FieldOptionItem = {
   itemCode?: string
   itemName?: string
@@ -117,5 +126,15 @@ export type SaveItemFormData = SaveItemExtData & {
 
 export type SaveItemPayload<T = SaveItemFormData> = {
   headList: HeaderField[]
+  formSections?: FormSection[]
+  linkageConfig?: FormLinkageConfig
   data: T
+}
+
+export type FormLinkageConfig = {
+  rowAmount?: { tableAttr: string; quantityAttr: string; unitPriceAttr: string; amountAttr: string }
+  aggregateAmount?: { tableAttr: string; amountAttr: string; targetAttr: string }
+  warehouseSync?: { headerAttr: string; tableAttr: string; itemAttr: string; message: string }
+  selectionQueryContexts?: Array<{ fieldAttr: string; contextAttr: string; paramName: string }>
+  clearRules?: Array<{ fieldAttr: string; patch: Record<string, unknown> }>
 }

@@ -1,5 +1,5 @@
 import { post } from '@xbb-erp/api-sdk'
-import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem } from '../../../components/list/types'
+import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem, SaveItemPayload } from '../../../components/list/types'
 
 export const purchaseOrderBusinessContext = { corpid: 'demo-corp', userId: '115014265324309213', businessCode: 'PURCHASE_ORDER' } as const
 
@@ -27,7 +27,7 @@ export function fetchPurchaseOrderListMeta() {
 
 export function fetchPurchaseOrderForm(id?: string | number) {
   const action = id === undefined ? 'addItem' : 'updateItem'
-  return post<{ headList: Array<Record<string, unknown>>; data: PurchaseOrderFormData }>(`/erp/v1/purchase/purchaseOrder/${action}`, { ...purchaseOrderBusinessContext, ...(id === undefined ? {} : { id }) })
+  return post<SaveItemPayload<PurchaseOrderFormData>>(`/erp/v1/purchase/purchaseOrder/${action}`, { ...purchaseOrderBusinessContext, ...(id === undefined ? {} : { id }) })
 }
 
 export function savePurchaseOrder(formData: PurchaseOrderFormData, idempotentNo: string) {

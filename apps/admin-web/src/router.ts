@@ -17,6 +17,11 @@ import PurchaseOrderListPage from './modules/purchase/purchaseOrder/PurchaseOrde
 
 import PurchaseInboundListPage from './modules/purchase/purchaseInbound/PurchaseInboundListPage.vue'
 
+import SalesOrderListPage from './modules/sales/salesOrder/SalesOrderListPage.vue'
+
+import SalesOutboundListPage from './modules/sales/salesOutbound/SalesOutboundListPage.vue'
+import StockQueryPage from './modules/inventory/stockQuery/StockQueryPage.vue'
+
 export function createAdminRouter(history: RouterHistory = createWebHistory()) {
   return createRouter({
     history,
@@ -85,6 +90,17 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
             name: 'purchase-purchase-inbound-list',
             component: PurchaseInboundListPage,
           },
+          {
+            path: 'sales/salesOrder',
+            name: 'sales-sales-order-list',
+            component: SalesOrderListPage,
+          },
+          {
+            path: 'sales/salesOutbound',
+            name: 'sales-sales-outbound-list',
+            component: SalesOutboundListPage,
+          },
+          { path: 'inventory/stockQuery', name: 'inventory-stock-query', component: StockQueryPage },
           {
             path: '',
             name: 'root',

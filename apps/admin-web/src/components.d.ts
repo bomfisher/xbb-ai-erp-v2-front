@@ -17,10 +17,17 @@ declare module 'vue' {
     DynamicMetaListPage: typeof import('./components/list/DynamicMetaListPage.vue')['default']
     DynamicSubTableField: typeof import('./components/form/DynamicSubTableField.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
+    ElCheckbox: typeof import('element-plus/es')['ElCheckbox']
     ElDatePicker: typeof import('element-plus/es')['ElDatePicker']
+    ElEmpty: typeof import('element-plus/es')['ElEmpty']
+    ElForm: typeof import('element-plus/es')['ElForm']
+    ElFormItem: typeof import('element-plus/es')['ElFormItem']
+    ElInput: typeof import('element-plus/es')['ElInput']
     ElInputNumber: typeof import('element-plus/es')['ElInputNumber']
     ElOption: typeof import('element-plus/es')['ElOption']
     ElSelect: typeof import('element-plus/es')['ElSelect']
+    ElTable: typeof import('element-plus/es')['ElTable']
+    ElTableColumn: typeof import('element-plus/es')['ElTableColumn']
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
     FormDrawerShell: typeof import('./components/form/FormDrawerShell.vue')['default']
     ListDataTable: typeof import('./components/list/ListDataTable.vue')['default']
@@ -35,5 +42,8 @@ declare module 'vue' {
     MenuTreeNode: typeof import('./components/menu/MenuTreeNode.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+  }
+  export interface GlobalDirectives {
+    vLoading: typeof import('element-plus/es')['ElLoadingDirective']
   }
 }

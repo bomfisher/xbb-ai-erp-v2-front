@@ -51,6 +51,17 @@ describe('formSchema', () => {
     expect(sections[2].title).toBe('addresses')
   })
 
+  it('uses form sections when they are returned by the backend', () => {
+    const sections = groupFieldsBySection(headList, [
+      { key: 'address', title: '地址信息', order: 20, fields: ['addresses.detailAddress'] },
+      { key: 'basic', title: '基本信息', order: 10, columns: 2, fields: ['main.customerName'] },
+    ])
+
+    expect(sections.map(section => section.key)).toEqual(['basic', 'address', 'other'])
+    expect(sections[0].columns).toBe(2)
+    expect(sections[2].fields.map(field => field.attr)).toEqual(['contacts.contactName'])
+  })
+
   it('reads nested object and array values by attr path', () => {
     expect(readFieldValue(payload.data, 'main.customerName')).toBe('杭州客户')
     expect(readFieldValue(payload.data, 'contacts.contactName', 0)).toBe('张三')

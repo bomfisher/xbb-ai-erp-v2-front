@@ -1,4 +1,4 @@
-import type { ApiEnvelope, HeaderField, SaveItemFormData } from '../list/types'
+import type { ApiEnvelope, FormSection, HeaderField, SaveItemFormData } from '../list/types'
 
 export type FormSectionKey = string
 export type FormSectionRow = Record<string, unknown>
@@ -7,6 +7,8 @@ export type FormFieldKind = 'text' | 'integer-number' | 'decimal-number' | 'date
 export type FormSectionDescriptor = {
   key: FormSectionKey
   title: string
+  columns?: number
+  collapsed?: boolean
   fields: HeaderField[]
 }
 
@@ -14,7 +16,11 @@ export function unwrapApiEnvelope<T>(payload: ApiEnvelope<T>): T {
   return payload.data
 }
 
-export function groupFieldsBySection(fields: HeaderField[]): FormSectionDescriptor[] {
+export function groupFieldsBySection(fields: HeaderField[], formSections?: FormSection[]): FormSectionDescriptor[] {
+  if (formSections?.length) {
+    return groupFieldsByFormSections(fields, formSections)
+  }
+
   const grouped = new Map<string, HeaderField[]>()
 
   for (const field of fields) {
@@ -34,6 +40,34 @@ export function groupFieldsBySection(fields: HeaderField[]): FormSectionDescript
     title: key === 'main' ? '基础信息' : key,
     fields: sectionFields,
   }))
+}
+
+function groupFieldsByFormSections(fields: HeaderField[], formSections: FormSection[]): FormSectionDescriptor[] {
+  const fieldsByAttr = new Map(fields.map(field => [field.attr, field]))
+  const assignedAttrs = new Set<string>()
+  const sections: FormSectionDescriptor[] = formSections
+    .map((section, index) => ({ section, index }))
+    .sort((left, right) => left.section.order - right.section.order || left.index - right.index)
+    .map(({ section }) => {
+      const sectionFields = section.fields
+        .map(attr => fieldsByAttr.get(attr))
+        .filter((field): field is HeaderField => Boolean(field))
+      sectionFields.forEach(field => assignedAttrs.add(field.attr))
+      return {
+        key: section.key,
+        title: section.title,
+        columns: section.columns,
+        collapsed: section.collapsed,
+        fields: sectionFields,
+      }
+    })
+    .filter(section => section.fields.length > 0)
+
+  const remainingFields = fields.filter(field => !assignedAttrs.has(field.attr))
+  if (remainingFields.length) {
+    sections.push({ key: 'other', title: '其他信息', fields: remainingFields })
+  }
+  return sections
 }
 
 export function readFieldValue(source: SaveItemFormData, attr: string, rowIndex = 0): unknown {
@@ -76,6 +110,7 @@ export function createDefaultSectionState() {
 export function writeFieldValue(source: SaveItemFormData, attr: string, value: unknown, rowIndex = 0) {
   const [sectionKey, fieldKey] = attr.split('.')
   if (!fieldKey) {
+    ;(source as Record<string, unknown>)[sectionKey] = value
     return
   }
 

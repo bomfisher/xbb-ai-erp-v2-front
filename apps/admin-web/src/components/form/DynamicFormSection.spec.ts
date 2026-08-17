@@ -129,4 +129,23 @@ describe('DynamicFormSection', () => {
 
     expect(wrapper.text()).toContain('联系人')
   })
+
+  it('uses returned form sections and renders sub tables in their configured group', () => {
+    const wrapper = mount(DynamicFormSection, {
+      props: {
+        headList: [
+          headList[0],
+          { attr: 'items', attrName: '商品信息', fieldType: '49', required: 0, editable: 1, itemList: [], subField: [] },
+        ],
+        formSections: [
+          { key: 'items', title: '商品信息', order: 20, fields: ['items'] },
+          { key: 'basic', title: '基本信息', order: 10, fields: ['main.customerName'] },
+        ],
+        formData: createFormData({ items: [] }),
+      },
+    })
+
+    expect(wrapper.findAll('.dynamic-form__section h3').map(node => node.text())).toEqual(['基本信息', '商品信息'])
+    expect(wrapper.find('[data-action="add-sub-row-items"]').exists()).toBe(true)
+  })
 })

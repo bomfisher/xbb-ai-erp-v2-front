@@ -9,6 +9,7 @@ const props = withDefaults(defineProps<{
   modelValue: string | number | null | undefined
   dataField: string
   config: BusinessSelectConfig
+  requestContext?: Record<string, unknown>
   disabled?: boolean
 }>(), {
   disabled: false,
@@ -18,6 +19,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | number | null]
   selected: [option: BusinessSelectOption]
   'selected-multiple': [options: BusinessSelectOption[]]
+  resolved: [option: BusinessSelectOption]
+  cleared: []
 }>()
 
 const keyword = ref('')
@@ -43,13 +46,18 @@ watch(
   async value => {
     if (value === null || value === undefined || value === '') {
       displayText.value = ''
+      keyword.value = ''
+      quickOptions.value = []
+      lastQuickSearchKeyword.value = null
       return
     }
     const option = await postJson<BusinessSelectOption | null>(provider.value.getByIdUrl, {
       ...businessSelectRequestContext,
+      ...props.requestContext,
       id: value,
     })
     displayText.value = option?.label ?? option?.name ?? option?.code ?? ''
+    if (option) emit('resolved', option)
   },
   { immediate: true },
 )
@@ -73,6 +81,7 @@ async function searchQuickOptions(searchKeyword: string) {
   const requestId = ++quickSearchRequestId.value
   const options = await postJson<BusinessSelectOption[]>(provider.value.quickSearchUrl, {
     ...businessSelectRequestContext,
+    ...props.requestContext,
     keyword: searchKeyword,
     pageSize: 5,
   })
@@ -82,7 +91,12 @@ async function searchQuickOptions(searchKeyword: string) {
 }
 
 function handleKeywordInput(event: Event) {
-  keyword.value = (event.target as HTMLInputElement).value
+  const nextKeyword = (event.target as HTMLInputElement).value
+  if (nextKeyword === '' && hasValue.value) {
+    clearSelection()
+    return
+  }
+  keyword.value = nextKeyword
   void handleQuickSearch()
 }
 
@@ -137,6 +151,7 @@ async function searchDialogOptions() {
   try {
     const result = await postJson<BusinessSelectDialogResult>(provider.value.dialogSearchUrl, {
       ...businessSelectRequestContext,
+      ...props.requestContext,
       keyword: dialogKeyword.value.trim(),
       pageNum: 1,
       pageSize: 20,
@@ -172,6 +187,7 @@ function clearSelection() {
   quickOptions.value = []
   lastQuickSearchKeyword.value = null
   emit('update:modelValue', null)
+  emit('cleared')
 }
 
 function defaultDialogHeaders(): HeaderField[] {
@@ -301,6 +317,7 @@ async function postJson<T>(url: string, payload: unknown) {
 
 <style scoped>
 .business-select-field {
+  position: relative;
   display: grid;
   gap: 8px;
 }

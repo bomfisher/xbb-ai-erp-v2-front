@@ -69,6 +69,22 @@ const purchaseOrderProvider: BusinessSelectProvider = {
   dialogTitle: '选择采购订单',
 }
 
+const customerProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/masterData/customer/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/masterData/customer/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/masterData/customer/businessSelect/getById',
+  placeholder: '请选择客户',
+  dialogTitle: '选择客户',
+}
+
+const salesOrderProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/sales/salesOrder/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/sales/salesOrder/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/sales/salesOrder/businessSelect/getById',
+  placeholder: '请选择销售订单',
+  dialogTitle: '选择销售订单',
+}
+
 const providers: Record<string, BusinessSelectProvider> = {
   member: memberProvider,
   'member:default': memberProvider,
@@ -79,6 +95,8 @@ const providers: Record<string, BusinessSelectProvider> = {
   WAREHOUSE: warehouseProvider,
   PRODUCT_SKU: productSkuProvider,
   PURCHASE_ORDER: purchaseOrderProvider,
+  CUSTOMER: customerProvider,
+  SALES_ORDER: salesOrderProvider,
   supplier: supplierProvider,
   'product-sku': productSkuProvider,
   ORG_MEMBER: memberProvider,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { Delete, Plus } from '@element-plus/icons-vue'
 import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
 import DynamicFormField from './DynamicFormField.vue'
@@ -8,9 +8,15 @@ const props = withDefaults(defineProps<{
   field: HeaderField
   formData: SaveItemFormData
   disabled?: boolean
+  getBusinessSelectContext?: (fieldAttr: string, formData: SaveItemFormData) => Record<string, unknown>
 }>(), {
   disabled: false,
 })
+
+const emit = defineEmits<{
+  cleared: [field: HeaderField, rowIndex: number]
+  changed: [field: HeaderField, value: unknown, previousValue: unknown, rowIndex: number]
+}>()
 
 const subFields = computed(() => props.field.subField ?? [])
 const rows = computed(() => {
@@ -36,6 +42,10 @@ function createRow() {
 function addRow() {
   ensureRows().push(createRow())
 }
+
+watch(() => rows.value.length, rowCount => {
+  if (rowCount === 0 && subFields.value.some(field => field.fieldType === '50')) addRow()
+}, { immediate: true })
 
 function removeRow(rowIndex: number) {
   ensureRows().splice(rowIndex, 1)
@@ -74,6 +84,14 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
     applySelection(row, subField, option)
     collection.push(row)
   })
+}
+
+function handleCleared(field: HeaderField, rowIndex: number) {
+  emit('cleared', field, rowIndex)
+}
+
+function handleChanged(field: HeaderField, value: unknown, previousValue: unknown, rowIndex: number) {
+  emit('changed', field, value, previousValue, rowIndex)
 }
 </script>
 
@@ -134,11 +152,14 @@ function handleSelectedMultiple(options: BusinessSelectOption[], subField: Heade
             <td v-for="subField in subFields" :key="`${subField.attr}-${rowIndex}`">
               <DynamicFormField
                 :field="subField"
+                :business-select-context="getBusinessSelectContext?.(subField.attr, formData)"
                 :form-data="formData"
                 :row-index="rowIndex"
                 :row-data="row"
                 compact
                 @selected-multiple="handleSelectedMultiple($event, subField, rowIndex)"
+                @cleared="handleCleared(subField, rowIndex)"
+                @changed="handleChanged"
               />
             </td>
           </tr>

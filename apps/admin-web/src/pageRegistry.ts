@@ -8,6 +8,9 @@ import WarehouseListPage from './modules/masterData/warehouse/WarehouseListPage.
 import ProductSpuListPage from './modules/masterData/productSpu/ProductSpuListPage.vue'
 import PurchaseOrderListPage from './modules/purchase/purchaseOrder/PurchaseOrderListPage.vue'
 import PurchaseInboundListPage from './modules/purchase/purchaseInbound/PurchaseInboundListPage.vue'
+import SalesOrderListPage from './modules/sales/salesOrder/SalesOrderListPage.vue'
+import SalesOutboundListPage from './modules/sales/salesOutbound/SalesOutboundListPage.vue'
+import StockQueryPage from './modules/inventory/stockQuery/StockQueryPage.vue'
 export const pageRegistry = {
   'management/org/structure/list': OrgStructurePage,
   'management/org/role-permission/list': RolePermissionPage,
@@ -19,6 +22,9 @@ export const pageRegistry = {
   'masterData/productSpu/list': ProductSpuListPage,
   'purchase/purchaseOrder/list': PurchaseOrderListPage,
   'purchase/purchaseInbound/list': PurchaseInboundListPage,
+  'sales/salesOrder/list': SalesOrderListPage,
+  'sales/salesOutbound/list': SalesOutboundListPage,
+  'inventory/stockQuery/list': StockQueryPage,
 } as const
 
 export type RegisteredPagePath = keyof typeof pageRegistry

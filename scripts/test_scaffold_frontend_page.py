@@ -1,5 +1,7 @@
 import importlib.util
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -78,6 +80,31 @@ class ScaffoldFrontendPageTest(unittest.TestCase):
             self.assertIn(token, source)
         for token in ("itemFields", "addItemRow", "添加明细"):
             self.assertNotIn(token, source)
+
+    def test_field_metadata_form_sections_enable_grouped_drawer_generation(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            metadata = Path(temp_dir) / "field-metadata.json"
+            metadata.write_text(json.dumps({
+                "formSections": [{"key": "basic", "title": "基本信息", "order": 10, "fields": ["main.itemNo"]}],
+            }), encoding="utf-8")
+            self.assertTrue(scaffold.grouped_form_enabled(metadata))
+
+        spec = {
+            "module": "masterData", "feature": "demo", "pageRole": "ROOT_PAGE",
+            "routePath": "/masterData/demo", "routeName": "master-data-demo-list",
+            "componentPath": "masterData/demo/list", "registryKey": "masterData/demo/list",
+            "businessCode": "DEMO", "moduleApiName": "masterData", "businessName": "demo",
+            "apiPrefix": "/erp/v1/masterData/demo", "componentName": "Demo",
+            "componentFile": "modules/masterData/demo/DemoListPage.vue",
+        }
+        self.assertIn("formSections?: FormSection[]", scaffold.api_template(spec, grouped_form=True))
+        self.assertIn("formSections + headList", scaffold.drawer_template(spec, grouped_form=True))
+
+    def test_field_metadata_without_form_sections_uses_default_drawer_generation(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            metadata = Path(temp_dir) / "field-metadata.json"
+            metadata.write_text(json.dumps({"fields": []}), encoding="utf-8")
+            self.assertFalse(scaffold.grouped_form_enabled(metadata))
 
     def test_selection_fill_spec_generates_business_adapter_and_api(self):
         spec = {

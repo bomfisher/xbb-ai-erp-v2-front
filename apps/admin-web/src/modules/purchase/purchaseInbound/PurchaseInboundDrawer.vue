@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import DynamicMetaFormDrawer, { type DynamicFormAdapter } from '../../../components/form/DynamicMetaFormDrawer.vue'
-import { fetchPurchaseInboundForm, savePurchaseInbound, fetchPurchaseInboundDraftList, loadPurchaseInboundDraft, savePurchaseInboundDraft, type PurchaseInboundFormData } from './purchaseInboundApi'
+import { fetchPurchaseInboundForm, savePurchaseInbound, fetchPurchaseInboundDraftList, loadPurchaseInboundDraft, resolvePurchaseInboundSelectionFill, savePurchaseInboundDraft, type PurchaseInboundFormData } from './purchaseInboundApi'
 
 defineProps<{ open: boolean; recordId?: string | number }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 
 const adapter: DynamicFormAdapter = {
   loadForm: async recordId => fetchPurchaseInboundForm(recordId) as any,
+  resolveSelectionFill: resolvePurchaseInboundSelectionFill,
   saveAndSubmit: (formData, idempotentNo) => savePurchaseInbound(formData as PurchaseInboundFormData, idempotentNo),
   saveDraft: (formData, draftMeta) => savePurchaseInboundDraft(formData as PurchaseInboundFormData, draftMeta),
   listDrafts: fetchPurchaseInboundDraftList,
