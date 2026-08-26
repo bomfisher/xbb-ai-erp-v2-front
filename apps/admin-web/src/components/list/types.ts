@@ -23,6 +23,13 @@ export type BusinessSelectOption = {
   linePatch?: Record<string, unknown>
 }
 
+export type ProductSelectConfig = {
+  productType: string
+  businessCode?: string
+  sourceMode?: 'MASTER_ONLY' | 'UPSTREAM_ONLY' | 'MIXED'
+  defaultSource?: 'MASTER_DATA' | 'UPSTREAM_DOCUMENT'
+}
+
 export type BusinessSelectDialogResult = {
   headList?: HeaderField[]
   list: BusinessSelectOption[]
@@ -60,6 +67,7 @@ export type HeaderField = {
   itemList: FieldOptionItem[]
   subField?: HeaderField[]
   businessSelectConfig?: BusinessSelectConfig
+  productSelectConfig?: ProductSelectConfig
   selectionFillConfig?: SelectionFillConfig
 }
 
@@ -134,7 +142,20 @@ export type SaveItemPayload<T = SaveItemFormData> = {
 export type FormLinkageConfig = {
   rowAmount?: { tableAttr: string; quantityAttr: string; unitPriceAttr: string; amountAttr: string }
   aggregateAmount?: { tableAttr: string; amountAttr: string; targetAttr: string }
+  invoiceAmount?: {
+    tableAttr: string
+    quantityAttr: string
+    unitPriceAttr: string
+    taxRateAttr: string
+    untaxedAmountAttr: string
+    taxAmountAttr: string
+    amountAttr: string
+    untaxedTargetAttr: string
+    taxTargetAttr: string
+    amountTargetAttr: string
+  }
   warehouseSync?: { headerAttr: string; tableAttr: string; itemAttr: string; message: string }
+  itemStock?: { tableAttr: string; skuAttr: string; warehouseAttr: string; stockAttr: string }
   selectionQueryContexts?: Array<{ fieldAttr: string; contextAttr: string; paramName: string }>
   clearRules?: Array<{ fieldAttr: string; patch: Record<string, unknown> }>
 }

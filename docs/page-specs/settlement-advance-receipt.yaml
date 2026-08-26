@@ -1,0 +1,25 @@
+module: settlement
+feature: advanceReceipt
+pageRole: ROOT_PAGE
+routePath: /settlement/advanceReceipt
+routeName: settlement-advance-receipt
+componentPath: settlement/advanceReceipt/list
+registryKey: settlement/advanceReceipt/list
+moduleApiName: settlement
+businessName: advanceReceipt
+componentName: AdvanceReceipt
+componentFile: modules/settlement/advanceReceipt/AdvanceReceiptListPage.vue
+pageTitle: 预收款
+listTitle: 预收款
+listDescription: 展示客户预收款。
+businessCode: ADVANCE_RECEIPT
+apiPrefix: /erp/v1/settlement/advanceReceipt
+selectionFill: false
+draftMode: CREATE_ONLY
+menu:
+  provisioning: MANUAL
+  menuName: 预收款
+  parentMenuCode: settlement
+  permissionCodes: settlement:advance-receipt:view,settlement:advance-receipt:save
+  routePath: settlement/advanceReceipt
+  componentPath: settlement/advanceReceipt/list

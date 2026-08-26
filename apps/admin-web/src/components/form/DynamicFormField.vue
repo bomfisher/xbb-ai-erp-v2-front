@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BusinessDataSelectField from './BusinessDataSelectField.vue'
+import InvoiceSourceField from '../../modules/sales/salesInvoice/InvoiceSourceField.vue'
 import type { BusinessSelectOption, HeaderField, SaveItemFormData } from '../list/types'
 import { readFieldValue, resolveFieldKind, writeFieldValue } from './formSchema'
 
@@ -11,6 +12,12 @@ const props = defineProps<{
   rowData?: Record<string, unknown>
   compact?: boolean
   businessSelectContext?: Record<string, unknown>
+  invoiceSourceApi?: {
+    listDocuments: (sourceType: string, counterpartyId?: string | number) => Promise<Array<{ id: string | number; documentNo: string; customerId?: string | number; supplierId?: string | number }>>
+    previewDocument: (sourceType: string, sourceId: string | number) => Promise<{ customerId?: string | number; supplierId?: string | number; lines: Record<string, unknown>[] }>
+    sourceOptions?: Array<{ label: string; value: string }>
+    counterparty: 'customer' | 'supplier'
+  }
 }>()
 
 const emit = defineEmits<{
@@ -21,7 +28,20 @@ const emit = defineEmits<{
 }>()
 
 const fieldKind = computed(() => resolveFieldKind(props.field.fieldType))
+const selectConfig = computed(() => props.field.productSelectConfig
+  ? { ...props.field.businessSelectConfig, businessCode: props.field.productSelectConfig.businessCode }
+  : props.field.businessSelectConfig)
 const value = computed(() => props.rowData?.[props.field.attr] ?? readFieldValue(props.formData, props.field.attr, props.rowIndex ?? 0))
+const isSourceProductLine = computed(() => Boolean(
+  props.field.productSelectConfig
+  && props.rowData?.sourceType
+  && props.rowData.sourceId != null
+  && props.rowData.sourceLineId != null,
+))
+const sourceProductDisplay = computed(() => {
+  const productName = props.rowData?.productName
+  return productName == null ? String(value.value ?? '') : String(productName)
+})
 const radioValue = computed(() => String(value.value ?? '0'))
 const switchValue = computed(() => String(value.value ?? '0') === '1')
 const selectedValues = computed(() => Array.isArray(value.value) ? value.value.map(String) : String(value.value ?? '').split(',').filter(Boolean))
@@ -103,12 +123,12 @@ function handleBusinessSelect(option: BusinessSelectOption) {
   if (option.linePatch) {
     if (props.rowData) {
       Object.assign(props.rowData, option.linePatch)
-      return
+    } else {
+      Object.entries(option.linePatch).forEach(([fieldKey, fieldValue]) => {
+        const attr = fieldKey.includes('.') ? fieldKey : `${props.field.attr.startsWith('items.') ? 'items' : 'main'}.${fieldKey}`
+        writeFieldValue(props.formData, attr, fieldValue, props.rowIndex ?? 0)
+      })
     }
-    Object.entries(option.linePatch).forEach(([fieldKey, fieldValue]) => {
-      const attr = fieldKey.includes('.') ? fieldKey : `${props.field.attr.startsWith('items.') ? 'items' : 'main'}.${fieldKey}`
-      writeFieldValue(props.formData, attr, fieldValue, props.rowIndex ?? 0)
-    })
   } else if (props.field.attr.endsWith('Id')) {
     const labelAttr = props.field.attr.slice(0, -2) + 'Label'
     writeFieldValue(props.formData, labelAttr, option.label ?? option.name ?? option.code ?? '', props.rowIndex ?? 0)
@@ -126,10 +146,11 @@ function handleBusinessSelectCleared() {
 </script>
 
 <template>
-  <div :class="['label-block', 'dynamic-form__field', { 'dynamic-form__field--compact': compact }]">
+  <div :class="['label-block', 'dynamic-form__field', { 'dynamic-form__field--compact': compact, 'dynamic-form__field--readonly': field.editable !== 1 }]" :title="field.editable !== 1 ? '系统带出字段，不允许编辑' : undefined">
     <label v-if="!compact">
       {{ field.attrName }}
       <span v-if="field.required === 1" class="dynamic-form__required">*</span>
+      <span v-if="field.editable !== 1" class="dynamic-form__readonly-badge">系统带出</span>
     </label>
 
     <input
@@ -236,11 +257,22 @@ function handleBusinessSelectCleared() {
       <span class="dynamic-form__switch-label">{{ switchValue ? '启用' : '关闭' }}</span>
     </div>
 
+    <input
+      v-else-if="fieldKind === 'business-select' && isSourceProductLine"
+      :aria-label="field.attrName"
+      :data-field="field.attr"
+      class="field"
+      :title="'由来源单据带入，不允许替换为基础产品'"
+      :value="sourceProductDisplay"
+      disabled
+      type="text"
+    />
+
     <BusinessDataSelectField
-      v-else-if="fieldKind === 'business-select' && field.businessSelectConfig"
+      v-else-if="fieldKind === 'business-select' && selectConfig"
       :model-value="value as string | number | null"
       :data-field="field.attr"
-      :config="field.businessSelectConfig"
+      :config="selectConfig"
       :request-context="businessSelectContext"
       :disabled="field.editable !== 1"
       @update:model-value="updateValue"
@@ -249,6 +281,18 @@ function handleBusinessSelectCleared() {
       @selected-multiple="handleBusinessSelectMultiple"
       @cleared="handleBusinessSelectCleared"
     />
+
+    <InvoiceSourceField
+      v-else-if="fieldKind === 'invoice-source' && invoiceSourceApi"
+      :disabled="field.editable !== 1"
+      :form-data="formData"
+      :list-documents="invoiceSourceApi.listDocuments"
+      :preview-document="invoiceSourceApi.previewDocument"
+      :source-options="invoiceSourceApi.sourceOptions"
+      :counterparty="invoiceSourceApi.counterparty"
+    />
+
+    <p v-else-if="fieldKind === 'invoice-source'" class="dynamic-form__field-hint">当前业务尚未配置开票来源能力。</p>
 
     <div
       v-else-if="fieldKind === 'business-select'"
@@ -271,6 +315,27 @@ function handleBusinessSelectCleared() {
 </template>
 
 <style scoped>
+.dynamic-form__field--readonly :deep(.field),
+.dynamic-form__field--readonly :deep(.business-select-field__input) {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.dynamic-form__readonly-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 1px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #64748b !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+
 .dynamic-form__switch-row {
   display: flex;
   align-items: center;

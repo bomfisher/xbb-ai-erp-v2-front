@@ -2,7 +2,11 @@
 import DynamicMetaFormDrawer, { type DynamicFormAdapter } from '../../../components/form/DynamicMetaFormDrawer.vue'
 import { fetchPurchaseInboundForm, savePurchaseInbound, fetchPurchaseInboundDraftList, loadPurchaseInboundDraft, resolvePurchaseInboundSelectionFill, savePurchaseInboundDraft, type PurchaseInboundFormData } from './purchaseInboundApi'
 
-defineProps<{ open: boolean; recordId?: string | number }>()
+const props = defineProps<{
+  open: boolean
+  recordId?: string | number
+  sourceOrderId?: string | number
+}>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 
 const adapter: DynamicFormAdapter = {
@@ -19,6 +23,8 @@ const adapter: DynamicFormAdapter = {
   <DynamicMetaFormDrawer
     :open="open"
     :record-id="recordId"
+    :initial-selection="props.sourceOrderId === undefined ? undefined : { fieldAttr: 'main.purchaseOrderId', referenceId: props.sourceOrderId }"
+    :readonly-field-attrs="props.sourceOrderId === undefined ? [] : ['main.purchaseOrderId', 'main.supplierId']"
     create-title="新建采购入库单"
     update-title="编辑采购入库单"
     description="表单字段由后端字段元数据驱动。"

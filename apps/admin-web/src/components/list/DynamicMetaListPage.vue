@@ -28,6 +28,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'top-action': [button: ListButtonItem]
   'row-action': [payload: { actionCode: string; row: ListRow }]
+  'selection-change': [rows: ListRow[]]
 }>()
 
 const loading = ref(true)
@@ -109,9 +110,12 @@ defineExpose({ reload })
         :title="tableTitle"
         :description="tableDescription"
         @row-action="emit('row-action', $event)"
+        @selection-change="emit('selection-change', $event)"
       >
         <template #header-actions>
-          <ListTableHeaderActions :buttons="topButtons" @action="emit('top-action', $event)" />
+          <slot name="header-actions" :buttons="topButtons">
+            <ListTableHeaderActions :buttons="topButtons" @action="emit('top-action', $event)" />
+          </slot>
         </template>
       </ListDataTable>
 

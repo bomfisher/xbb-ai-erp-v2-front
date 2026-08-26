@@ -146,6 +146,7 @@ describe('DynamicFormSection', () => {
     })
 
     expect(wrapper.findAll('.dynamic-form__section h3').map(node => node.text())).toEqual(['基本信息', '商品信息'])
+    expect(wrapper.find('details').exists()).toBe(false)
     expect(wrapper.find('[data-action="add-sub-row-items"]').exists()).toBe(true)
   })
 })

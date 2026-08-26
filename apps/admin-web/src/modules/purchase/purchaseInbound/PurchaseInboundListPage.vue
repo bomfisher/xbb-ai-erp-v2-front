@@ -1,19 +1,57 @@
 <script setup lang="ts">
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { ref } from 'vue'
 import DynamicMetaListPage from '../../../components/list/DynamicMetaListPage.vue'
 import PurchaseInboundDrawer from './PurchaseInboundDrawer.vue'
-import { fetchPurchaseInboundListPage, fetchPurchaseInboundListMeta } from './purchaseInboundApi'
+import { auditPurchaseInbound, fetchPurchaseInboundListPage, fetchPurchaseInboundListMeta, unauditPurchaseInbound } from './purchaseInboundApi'
 import type { ListButtonItem } from '../../../components/list/types'
 
 const listPage = ref<InstanceType<typeof DynamicMetaListPage>>()
 const drawerOpen = ref(false)
 const editingId = ref<string | number | undefined>()
+const selectedInbounds = ref<Array<{ id: string | number }>>([])
 
-function handleHeaderAction(button: ListButtonItem) {
+async function handleHeaderAction(button: ListButtonItem) {
   if (button.buttonCode === 'ADD' || button.actionCode === 'ADD') {
     editingId.value = undefined
     drawerOpen.value = true
+    return
   }
+
+  const selectedInbound = requireSingleInbound()
+  if (selectedInbound === undefined) {
+    return
+  }
+  if (button.actionCode === 'AUDIT') {
+    await executeAuditAction('audit', selectedInbound.id)
+  }
+  if (button.actionCode === 'UNAUDIT') {
+    await executeAuditAction('unaudit', selectedInbound.id)
+  }
+}
+
+function handleSelectionChange(rows: Array<{ id: string | number }>) {
+  selectedInbounds.value = rows
+}
+
+function requireSingleInbound() {
+  if (selectedInbounds.value.length !== 1) {
+    ElMessage.warning('请先且仅选择一条采购入库单。')
+    return undefined
+  }
+  return selectedInbounds.value[0]
+}
+
+async function executeAuditAction(action: 'audit' | 'unaudit', id: string | number) {
+  const label = action === 'audit' ? '审核并确认入库' : '反审核'
+  await ElMessageBox.confirm(`确认${label}该采购入库单吗？`, `${label}确认`, { type: 'warning' })
+  if (action === 'audit') {
+    await auditPurchaseInbound(id)
+  } else {
+    await unauditPurchaseInbound(id)
+  }
+  ElMessage.success(`${label}成功。`)
+  await listPage.value?.reload()
 }
 
 function handleRowAction(payload: { actionCode: string; row: { id: string | number } }) {
@@ -45,6 +83,7 @@ async function handleDrawerSaved() {
       :fetch-meta="fetchPurchaseInboundListMeta"
       :fetch-list="fetchPurchaseInboundListPage"
       @top-action="handleHeaderAction"
+      @selection-change="handleSelectionChange"
       @row-action="handleRowAction"
     />
     <PurchaseInboundDrawer :open="drawerOpen" :record-id="editingId" @close="closeDrawer" @saved="handleDrawerSaved" />

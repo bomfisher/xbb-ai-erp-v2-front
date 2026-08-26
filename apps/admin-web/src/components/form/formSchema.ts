@@ -2,7 +2,7 @@ import type { ApiEnvelope, FormSection, HeaderField, SaveItemFormData } from '..
 
 export type FormSectionKey = string
 export type FormSectionRow = Record<string, unknown>
-export type FormFieldKind = 'text' | 'integer-number' | 'decimal-number' | 'date' | 'datetime' | 'select' | 'multi-select' | 'checkbox' | 'radio' | 'switch' | 'business-select' | 'sub-table' | 'readonly'
+export type FormFieldKind = 'text' | 'integer-number' | 'decimal-number' | 'date' | 'datetime' | 'select' | 'multi-select' | 'checkbox' | 'radio' | 'switch' | 'business-select' | 'invoice-source' | 'sub-table' | 'readonly'
 
 export type FormSectionDescriptor = {
   key: FormSectionKey
@@ -144,13 +144,33 @@ export function buildSubmitFormData(source: SaveItemFormData, headList: HeaderFi
   const normalized = normalizeFormData(source)
 
   for (const field of headList) {
+    if (resolveFieldKind(field.fieldType) === 'switch' && isEmptyValue(readFieldValue(normalized, field.attr))) {
+      writeFieldValue(normalized, field.attr, '0')
+    }
+
     if (resolveFieldKind(field.fieldType) !== 'sub-table') continue
     const rows = normalized[field.attr]
     if (!Array.isArray(rows)) continue
     normalized[field.attr] = rows.filter(row => !isEmptySubItemRow(row, field.subField ?? []))
+    normalizeSubTableSwitchValues(normalized, field)
   }
 
   return normalized
+}
+
+function normalizeSubTableSwitchValues(source: SaveItemFormData, field: HeaderField) {
+  const rows = source[field.attr]
+  if (!Array.isArray(rows)) return
+
+  const switchFields = (field.subField ?? []).filter(subField => resolveFieldKind(subField.fieldType) === 'switch')
+  for (const row of rows) {
+    for (const switchField of switchFields) {
+      const fieldKey = switchField.attr.split('.').at(-1)
+      if (fieldKey && isEmptyValue(row[fieldKey])) {
+        row[fieldKey] = '0'
+      }
+    }
+  }
 }
 
 function isEmptySubItemRow(row: Record<string, unknown>, subFields: HeaderField[]) {
@@ -163,6 +183,10 @@ function hasMeaningfulValue(value: unknown): boolean {
   if (Array.isArray(value)) return value.length > 0
   if (typeof value === 'object') return Object.values(value as Record<string, unknown>).some(hasMeaningfulValue)
   return true
+}
+
+function isEmptyValue(value: unknown): boolean {
+  return value === null || value === undefined || value === ''
 }
 
 export function resolveFieldKind(fieldType: string): FormFieldKind {
@@ -186,7 +210,7 @@ export function resolveFieldKind(fieldType: string): FormFieldKind {
     return 'datetime'
   }
 
-  if (fieldType === '12' || fieldType === '13' || fieldType === '14' || fieldType === '15' || fieldType === '16' || fieldType === '50' || fieldType === 'business-select-user' || fieldType === 'business-select-department' || fieldType === 'business-select') {
+  if (fieldType === '12' || fieldType === '13' || fieldType === '14' || fieldType === '15' || fieldType === '16' || fieldType === '50' || fieldType === '51' || fieldType === 'business-select-user' || fieldType === 'business-select-department' || fieldType === 'business-select') {
     return 'business-select'
   }
 
@@ -206,8 +230,12 @@ export function resolveFieldKind(fieldType: string): FormFieldKind {
     return 'radio'
   }
 
-  if (fieldType === '19' || fieldType === 'switch') {
+  if (fieldType === '19' || fieldType === 'SWITCH' || fieldType === 'switch') {
     return 'switch'
+  }
+
+  if (fieldType === '52' || fieldType === 'INVOICE_SOURCE') {
+    return 'invoice-source'
   }
 
   if (fieldType === '49' || fieldType === 'SUB_ITEM') {

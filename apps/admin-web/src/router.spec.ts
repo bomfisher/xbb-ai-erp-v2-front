@@ -58,4 +58,22 @@ describe('admin router', () => {
 
     expect(router.resolve('/purchase/purchaseInbound').matched.at(-1)?.name).toBe('purchase-purchase-inbound-list')
   })
+
+  it('registers data dictionary route', () => {
+    const router = createAdminRouter(createMemoryHistory())
+
+    expect(router.resolve('/management/system/data-dictionary').matched.at(-1)?.name).toBe('system-data-dictionary')
+  })
+
+  it('registers approval flow route', () => {
+    const router = createAdminRouter(createMemoryHistory())
+
+    expect(router.resolve('/management/system/approval-flow').matched.at(-1)?.name).toBe('system-approval-flow')
+  })
+
+  it('registers approval center route', () => {
+    const router = createAdminRouter(createMemoryHistory())
+
+    expect(router.resolve('/management/approval/list').matched.at(-1)?.name).toBe('approval-instance-list-page')
+  })
 })

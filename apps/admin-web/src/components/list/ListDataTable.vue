@@ -108,7 +108,7 @@ function emitSelection() {
 .data-table__cell--sticky-left {
   position: sticky;
   left: 0;
-  z-index: 1;
+  z-index: 2;
   background: #fff;
 }
 

@@ -21,6 +21,17 @@ function syncSelectedMenuByRoute() {
     return
   }
 
+  if (route.path === '/management/approval/list') {
+    selectedMenu.value = {
+      menuCode: 'APPROVAL_CENTER',
+      menuName: '审批中心',
+      routePath: '/management/approval/list',
+      componentPath: 'management/approval/list',
+    }
+    activeMenuCode.value = ''
+    return
+  }
+
   const firstLeaf = findFirstLeaf(menuNodes.value)
   if (!selectedMenu.value && firstLeaf) {
     selectedMenu.value = firstLeaf

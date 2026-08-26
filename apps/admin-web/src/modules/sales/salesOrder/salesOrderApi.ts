@@ -34,11 +34,27 @@ export function saveSalesOrder(formData: SalesOrderFormData, idempotentNo: strin
   return post<number>('/erp/v1/sales/salesOrder/saveAndSubmit', { ...salesOrderBusinessContext, ...formData, idempotentNo })
 }
 
+export function auditSalesOrder(id: string | number) {
+  return post('/erp/v1/sales/salesOrder/audit', { ...salesOrderBusinessContext, id })
+}
+
+export function unauditSalesOrder(id: string | number) {
+  return post('/erp/v1/sales/salesOrder/unaudit', { ...salesOrderBusinessContext, id })
+}
+
 export function resolveSalesOrderSelectionFill(fieldAttr: string, referenceId: string | number) {
   return post<{ referenceId: string | number; patch: Record<string, unknown> }>('/erp/v1/sales/salesOrder/selectionFill', {
     ...salesOrderBusinessContext,
     fieldAttr,
     referenceId,
+  })
+}
+
+export function fetchSalesOrderItemStock(skuId: string | number, warehouseId?: string | number | null) {
+  return post<{ stockQty: number | string }>('/erp/v1/sales/salesOrder/itemStock', {
+    ...salesOrderBusinessContext,
+    skuId,
+    warehouseId: warehouseId ?? null,
   })
 }
 

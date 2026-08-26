@@ -1,0 +1,25 @@
+module: settlement
+feature: paymentWriteoff
+pageRole: ROOT_PAGE
+routePath: /settlement/paymentWriteoff
+routeName: settlement-payment-writeoff
+componentPath: settlement/paymentWriteoff
+registryKey: settlement/paymentWriteoff
+moduleApiName: settlement
+businessName: paymentWriteoff
+componentName: PaymentWriteoff
+componentFile: modules/settlement/paymentWriteoff/PaymentWriteoffPlaceholderPage.vue
+pageTitle: 付款核销
+listTitle: 付款核销
+listDescription: 付款核销页面待接入。
+businessCode: PAYMENT_WRITEOFF
+apiPrefix: /erp/v1/settlement/paymentWriteoff
+selectionFill: false
+draftMode: NONE
+menu:
+  provisioning: MANUAL
+  menuName: 付款核销
+  parentMenuCode: SETTLEMENT_CENTER
+  permissionCodes: settlement:payment-writeoff:view,settlement:payment-writeoff:save
+  routePath: settlement/paymentWriteoff
+  componentPath: settlement/paymentWriteoff

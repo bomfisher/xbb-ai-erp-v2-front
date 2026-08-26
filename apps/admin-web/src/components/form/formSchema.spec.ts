@@ -76,6 +76,7 @@ describe('formSchema', () => {
     expect(resolveFieldKind('8')).toBe('select')
     expect(resolveFieldKind('12')).toBe('business-select')
     expect(resolveFieldKind('16')).toBe('business-select')
+    expect(resolveFieldKind('51')).toBe('business-select')
     expect(resolveFieldKind('input')).toBe('text')
     expect(resolveFieldKind('select')).toBe('select')
     expect(resolveFieldKind('business-select')).toBe('business-select')
@@ -107,5 +108,29 @@ describe('formSchema', () => {
 
     expect(submitted.items).toEqual([{ name: '已填写子档' }, { name: 0 }])
     expect(formData.items).toHaveLength(3)
+  })
+
+  it('submits untouched switches as the closed value', () => {
+    const formData = {
+      main: { defaultFlag: null },
+      contacts: [{ name: '张三', defaultFlag: undefined }],
+      addresses: [],
+      bankAccounts: [],
+      invoiceProfiles: [],
+      sectionState: { contacts: 1, addresses: 0, bankAccounts: 0, invoiceProfiles: 0 },
+    }
+    const submitted = buildSubmitFormData(formData, [
+      { attr: 'main.defaultFlag', attrName: '默认账户', fieldType: 'SWITCH', required: 0, editable: 1, itemList: [] },
+      {
+        attr: 'contacts', attrName: '联系人', fieldType: '49', required: 0, editable: 1, itemList: [],
+        subField: [
+          { attr: 'name', attrName: '联系人名称', fieldType: '1', required: 1, editable: 1, itemList: [] },
+          { attr: 'defaultFlag', attrName: '默认联系人', fieldType: '19', required: 0, editable: 1, itemList: [] },
+        ],
+      },
+    ])
+
+    expect(submitted.main.defaultFlag).toBe('0')
+    expect(submitted.contacts[0].defaultFlag).toBe('0')
   })
 })

@@ -21,6 +21,31 @@ import SalesOrderListPage from './modules/sales/salesOrder/SalesOrderListPage.vu
 
 import SalesOutboundListPage from './modules/sales/salesOutbound/SalesOutboundListPage.vue'
 import StockQueryPage from './modules/inventory/stockQuery/StockQueryPage.vue'
+import StockTransactionQueryPage from './modules/inventory/stockTransactionQuery/StockTransactionQueryPage.vue'
+
+import ReceiptListPage from './modules/settlement/receipt/ReceiptListPage.vue'
+
+import AdvanceReceiptListPage from './modules/settlement/advanceReceipt/AdvanceReceiptListPage.vue'
+
+import FundAccountListPage from './modules/masterData/fundAccount/FundAccountListPage.vue'
+
+import ReceivableListPage from './modules/settlement/receivable/ReceivableListPage.vue'
+
+import SalesInvoiceListPage from './modules/sales/salesInvoice/SalesInvoiceListPage.vue'
+
+import BizNoListPage from './modules/system/bizNo/BizNoListPage.vue'
+import BusinessConfigPage from './modules/system/businessConfig/BusinessConfigPage.vue'
+import DataDictionaryPage from './modules/system/dataDictionary/DataDictionaryPage.vue'
+import ApprovalFlowPage from './modules/system/approvalFlow/ApprovalFlowPage.vue'
+
+import ReceiptWriteoffListPage from './modules/settlement/receiptWriteoff/ReceiptWriteoffListPage.vue'
+
+import PaymentListPage from './modules/settlement/payment/PaymentListPage.vue'
+import AdvancePaymentListPage from './modules/settlement/advancePayment/AdvancePaymentListPage.vue'
+import PayableListPage from './modules/settlement/payable/PayableListPage.vue'
+import PurchaseInvoiceListPage from './modules/purchase/purchaseInvoice/PurchaseInvoiceListPage.vue'
+import PaymentWriteoffPlaceholderPage from './modules/settlement/paymentWriteoff/PaymentWriteoffPlaceholderPage.vue'
+import ApprovalInstanceListPage from './modules/approval/instance/ApprovalInstanceListPage.vue'
 
 export function createAdminRouter(history: RouterHistory = createWebHistory()) {
   return createRouter({
@@ -30,6 +55,11 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
         path: '/',
         component: AdminShell,
         children: [
+          {
+            path: 'management/approval/list',
+            name: 'approval-instance-list-page',
+            component: ApprovalInstanceListPage,
+          },
           {
             path: 'management/org/structures',
             name: 'org-structure-page',
@@ -101,6 +131,82 @@ export function createAdminRouter(history: RouterHistory = createWebHistory()) {
             component: SalesOutboundListPage,
           },
           { path: 'inventory/stockQuery', name: 'inventory-stock-query', component: StockQueryPage },
+          { path: 'inventory/stockTransactionQuery', name: 'inventory-stock-transaction-query', component: StockTransactionQueryPage },
+          {
+            path: 'settlement/receipt',
+            name: 'settlement-receipt',
+            component: ReceiptListPage,
+          },
+          {
+            path: 'settlement/advanceReceipt',
+            name: 'settlement-advance-receipt',
+            component: AdvanceReceiptListPage,
+          },
+          {
+            path: 'management/master/fund-accounts',
+            name: 'fund-account-list',
+            component: FundAccountListPage,
+          },
+          {
+            path: 'settlement/receivable',
+            name: 'settlement-receivable',
+            component: ReceivableListPage,
+          },
+          {
+            path: 'sales/salesInvoice',
+            name: 'sales-sales-invoice-list',
+            component: SalesInvoiceListPage,
+          },
+          {
+            path: 'management/system/biz-no/list',
+            name: 'system-biz-no-list',
+            component: BizNoListPage,
+          },
+          {
+            path: 'management/system/data-dictionary',
+            name: 'system-data-dictionary',
+            component: DataDictionaryPage,
+          },
+          {
+            path: 'management/system/business-config',
+            name: 'system-business-config',
+            component: BusinessConfigPage,
+          },
+          {
+            path: 'management/system/approval-flow',
+            name: 'system-approval-flow',
+            component: ApprovalFlowPage,
+          },
+          {
+            path: 'settlement/receiptWriteoff',
+            name: 'settlement-receipt-writeoff',
+            component: ReceiptWriteoffListPage,
+          },
+          {
+            path: 'settlement/payment',
+            name: 'settlement-payment',
+            component: PaymentListPage,
+          },
+          {
+            path: 'settlement/advancePayment',
+            name: 'settlement-advance-payment',
+            component: AdvancePaymentListPage,
+          },
+          {
+            path: 'settlement/paymentWriteoff',
+            name: 'settlement-payment-writeoff',
+            component: PaymentWriteoffPlaceholderPage,
+          },
+          {
+            path: 'settlement/payable',
+            name: 'settlement-payable',
+            component: PayableListPage,
+          },
+          {
+            path: 'purchase/purchaseInvoice',
+            name: 'purchase-purchase-invoice',
+            component: PurchaseInvoiceListPage,
+          },
           {
             path: '',
             name: 'root',

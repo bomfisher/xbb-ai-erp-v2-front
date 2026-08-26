@@ -34,6 +34,7 @@ const dialogHeaders = ref<HeaderField[]>([])
 const selectedDialogIds = ref<Array<string | number>>([])
 const quickSearchRequestId = ref(0)
 const lastQuickSearchKeyword = ref<string | null>(null)
+const selectorRoot = ref<HTMLElement | null>(null)
 
 const provider = computed(() => resolveBusinessSelectProvider(props.config))
 const inputPlaceholder = computed(() => provider.value.placeholder)
@@ -190,6 +191,17 @@ function clearSelection() {
   emit('cleared')
 }
 
+function handleFocusOut(event: FocusEvent) {
+  window.setTimeout(() => {
+    const nextFocusedElement = event.relatedTarget
+    if (nextFocusedElement instanceof Node && selectorRoot.value?.contains(nextFocusedElement)) {
+      return
+    }
+    quickOptions.value = []
+    lastQuickSearchKeyword.value = null
+  }, 0)
+}
+
 function defaultDialogHeaders(): HeaderField[] {
   return [
     { attr: 'code', attrName: '编码', fieldType: '1', required: 0, editable: 1, itemList: [] },
@@ -213,7 +225,7 @@ async function postJson<T>(url: string, payload: unknown) {
 </script>
 
 <template>
-  <div class="business-select-field">
+  <div ref="selectorRoot" class="business-select-field" @focusout="handleFocusOut">
     <div class="business-select-field__input-wrap">
       <input
         :value="keyword || displayText"
@@ -222,6 +234,7 @@ async function postJson<T>(url: string, payload: unknown) {
         :disabled="disabled"
         :placeholder="inputPlaceholder"
         type="text"
+        @blur="handleFocusOut"
         @click="handleDefaultQuickSearch"
         @focus="handleDefaultQuickSearch"
         @input="handleKeywordInput"

@@ -1,0 +1,25 @@
+module: settlement
+feature: receipt
+pageRole: ROOT_PAGE
+routePath: /settlement/receipt
+routeName: settlement-receipt
+componentPath: settlement/receipt/list
+registryKey: settlement/receipt/list
+moduleApiName: settlement
+businessName: receipt
+componentName: Receipt
+componentFile: modules/settlement/receipt/ReceiptListPage.vue
+pageTitle: 客户收款
+listTitle: 客户收款
+listDescription: 展示客户普通收款、预收和期初收款。
+businessCode: RECEIPT
+apiPrefix: /erp/v1/settlement/receipt
+selectionFill: false
+draftMode: CREATE_ONLY
+menu:
+  provisioning: MANUAL
+  menuName: 客户收款
+  parentMenuCode: settlement
+  permissionCodes: settlement:receipt:view,settlement:receipt:save
+  routePath: settlement/receipt
+  componentPath: settlement/receipt/list

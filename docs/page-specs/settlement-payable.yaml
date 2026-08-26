@@ -1,0 +1,25 @@
+module: settlement
+feature: payable
+pageRole: ROOT_PAGE
+routePath: /settlement/payable
+routeName: settlement-payable
+componentPath: settlement/payable
+registryKey: settlement/payable
+moduleApiName: settlement
+businessName: payable
+componentName: Payable
+componentFile: modules/settlement/payable/PayableListPage.vue
+pageTitle: 应付款
+listTitle: 应付款
+listDescription: 展示采购发票过账确认的供应商应付开放项。
+businessCode: PAYABLE
+apiPrefix: /erp/v1/settlement/payable
+selectionFill: false
+draftMode: NONE
+menu:
+  provisioning: MANUAL
+  menuName: 应付款
+  parentMenuCode: settlement
+  permissionCodes: settlement:payable:view
+  routePath: settlement/payable
+  componentPath: settlement/payable/list

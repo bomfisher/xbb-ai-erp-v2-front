@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { ListRowActionItem } from './types'
 
 type ListRow = {
@@ -17,6 +17,9 @@ const emit = defineEmits<{
 }>()
 
 const isMoreOpen = ref(false)
+const moreButton = ref<HTMLButtonElement | null>(null)
+const moreMenu = ref<HTMLElement | null>(null)
+const menuStyle = ref<Record<string, string>>({})
 
 const sortedActions = computed(() => [...props.actions].sort((left, right) => left.sort - right.sort))
 const primaryActions = computed(() => sortedActions.value.filter(item => item.showMode === 'PRIMARY'))
@@ -29,7 +32,65 @@ function emitAction(actionCode: string) {
 
 function toggleMore() {
   isMoreOpen.value = !isMoreOpen.value
+  if (!isMoreOpen.value || !moreButton.value) {
+    return
+  }
+
+  const buttonRect = moreButton.value.getBoundingClientRect()
+  const menuHeight = 128
+  const top = buttonRect.bottom + 4 + menuHeight > window.innerHeight
+    ? Math.max(8, buttonRect.top - menuHeight - 4)
+    : buttonRect.bottom + 4
+  menuStyle.value = {
+    top: `${top}px`,
+    right: `${Math.max(8, window.innerWidth - buttonRect.right)}px`,
+  }
 }
+
+function closeMore() {
+  isMoreOpen.value = false
+}
+
+function handleDocumentPointerdown(event: Event) {
+  const target = event.target as Node | null
+  if (!target || moreButton.value?.contains(target) || moreMenu.value?.contains(target)) {
+    return
+  }
+  closeMore()
+}
+
+function handleDocumentFocusin(event: FocusEvent) {
+  const target = event.target as Node | null
+  if (!target || moreButton.value?.contains(target) || moreMenu.value?.contains(target)) {
+    return
+  }
+  closeMore()
+}
+
+function handleDocumentKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    closeMore()
+    moreButton.value?.focus()
+  }
+}
+
+function removeDocumentListeners() {
+  document.removeEventListener('pointerdown', handleDocumentPointerdown)
+  document.removeEventListener('focusin', handleDocumentFocusin)
+  document.removeEventListener('keydown', handleDocumentKeydown)
+}
+
+watch(isMoreOpen, isOpen => {
+  removeDocumentListeners()
+  if (!isOpen) {
+    return
+  }
+  document.addEventListener('pointerdown', handleDocumentPointerdown)
+  document.addEventListener('focusin', handleDocumentFocusin)
+  document.addEventListener('keydown', handleDocumentKeydown)
+})
+
+onBeforeUnmount(removeDocumentListeners)
 </script>
 
 <template>
@@ -47,6 +108,7 @@ function toggleMore() {
 
     <div v-if="moreActions.length > 0" class="list-row-actions__more">
       <button
+        ref="moreButton"
         class="list-row-actions__button list-row-actions__button--more"
         data-testid="row-actions-more"
         type="button"
@@ -55,7 +117,10 @@ function toggleMore() {
         更多
       </button>
 
-      <div v-if="isMoreOpen" class="list-row-actions__menu">
+    </div>
+
+    <Teleport to="body">
+      <div ref="moreMenu" v-if="isMoreOpen" class="list-row-actions__menu" :style="menuStyle">
         <button
           v-for="action in moreActions"
           :key="action.actionCode"
@@ -67,7 +132,7 @@ function toggleMore() {
           {{ action.actionName }}
         </button>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>
 
@@ -100,10 +165,8 @@ function toggleMore() {
 }
 
 .list-row-actions__menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 1;
+  position: fixed;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   min-width: 88px;

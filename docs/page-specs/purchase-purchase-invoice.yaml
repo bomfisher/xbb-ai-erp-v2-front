@@ -1,0 +1,25 @@
+module: purchase
+feature: purchaseInvoice
+pageRole: ROOT_PAGE
+routePath: /purchase/purchaseInvoice
+routeName: purchase-purchase-invoice
+componentPath: /purchase/purchaseInvoice
+registryKey: /purchase/purchaseInvoice
+moduleApiName: purchase
+businessName: purchaseInvoice
+componentName: PurchaseInvoice
+componentFile: modules/purchase/purchaseInvoice/PurchaseInvoiceListPage.vue
+pageTitle: 采购发票
+listTitle: 采购发票
+listDescription: 展示采购发票及其应付款确认状态；支持采购入库、采购订单和手工来源。
+businessCode: PURCHASE_INVOICE
+apiPrefix: /erp/v1/purchase/purchaseInvoice
+selectionFill: false
+draftMode: CREATE_ONLY
+menu:
+  provisioning: MANUAL
+  menuName: 采购发票
+  parentMenuCode: purchase
+  permissionCodes: purchase:invoice:view,purchase:invoice:save
+  routePath: purchase/purchaseInvoice
+  componentPath: purchase/purchaseInvoice/list

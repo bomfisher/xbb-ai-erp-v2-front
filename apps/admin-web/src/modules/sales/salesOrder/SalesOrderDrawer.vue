@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DynamicMetaFormDrawer, { type DynamicFormAdapter } from '../../../components/form/DynamicMetaFormDrawer.vue'
-import { fetchSalesOrderForm, saveSalesOrder, fetchSalesOrderDraftList, loadSalesOrderDraft, saveSalesOrderDraft, resolveSalesOrderSelectionFill, type SalesOrderFormData } from './salesOrderApi'
+import { fetchSalesOrderForm, saveSalesOrder, fetchSalesOrderDraftList, loadSalesOrderDraft, saveSalesOrderDraft, resolveSalesOrderSelectionFill, fetchSalesOrderItemStock, type SalesOrderFormData } from './salesOrderApi'
 
 defineProps<{ open: boolean; recordId?: string | number }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
@@ -12,6 +12,7 @@ const adapter: DynamicFormAdapter = {
   listDrafts: fetchSalesOrderDraftList,
   loadDraft: loadSalesOrderDraft,
   resolveSelectionFill: resolveSalesOrderSelectionFill,
+  resolveItemStock: async (skuId, warehouseId) => (await fetchSalesOrderItemStock(skuId, warehouseId)).stockQty,
 }
 </script>
 

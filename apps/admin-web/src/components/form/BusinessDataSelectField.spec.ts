@@ -102,6 +102,28 @@ describe('BusinessDataSelectField', () => {
     expect(wrapper.findAll('[data-option-id]')).toHaveLength(5)
   })
 
+  it('closes quick options after focus leaves the selector', async () => {
+    postMock.mockResolvedValue([{ id: 1, label: '候选产品' }])
+    const wrapper = mount(BusinessDataSelectField, {
+      attachTo: document.body,
+      props: {
+        modelValue: null,
+        dataField: 'items.skuId',
+        config: { businessCode: 'PRODUCT_SKU' },
+      },
+    })
+
+    await wrapper.get('input[data-field="items.skuId"]').trigger('focus')
+    await flushPromises()
+    expect(wrapper.find('[data-option-id="1"]').exists()).toBe(true)
+
+    await wrapper.get('input[data-field="items.skuId"]').trigger('blur', { relatedTarget: document.body })
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(wrapper.find('[data-option-id="1"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('searches as the user types and does not query for disabled fields', async () => {
     postMock.mockResolvedValue([])
     const wrapper = mount(BusinessDataSelectField, {

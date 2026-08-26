@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DynamicMetaFormDrawer, { type DynamicFormAdapter } from '../../../components/form/DynamicMetaFormDrawer.vue'
-import { fetchPurchaseOrderForm, savePurchaseOrder, fetchPurchaseOrderDraftList, loadPurchaseOrderDraft, savePurchaseOrderDraft, type PurchaseOrderFormData } from './purchaseOrderApi'
+import { fetchPurchaseOrderForm, savePurchaseOrder, fetchPurchaseOrderDraftList, loadPurchaseOrderDraft, savePurchaseOrderDraft, fetchPurchaseOrderItemStock, type PurchaseOrderFormData } from './purchaseOrderApi'
 
 defineProps<{ open: boolean; recordId?: string | number }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
@@ -11,6 +11,7 @@ const adapter: DynamicFormAdapter = {
   saveDraft: (formData, draftMeta) => savePurchaseOrderDraft(formData as PurchaseOrderFormData, draftMeta),
   listDrafts: fetchPurchaseOrderDraftList,
   loadDraft: loadPurchaseOrderDraft,
+  resolveItemStock: async (skuId, warehouseId) => (await fetchPurchaseOrderItemStock(skuId, warehouseId)).stockQty,
 }
 </script>
 

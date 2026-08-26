@@ -1,0 +1,25 @@
+module: settlement
+feature: receivable
+pageRole: ROOT_PAGE
+routePath: /settlement/receivable
+routeName: settlement-receivable
+componentPath: settlement/receivable/list
+registryKey: settlement/receivable/list
+moduleApiName: settlement
+businessName: receivable
+componentName: Receivable
+componentFile: modules/settlement/receivable/ReceivableListPage.vue
+pageTitle: 应收开放项
+listTitle: 应收开放项
+listDescription: 展示客户待核销应收开放项。
+businessCode: RECEIVABLE
+apiPrefix: /erp/v1/settlement/receivable
+selectionFill: false
+draftMode: CREATE_ONLY
+menu:
+  provisioning: MANUAL
+  menuName: 应收开放项
+  parentMenuCode: settlement
+  permissionCodes: settlement:receivable:view,settlement:receivable:save
+  routePath: settlement/receivable
+  componentPath: settlement/receivable/list

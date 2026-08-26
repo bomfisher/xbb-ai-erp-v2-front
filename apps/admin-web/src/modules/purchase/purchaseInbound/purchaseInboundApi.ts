@@ -30,6 +30,14 @@ export function fetchPurchaseInboundForm(id?: string | number) {
   return post<SaveItemPayload<PurchaseInboundFormData>>(`/erp/v1/purchase/purchaseInbound/${action}`, { ...purchaseInboundBusinessContext, ...(id === undefined ? {} : { id }) })
 }
 
+export function auditPurchaseInbound(id: string | number) {
+  return post('/erp/v1/purchase/purchaseInbound/audit', { ...purchaseInboundBusinessContext, id })
+}
+
+export function unauditPurchaseInbound(id: string | number) {
+  return post('/erp/v1/purchase/purchaseInbound/unaudit', { ...purchaseInboundBusinessContext, id })
+}
+
 export function resolvePurchaseInboundSelectionFill(fieldAttr: string, referenceId: string | number) {
   return post<{ patch: Record<string, unknown> }>('/erp/v1/purchase/purchaseInbound/selectionFill', { ...purchaseInboundBusinessContext, fieldAttr, referenceId })
 }

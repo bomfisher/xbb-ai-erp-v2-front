@@ -53,6 +53,14 @@ const warehouseProvider: BusinessSelectProvider = {
   dialogTitle: '选择仓库',
 }
 
+const fundAccountProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/masterData/fundAccount/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/masterData/fundAccount/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/masterData/fundAccount/businessSelect/getById',
+  placeholder: '请选择资金账户',
+  dialogTitle: '选择资金账户',
+}
+
 const productSkuProvider: BusinessSelectProvider = {
   quickSearchUrl: '/erp/v1/product/businessSelect/quickSearch',
   dialogSearchUrl: '/erp/v1/product/businessSelect/dialogSearch',
@@ -85,6 +93,54 @@ const salesOrderProvider: BusinessSelectProvider = {
   dialogTitle: '选择销售订单',
 }
 
+const salesOutboundSourceProductProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/sales/salesOutbound/sourceProductSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/sales/salesOutbound/sourceProductSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/sales/salesOutbound/sourceProductSelect/getById',
+  placeholder: '请选择源单产品',
+  dialogTitle: '选择源单产品',
+}
+
+const salesInvoiceProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/sales/salesInvoice/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/sales/salesInvoice/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/sales/salesInvoice/businessSelect/getById',
+  placeholder: '请选择销售发票',
+  dialogTitle: '选择销售发票',
+}
+
+const purchaseInvoiceProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/purchase/purchaseInvoice/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/purchase/purchaseInvoice/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/purchase/purchaseInvoice/businessSelect/getById',
+  placeholder: '请选择采购发票',
+  dialogTitle: '选择采购发票',
+}
+
+const receivableProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/settlement/receivable/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/settlement/receivable/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/settlement/receivable/businessSelect/getById',
+  placeholder: '请先选择客户，再选择应收款',
+  dialogTitle: '选择应收款',
+}
+
+const payableProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/settlement/payable/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/settlement/payable/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/settlement/payable/businessSelect/getById',
+  placeholder: '请先选择供应商，再选择应付款',
+  dialogTitle: '选择应付款',
+}
+
+const receiptProvider: BusinessSelectProvider = {
+  quickSearchUrl: '/erp/v1/settlement/advanceReceipt/businessSelect/quickSearch',
+  dialogSearchUrl: '/erp/v1/settlement/advanceReceipt/businessSelect/dialogSearch',
+  getByIdUrl: '/erp/v1/settlement/advanceReceipt/businessSelect/getById',
+  placeholder: '请选择预收款',
+  dialogTitle: '选择预收款',
+}
+
 const providers: Record<string, BusinessSelectProvider> = {
   member: memberProvider,
   'member:default': memberProvider,
@@ -93,10 +149,18 @@ const providers: Record<string, BusinessSelectProvider> = {
   DEMO: demoProvider,
   SUPPLIER: supplierProvider,
   WAREHOUSE: warehouseProvider,
+  FUND_ACCOUNT: fundAccountProvider,
   PRODUCT_SKU: productSkuProvider,
   PURCHASE_ORDER: purchaseOrderProvider,
   CUSTOMER: customerProvider,
   SALES_ORDER: salesOrderProvider,
+  SALES_OUTBOUND_SOURCE_PRODUCT: salesOutboundSourceProductProvider,
+  SALES_INVOICE: salesInvoiceProvider,
+  PURCHASE_INVOICE: purchaseInvoiceProvider,
+  RECEIVABLE: receivableProvider,
+  PAYABLE: payableProvider,
+  RECEIPT: receiptProvider,
+  ADVANCE_RECEIPT: receiptProvider,
   supplier: supplierProvider,
   'product-sku': productSkuProvider,
   ORG_MEMBER: memberProvider,

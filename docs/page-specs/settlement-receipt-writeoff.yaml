@@ -1,0 +1,24 @@
+module: settlement
+pageRole: ROOT_PAGE
+feature: receiptWriteoff
+routePath: /settlement/receiptWriteoff
+routeName: settlement-receipt-writeoff
+componentPath: settlement/receiptWriteoff/list
+registryKey: settlement/receiptWriteoff/list
+moduleApiName: settlement
+businessName: receiptWriteoff
+businessCode: RECEIPT_WRITEOFF
+componentName: ReceiptWriteoff
+componentFile: modules/settlement/receiptWriteoff/ReceiptWriteoffListPage.vue
+pageTitle: 客户收款核销
+pageDescription: 预收款与应收开放项的核销明细。
+listTitle: 客户收款核销
+listDescription: 展示预收款核销明细。
+apiPrefix: /erp/v1/settlement/receiptWriteoff
+draftMode: NONE
+menu:
+  menuName: 客户收款核销
+  parentMenuCode: settlement
+  permissionCodes: settlement:receipt-writeoff:view,settlement:receipt-writeoff:save
+  routePath: settlement/receiptWriteoff
+  componentPath: settlement/receiptWriteoff/list

@@ -1,0 +1,25 @@
+module: settlement
+feature: payment
+pageRole: ROOT_PAGE
+routePath: /settlement/payment
+routeName: settlement-payment
+componentPath: settlement/payment
+registryKey: settlement/payment
+moduleApiName: settlement
+businessName: payment
+componentName: Payment
+componentFile: modules/settlement/payment/PaymentListPage.vue
+pageTitle: 供应商付款
+listTitle: 供应商付款
+listDescription: 展示供应商付款；付款账户、方式、金额和对接流水号在付款明细中维护。
+businessCode: PAYMENT
+apiPrefix: /erp/v1/settlement/payment
+selectionFill: false
+draftMode: CREATE_ONLY
+menu:
+  provisioning: MANUAL
+  menuName: 供应商付款
+  parentMenuCode: settlement
+  permissionCodes: settlement:payment:view,settlement:payment:save
+  routePath: settlement/payment
+  componentPath: settlement/payment/list

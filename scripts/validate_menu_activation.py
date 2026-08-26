@@ -26,7 +26,8 @@ def validate_frontend(project_root: Path, spec: dict[str, object]) -> None:
     component_file = app_root / required_string(spec, "componentFile")
     registry = (app_root / "pageRegistry.ts").read_text(encoding="utf-8")
     router = (app_root / "router.ts").read_text(encoding="utf-8")
-    registry_entry = f"'{required_string(spec, 'componentPath')}':"
+    component_path = required_string(spec, "componentPath").lstrip("/")
+    registry_entry = f"'{component_path}':"
     route_entry = f"path: '{required_string(spec, 'routePath').removeprefix('/')}'"
     if required_string(spec, "componentPath") != required_string(spec, "registryKey"):
         raise ValueError("componentPath 必须与 registryKey 一致")
@@ -39,8 +40,8 @@ def validate_menu_response(response_path: Path, spec: dict[str, object]) -> None
     data = response.get("data", response) if isinstance(response, dict) else {}
     nodes = data.get("list", []) if isinstance(data, dict) else []
     expected_route = required_string(spec, "routePath")
-    expected_component = required_string(spec, "componentPath")
-    if not any(node.get("routePath") == expected_route and node.get("componentPath") == expected_component for node in leaf_nodes(nodes)):
+    expected_component = required_string(spec, "componentPath").lstrip("/")
+    if not any(node.get("routePath") == expected_route and str(node.get("componentPath", "")).lstrip("/") == expected_component for node in leaf_nodes(nodes)):
         raise ValueError(f"menu/list 未返回菜单：{expected_route} -> {expected_component}")
 
 

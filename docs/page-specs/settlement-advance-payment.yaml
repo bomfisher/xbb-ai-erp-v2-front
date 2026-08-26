@@ -1,0 +1,25 @@
+module: settlement
+feature: advancePayment
+pageRole: ROOT_PAGE
+routePath: /settlement/advancePayment
+routeName: settlement-advance-payment
+componentPath: settlement/advancePayment
+registryKey: settlement/advancePayment
+moduleApiName: settlement
+businessName: advancePayment
+componentName: AdvancePayment
+componentFile: modules/settlement/advancePayment/AdvancePaymentListPage.vue
+pageTitle: 预付款
+listTitle: 预付款
+listDescription: 展示供应商预付款；付款账户、方式、金额和对接流水号在付款明细中维护。
+businessCode: ADVANCE_PAYMENT
+apiPrefix: /erp/v1/settlement/advancePayment
+selectionFill: false
+draftMode: CREATE_ONLY
+menu:
+  provisioning: MANUAL
+  menuName: 预付款
+  parentMenuCode: settlement
+  permissionCodes: settlement:advance-payment:view,settlement:advance-payment:save
+  routePath: settlement/advancePayment
+  componentPath: settlement/advancePayment/list

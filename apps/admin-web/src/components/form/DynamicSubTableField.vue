@@ -14,11 +14,21 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
+  selected: [option: BusinessSelectOption, field: HeaderField, rowIndex: number]
   cleared: [field: HeaderField, rowIndex: number]
   changed: [field: HeaderField, value: unknown, previousValue: unknown, rowIndex: number]
 }>()
 
+
+function handleSelected(option: BusinessSelectOption, field: HeaderField, rowIndex: number) {
+  emit('selected', option, field, rowIndex)
+}
+
 const subFields = computed(() => props.field.subField ?? [])
+const productField = computed(() => subFields.value.find(field => field.productSelectConfig))
+const showsSourceColumn = computed(() => productField.value?.productSelectConfig?.sourceMode !== undefined
+  && productField.value.productSelectConfig.sourceMode !== 'MASTER_ONLY')
+const supportsBaseProductShortcut = computed(() => productField.value?.productSelectConfig?.sourceMode === 'MIXED')
 const rows = computed(() => {
   const collection = (props.formData as Record<string, unknown>)[props.field.attr]
   return Array.isArray(collection) ? collection as Record<string, unknown>[] : []
@@ -41,6 +51,15 @@ function createRow() {
 
 function addRow() {
   ensureRows().push(createRow())
+}
+
+
+function sourceLabel(row: Record<string, unknown>) {
+  if (row.sourceType && row.sourceId != null && row.sourceLineId != null) return '源单产品'
+  if (row.productSourceType === 'MASTER_DATA') return '基础产品'
+  if (row.salesOrderItemId) return '合同产品'
+  if (row.purchaseOrderItemId) return '采购订单产品'
+  return productField.value?.productSelectConfig?.sourceMode === 'UPSTREAM_ONLY' ? '源单产品' : '基础产品'
 }
 
 watch(() => rows.value.length, rowCount => {
@@ -115,7 +134,19 @@ function handleChanged(field: HeaderField, value: unknown, previousValue: unknow
         <thead>
           <tr>
             <th>行号</th>
-            <th v-for="subField in subFields" :key="subField.attr">{{ subField.attrName }}</th>
+            <th v-for="subField in subFields" :key="subField.attrName">
+              <span>{{ subField.attrName }}</span>
+              <el-button
+                v-if="subField.productSelectConfig && supportsBaseProductShortcut"
+                :icon="Plus"
+                aria-label="添加基础产品"
+                class="dynamic-sub-table-field__source-link"
+                link
+                type="primary"
+                @click="addRow"
+              >添加基础产品</el-button>
+            </th>
+            <th v-if="showsSourceColumn" class="dynamic-sub-table-field__source-head">来源</th>
           </tr>
         </thead>
         <tbody>
@@ -158,9 +189,15 @@ function handleChanged(field: HeaderField, value: unknown, previousValue: unknow
                 :row-data="row"
                 compact
                 @selected-multiple="handleSelectedMultiple($event, subField, rowIndex)"
+                @selected="handleSelected"
                 @cleared="handleCleared(subField, rowIndex)"
                 @changed="handleChanged"
               />
+            </td>
+            <td v-if="showsSourceColumn" class="dynamic-sub-table-field__source-cell">
+              <span :class="['dynamic-sub-table-field__source-badge', { 'dynamic-sub-table-field__source-badge--master': sourceLabel(row) === '基础产品' }]">
+                {{ sourceLabel(row) }}
+              </span>
             </td>
           </tr>
         </tbody>
@@ -214,4 +251,29 @@ function handleChanged(field: HeaderField, value: unknown, previousValue: unknow
   background: var(--el-color-danger-light-9);
 }
 .dynamic-sub-table-field__table { min-width: 720px; }
+.dynamic-sub-table-field__source-head,
+.dynamic-sub-table-field__source-cell { min-width: 108px; }
+.dynamic-sub-table-field__source-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.dynamic-sub-table-field__source-badge--master {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+}
+.dynamic-sub-table-field__source-link {
+  display: block;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 12px;
+}
 </style>

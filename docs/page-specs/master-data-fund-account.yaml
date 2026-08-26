@@ -1,0 +1,25 @@
+module: masterData
+feature: fundAccount
+pageRole: ROOT_PAGE
+routePath: /management/master/fund-accounts
+routeName: fund-account-list
+componentPath: management/master/fund-account/list
+registryKey: management/master/fund-account/list
+moduleApiName: masterData
+businessName: fundAccount
+componentName: FundAccount
+componentFile: modules/masterData/fundAccount/FundAccountListPage.vue
+pageTitle: 账户管理
+listTitle: 账户管理
+listDescription: 管理现金、银行及其他资金账户。
+businessCode: FUND_ACCOUNT
+apiPrefix: /erp/v1/masterData/fundAccount
+selectionFill: false
+draftMode: CREATE_ONLY
+menu:
+  provisioning: MANUAL
+  menuName: 账户管理
+  parentMenuCode: master
+  permissionCodes: master:fund-account:view,master:fund-account:save
+  routePath: management/master/fund-accounts
+  componentPath: management/master/fund-account/list

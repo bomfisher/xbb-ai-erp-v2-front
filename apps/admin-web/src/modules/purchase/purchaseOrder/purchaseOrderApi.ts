@@ -1,5 +1,6 @@
 import { post } from '@xbb-erp/api-sdk'
 import type { FilterField, HeaderField, ListButtonItem, ListFilterCondition, ListRowActionItem, SaveItemPayload } from '../../../components/list/types'
+import { fetchInstantStock } from '../../inventory/stockQuery/stockQueryApi'
 
 export const purchaseOrderBusinessContext = { corpid: 'demo-corp', userId: '115014265324309213', businessCode: 'PURCHASE_ORDER' } as const
 
@@ -30,6 +31,14 @@ export function fetchPurchaseOrderForm(id?: string | number) {
   return post<SaveItemPayload<PurchaseOrderFormData>>(`/erp/v1/purchase/purchaseOrder/${action}`, { ...purchaseOrderBusinessContext, ...(id === undefined ? {} : { id }) })
 }
 
+export function auditPurchaseOrder(id: string | number) {
+  return post('/erp/v1/purchase/purchaseOrder/audit', { ...purchaseOrderBusinessContext, id })
+}
+
+export function unauditPurchaseOrder(id: string | number) {
+  return post('/erp/v1/purchase/purchaseOrder/unaudit', { ...purchaseOrderBusinessContext, id })
+}
+
 export function savePurchaseOrder(formData: PurchaseOrderFormData, idempotentNo: string) {
   return post<number>('/erp/v1/purchase/purchaseOrder/saveAndSubmit', { ...purchaseOrderBusinessContext, ...formData, idempotentNo })
 }
@@ -44,4 +53,8 @@ export function fetchPurchaseOrderDraftList() {
 
 export function loadPurchaseOrderDraft(draftCode: string) {
   return post<PurchaseOrderFormData & { draftMeta?: Record<string, unknown> }>('/erp/v1/purchase/purchaseOrder/loadDraft', { ...purchaseOrderBusinessContext, draftCode })
+}
+
+export function fetchPurchaseOrderItemStock(skuId: string | number, warehouseId?: string | number | null) {
+  return fetchInstantStock(skuId, warehouseId)
 }

@@ -14,20 +14,31 @@ export type DynamicFormAdapter = {
   listDrafts?: () => Promise<Array<{ draftCode: string; draftTitle?: string }>>
   loadDraft?: (draftCode: string) => Promise<Partial<SaveItemFormData> & { draftMeta?: Record<string, unknown> }>
   resolveSelectionFill?: (fieldAttr: string, referenceId: string | number) => Promise<{ patch: Record<string, unknown> }>
+  resolveItemStock?: (skuId: string | number, warehouseId?: string | number | null) => Promise<number | string | null>
   resolveFieldClear?: (fieldAttr: string) => Record<string, unknown> | undefined
   getBusinessSelectContext?: (fieldAttr: string, formData: SaveItemFormData) => Record<string, unknown>
+  invoiceSourceApi?: {
+    listDocuments: (sourceType: string, counterpartyId?: string | number) => Promise<Array<{ id: string | number; documentNo: string; customerId?: string | number; supplierId?: string | number }>>
+    previewDocument: (sourceType: string, sourceId: string | number) => Promise<{ customerId?: string | number; supplierId?: string | number; lines: Record<string, unknown>[] }>
+    sourceOptions?: Array<{ label: string; value: string }>
+    counterparty: 'customer' | 'supplier'
+  }
   linkageConfig?: FormLinkageConfig
 }
 
-async function handleSelection(option: BusinessSelectOption, field: HeaderField, _rowIndex: number) {
-  if (!field.selectionFillConfig?.enabled || !props.adapter.resolveSelectionFill) return
-  try {
-    const result = await props.adapter.resolveSelectionFill(field.attr, option.id)
-    Object.entries(result.patch ?? {}).forEach(([attr, value]) => writeFieldValue(formData.value, attr, value))
-    applyEmptyWarehouseDefaults()
-  } catch {
+async function handleSelection(option: BusinessSelectOption, field: HeaderField, rowIndex: number) {
+  if (field.selectionFillConfig?.enabled && props.adapter.resolveSelectionFill) {
+    try {
+      const result = await props.adapter.resolveSelectionFill(field.attr, option.id)
+      Object.entries(result.patch ?? {}).forEach(([attr, value]) => writeFieldValue(formData.value, attr, value))
+      applyEmptyWarehouseDefaults()
+      await refreshAllItemStocks()
+    } catch {
+      return
+    }
     return
   }
+  await refreshItemStock(field, rowIndex)
 }
 
 function handleFieldCleared(field: HeaderField) {
@@ -39,6 +50,8 @@ function handleFieldCleared(field: HeaderField) {
 const props = defineProps<{
   open: boolean
   recordId?: string | number
+  initialSelection?: { fieldAttr: string; referenceId: string | number }
+  readonlyFieldAttrs?: string[]
   createTitle: string
   updateTitle: string
   description: string
@@ -66,15 +79,30 @@ async function loadForm() {
   draftMeta.value = {}
   try {
     const payload = await props.adapter.loadForm(props.recordId)
-    headList.value = payload.headList ?? []
     formSections.value = payload.formSections ?? []
     linkageConfig.value = payload.linkageConfig ?? props.adapter.linkageConfig
+    headList.value = (payload.headList ?? []).map(field => (
+      props.readonlyFieldAttrs?.includes(field.attr) ? { ...field, editable: 0 } : field
+    ))
     formData.value = normalizeFormData(payload.data)
+    if (props.initialSelection && props.adapter.resolveSelectionFill) {
+      const result = await props.adapter.resolveSelectionFill(
+        props.initialSelection.fieldAttr,
+        props.initialSelection.referenceId,
+      )
+      applyPatch(result.patch)
+      applyEmptyWarehouseDefaults()
+    }
+    await refreshAllItemStocks()
   } catch (error) {
     loadErrorMessage.value = error instanceof Error ? error.message : '表单加载失败'
   } finally {
     loading.value = false
   }
+}
+
+function applyPatch(patch: Record<string, unknown>) {
+  Object.entries(patch).forEach(([attr, value]) => writeFieldValue(formData.value, attr, value))
 }
 
 async function handleSave() {
@@ -124,7 +152,8 @@ watch(formData, () => {
   if (!applyingLinkage) applyAmountLinkage()
 }, { deep: true })
 
-async function handleFieldChanged(field: HeaderField, warehouseId: unknown, previousWarehouseId: unknown) {
+async function handleFieldChanged(field: HeaderField, warehouseId: unknown, previousWarehouseId: unknown, rowIndex: number) {
+  await refreshItemStock(field, rowIndex)
   const config = linkageConfig.value?.warehouseSync
   if (!config || field.attr !== config.headerAttr || warehouseId === previousWarehouseId) return
   const items = formData.value[config.tableAttr]
@@ -134,9 +163,32 @@ async function handleFieldChanged(field: HeaderField, warehouseId: unknown, prev
     items.forEach(item => {
       if (item && typeof item === 'object') (item as Record<string, unknown>)[config.itemAttr] = warehouseId
     })
+    await refreshAllItemStocks()
   } catch {
     return
   }
+}
+
+async function refreshItemStock(field: HeaderField, rowIndex = 0) {
+  const config = linkageConfig.value?.itemStock
+  if (!config || !props.adapter.resolveItemStock || ![config.skuAttr, config.warehouseAttr].includes(field.attr)) return
+  const rows = formData.value[config.tableAttr]
+  if (!Array.isArray(rows)) return
+  const row = rows[rowIndex] as Record<string, unknown> | undefined
+  if (!row) return
+  const skuId = row[config.skuAttr]
+  if (skuId === null || skuId === undefined || skuId === '') {
+    row[config.stockAttr] = null
+    return
+  }
+  row[config.stockAttr] = await props.adapter.resolveItemStock(skuId as string | number, row[config.warehouseAttr] as string | number | null)
+}
+
+async function refreshAllItemStocks() {
+  const config = linkageConfig.value?.itemStock
+  const rows = config ? formData.value[config.tableAttr] : undefined
+  if (!config || !Array.isArray(rows)) return
+  await Promise.all(rows.map((_, rowIndex) => refreshItemStock({ attr: config.warehouseAttr } as HeaderField, rowIndex)))
 }
 
 function applyAmountLinkage() {
@@ -144,6 +196,34 @@ function applyAmountLinkage() {
   if (!config) return
   applyingLinkage = true
   try {
+    const invoiceConfig = config.invoiceAmount
+    if (invoiceConfig && Array.isArray(formData.value[invoiceConfig.tableAttr])) {
+      let untaxedTotal = 0
+      let taxTotal = 0
+      let amountTotal = 0
+      ;(formData.value[invoiceConfig.tableAttr] as Record<string, unknown>[]).forEach(row => {
+        const quantity = Number(row[invoiceConfig.quantityAttr] ?? 0)
+        const unitPrice = Number(row[invoiceConfig.unitPriceAttr] ?? 0)
+        const taxRate = Number(row[invoiceConfig.taxRateAttr] ?? 0)
+        const untaxedAmount = Number.isFinite(quantity * unitPrice)
+          ? roundAmount(quantity * unitPrice)
+          : 0
+        const taxAmount = Number.isFinite(untaxedAmount * taxRate / 100)
+          ? roundAmount(untaxedAmount * taxRate / 100)
+          : 0
+        const amount = roundAmount(untaxedAmount + taxAmount)
+        row[invoiceConfig.untaxedAmountAttr] = untaxedAmount
+        row[invoiceConfig.taxAmountAttr] = taxAmount
+        row[invoiceConfig.amountAttr] = amount
+        untaxedTotal += untaxedAmount
+        taxTotal += taxAmount
+        amountTotal += amount
+      })
+      writeFieldValue(formData.value, invoiceConfig.untaxedTargetAttr, roundAmount(untaxedTotal))
+      writeFieldValue(formData.value, invoiceConfig.taxTargetAttr, roundAmount(taxTotal))
+      writeFieldValue(formData.value, invoiceConfig.amountTargetAttr, roundAmount(amountTotal))
+      return
+    }
     const rowConfig = config.rowAmount
     if (rowConfig && Array.isArray(formData.value[rowConfig.tableAttr])) {
       ;(formData.value[rowConfig.tableAttr] as Record<string, unknown>[]).forEach(row => {
@@ -161,6 +241,10 @@ function applyAmountLinkage() {
   } finally {
     applyingLinkage = false
   }
+}
+
+function roundAmount(value: number) {
+  return Number(value.toFixed(2))
 }
 
 function applyEmptyWarehouseDefaults() {
@@ -181,12 +265,13 @@ function getBusinessSelectContext(fieldAttr: string, currentFormData: SaveItemFo
   const source = section === 'main' ? currentFormData.main : currentFormData[section]
   return { [context.paramName]: field && source && typeof source === 'object' ? (source as Record<string, unknown>)[field] ?? null : null }
 }
+
 </script>
 
 <template>
   <FormDrawerShell :open="open" :title="isCreate ? createTitle : updateTitle" :description="description" :loading="loading" :error-message="loadErrorMessage" @close="emit('close')">
     <div v-if="headList.length" class="dynamic-meta-form-drawer__content">
-      <DynamicFormSection :form-sections="formSections" :head-list="headList" :form-data="formData" :get-business-select-context="getBusinessSelectContext" @selected="handleSelection" @cleared="handleFieldCleared" @changed="handleFieldChanged" />
+      <DynamicFormSection :form-sections="formSections" :head-list="headList" :form-data="formData" :get-business-select-context="getBusinessSelectContext" :invoice-source-api="adapter.invoiceSourceApi" @selected="handleSelection" @cleared="handleFieldCleared" @changed="handleFieldChanged" />
     </div>
     <template #header-actions>
       <template v-if="isCreate && supportsDraft">
